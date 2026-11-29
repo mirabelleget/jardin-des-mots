@@ -1,0 +1,189 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Votre témoignage · Juliette Rigaut</title>
+<style>
+:root{--bg:#e3f5f3;--ink:#173f42;--teal:#0b8a92;--rose:#f6d3da;--rosed:#7a2f43;--mute:#3d6467;--line:#bfe3e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:600px;margin:auto;padding:24px 16px 44px}
+h1{color:var(--teal);line-height:1.12;margin:.1em 0 .3em;font-size:31px}
+.intro{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 0 0 3px var(--rose);margin-bottom:18px}
+.intro p{margin:0 0 10px}.intro p:last-child{margin:0}
+.lock{display:flex;gap:10px;align-items:flex-start;background:#f0faf9;border-radius:12px;padding:10px 12px;color:var(--mute);font-size:15.5px}
+fieldset{border:0;background:#fff;border-radius:18px;padding:16px 18px 18px;margin:0 0 16px}
+legend{float:left;width:100%;padding:0;margin:0 0 8px;font-weight:800;font-size:19px;color:var(--teal);line-height:1.25}
+legend+*{clear:both}
+.hint{color:var(--mute);font-size:15px;margin:-2px 0 10px}
+.opt{font-weight:400;color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font:17px/1.45 system-ui,-apple-system,sans-serif;color:var(--ink);background:#fbfefe;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--teal)}
+input[type=text]{display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:17px system-ui,-apple-system,sans-serif;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-block;border:2px solid var(--line);border-radius:22px;padding:7px 13px;font-size:15.5px;background:#fbfefe;cursor:pointer}
+.chips input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.chips input:focus-visible+span{outline:3px solid var(--rose)}
+.choice{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;cursor:pointer;background:#fbfefe}
+.choice>span{flex:1;min-width:0}
+.choice input[type=radio]{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--teal)}
+.choice:has(input:checked){border-color:var(--teal);background:#eef9f8}
+.consent{box-shadow:0 0 0 3px var(--rose)}
+.err{display:none;color:#a3263f;font-weight:700;font-size:15px;margin-top:6px}
+.bad .err{display:block}.bad textarea{border-color:#d9718a}
+button.send{display:block;width:100%;border:0;border-radius:16px;background:var(--teal);color:#fff;font:800 20px system-ui,-apple-system,sans-serif;padding:16px;cursor:pointer}
+button.send:disabled{opacity:.6}
+.small{color:var(--mute);font-size:14px;text-align:center;margin:10px 0 0}
+.merci{display:none;background:#fff;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 0 0 3px var(--rose)}
+.merci h2{color:var(--teal);font-size:28px;margin:6px 0 8px}
+.merci .heart{font-size:44px}
+.oops{display:none;background:#fff3f5;border:2px solid #e9a9b8;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:var(--rosed)}
+.hp{position:absolute;left:-9999px}
+.sig{background:#fff;border-left:6px solid var(--teal);border-radius:12px;padding:12px 16px;margin-top:26px}
+</style></head><body><main>
+
+<h1>Votre témoignage, en toute discrétion</h1>
+
+<div id="formulaire">
+<div class="intro">
+<p>Vous avez été accompagné(e) en psychomotricité à mon cabinet. Votre expérience peut aider d'autres adultes qui hésitent encore à pousser la porte, et à prendre enfin soin d'eux.</p>
+<p>Quelques lignes suffisent. Aucune question n'est obligatoire, sauf celle de votre accord à la fin.</p>
+<div class="lock"><span aria-hidden="true">🔒</span><span><b>Ce formulaire est anonyme.</b> Il ne demande ni nom, ni adresse e-mail, ni compte. Évitez simplement d'écrire des détails qui permettraient de vous reconnaître.</span></div>
+</div>
+
+<div class="oops" id="oops" role="alert">L'envoi n'a pas fonctionné (connexion internet ?). Votre texte est toujours là : réessayez dans un instant.</div>
+
+<form id="f" novalidate>
+<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<fieldset>
+<legend>Qu'est-ce qui vous a amené(e) à consulter ? <span class="opt">(facultatif, plusieurs choix possibles)</span></legend>
+<div class="chips">
+<label><input type="checkbox" name="Motif" value="Stress, anxiété"><span>Stress, anxiété</span></label>
+<label><input type="checkbox" name="Motif" value="Burn-out, épuisement"><span>Burn-out, épuisement</span></label>
+<label><input type="checkbox" name="Motif" value="Déprime, dépression"><span>Déprime, dépression</span></label>
+<label><input type="checkbox" name="Motif" value="Variations de l'humeur, bipolarité"><span>Variations de l'humeur, bipolarité</span></label>
+<label><input type="checkbox" name="Motif" value="Sommeil"><span>Sommeil</span></label>
+<label><input type="checkbox" name="Motif" value="Tensions, douleurs dans le corps"><span>Tensions, douleurs dans le corps</span></label>
+<label><input type="checkbox" name="Motif" value="Une épreuve de vie (deuil, séparation...)"><span>Une épreuve de vie</span></label>
+<label><input type="checkbox" name="Motif" value="Mieux me connaître, prendre soin de moi"><span>Prendre soin de moi</span></label>
+<label><input type="checkbox" name="Motif" value="Équilibre, mémoire (seniors)"><span>Équilibre, mémoire</span></label>
+<label><input type="checkbox" name="Motif" value="Autre"><span>Autre</span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Comment alliez-vous avant de commencer ? <span class="opt">(facultatif)</span></legend>
+<textarea name="Avant" maxlength="2000" placeholder="Par exemple : ce que vous ressentiez, ce qui était difficile au quotidien…"></textarea>
+</fieldset>
+
+<fieldset id="q-apport">
+<legend>Qu'est-ce que les séances vous ont apporté ?</legend>
+<p class="hint">Dans votre corps, votre moral, votre vie de tous les jours, votre façon de prendre soin de vous…</p>
+<textarea name="Ce que les seances m'ont apporte" maxlength="3000" id="apport"></textarea>
+<div class="err">Écrivez au moins quelques mots ici, c'est le cœur de votre témoignage.</div>
+</fieldset>
+
+<fieldset>
+<legend>Que diriez-vous à quelqu'un qui hésite à venir ? <span class="opt">(facultatif)</span></legend>
+<textarea name="A quelqu'un qui hesite" maxlength="1000" style="min-height:90px"></textarea>
+</fieldset>
+
+<fieldset>
+<legend>Pour situer votre témoignage <span class="opt">(facultatif)</span></legend>
+<p class="hint">Votre tranche d'âge</p>
+<div class="chips">
+<label><input type="radio" name="Age" value="18-29 ans"><span>18-29 ans</span></label>
+<label><input type="radio" name="Age" value="30-44 ans"><span>30-44 ans</span></label>
+<label><input type="radio" name="Age" value="45-59 ans"><span>45-59 ans</span></label>
+<label><input type="radio" name="Age" value="60-74 ans"><span>60-74 ans</span></label>
+<label><input type="radio" name="Age" value="75 ans et plus"><span>75 ans et plus</span></label>
+</div>
+<p class="hint" style="margin-top:14px">Depuis combien de temps êtes-vous suivi(e) (ou l'avez-vous été) ?</p>
+<div class="chips">
+<label><input type="radio" name="Duree du suivi" value="Moins de 3 mois"><span>Moins de 3 mois</span></label>
+<label><input type="radio" name="Duree du suivi" value="3 a 6 mois"><span>3 à 6 mois</span></label>
+<label><input type="radio" name="Duree du suivi" value="6 mois a 1 an"><span>6 mois à 1 an</span></label>
+<label><input type="radio" name="Duree du suivi" value="Plus d'un an"><span>Plus d'un an</span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Comment souhaitez-vous signer&nbsp;?</legend>
+<label class="choice"><input type="radio" name="Signature" value="Anonyme" checked><span><b>Anonyme</b></span></label>
+<label class="choice"><input type="radio" name="Signature" value="Tranche d'age seulement"><span><b>Avec ma tranche d'âge seulement</b><br><span class="opt">par exemple « Patiente, 45-59 ans »</span></span></label>
+<label class="choice"><input type="radio" name="Signature" value="Prenom d'emprunt ou initiale"><span><b>Avec un prénom d'emprunt ou une initiale</b>
+<input type="text" name="Prenom d'emprunt ou initiale" maxlength="40" placeholder="ex. Claire, ou C."></span></label>
+</fieldset>
+
+<fieldset class="consent" id="q-accord">
+<legend>Votre accord</legend>
+<label class="choice"><input type="radio" name="Accord de diffusion" value="OUI - diffusion anonyme acceptee"><span><b>J'accepte</b> que mon témoignage soit diffusé de façon anonyme par Juliette Rigaut (réseaux sociaux, site, plaquette pour les professionnels de santé). Il pourra être raccourci ou l'orthographe corrigée, sans en changer le sens.</span></label>
+<label class="choice"><input type="radio" name="Accord de diffusion" value="NON - pour Juliette seulement"><span><b>Je préfère</b> que mon témoignage reste entre nous : il est pour Juliette seulement et ne sera pas diffusé.</span></label>
+<div class="err">Merci de choisir l'une des deux réponses.</div>
+<p class="hint" style="margin:8px 0 0">Vous pourrez changer d'avis à tout moment : il suffit de me le dire au cabinet ou par téléphone, et le témoignage sera retiré.</p>
+</fieldset>
+
+<button class="send" type="submit" id="send">Envoyer mon témoignage</button>
+<p class="small">Envoi gratuit et anonyme. Merci du fond du cœur.</p>
+</form>
+</div>
+
+<div class="merci" id="merci" role="status">
+<div class="heart" aria-hidden="true">💚</div>
+<h2>Merci infiniment</h2>
+<p>Votre témoignage est bien arrivé. En prenant ce temps, vous aidez quelqu'un d'autre à oser prendre soin de lui, comme vous l'avez fait pour vous.</p>
+<p>Vous pouvez fermer cette page.</p>
+</div>
+
+<div class="sig"><b>Juliette Rigaut</b>, psychomotricienne<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>06 62 16 69 25</div>
+</main>
+<script>
+/* Adresse d'envoi FormSubmit (gratuit). Vide = mode essai : rien n'est envoyé. */
+var ENVOI = "j.rigaut.psychomot@gmail.com";
+var f = document.getElementById('f');
+f.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var ok = true;
+  var apport = document.getElementById('apport');
+  var qa = document.getElementById('q-apport'), qc = document.getElementById('q-accord');
+  qa.classList.toggle('bad', apport.value.trim().length < 3);
+  qc.classList.toggle('bad', !f.querySelector('input[name="Accord de diffusion"]:checked'));
+  var firstBad = f.querySelector('.bad');
+  if (firstBad) { firstBad.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+  if (f._honey.value) return;
+
+  var data = {};
+  new FormData(f).forEach(function (v, k) {
+    if (k === '_honey') return;
+    v = String(v).trim(); if (!v) return;
+    data[k] = data[k] ? data[k] + ', ' + v : v;
+  });
+  var accord = (data['Accord de diffusion'] || '').indexOf('OUI') === 0;
+  data._subject = 'Temoignage anonyme' + (accord ? ' (diffusion OK)' : ' (pour moi seulement)');
+  data._template = 'box';
+  data._captcha = 'false';
+
+  var btn = document.getElementById('send');
+  btn.disabled = true; btn.textContent = 'Envoi en cours…';
+  document.getElementById('oops').style.display = 'none';
+  function merci() {
+    document.getElementById('formulaire').style.display = 'none';
+    document.getElementById('merci').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+  if (!ENVOI) { console.log('Mode essai, rien envoyé :', data); merci(); return; }
+  fetch('https://formsubmit.co/ajax/' + ENVOI, {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+    body: JSON.stringify(data)
+  }).then(function (r) { if (!r.ok) throw 0; merci(); })
+    .catch(function () {
+      btn.disabled = false; btn.textContent = 'Envoyer mon témoignage';
+      var o = document.getElementById('oops'); o.style.display = 'block'; o.scrollIntoView({block: 'center'});
+    });
+});
+f.addEventListener('input', function (e) {
+  var b = e.target.closest('.bad'); if (b) b.classList.remove('bad');
+});
+</script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+</body></html>
