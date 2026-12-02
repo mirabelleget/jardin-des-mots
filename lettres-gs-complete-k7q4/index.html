@@ -171,6 +171,9 @@ svg.cw{vertical-align:middle;overflow:visible;fill:none;stroke:currentColor;stro
 .choices button.cv.sm{font-size:1.6rem}
 .model{font:800 3.6rem/1 var(--display);color:var(--rose-ink);background:var(--rose);border-radius:20px;padding:6px 22px}
 .model.cv{font:400 3rem/1.3 var(--cursive)}
+.duo{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:800 1rem var(--body);color:var(--muted)}
+.duo .model svg.cw{font-size:1.9rem}
+.words button.sc{font:800 1.25rem/1 var(--display)}
 .trio{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .trio .col{flex:1 1 0;min-width:84px;max-width:140px;background:var(--surface2);border:3px solid var(--line);border-radius:20px;padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .trio .col small{font:800 .78rem/1.1 var(--body);color:var(--muted);text-transform:none;letter-spacing:.02em}
@@ -256,7 +259,7 @@ svg.cw{vertical-align:middle;overflow:visible;fill:none;stroke:currentColor;stro
         <button type="button" data-stage="maj">1 · MAJUSCULES</button>
         <button type="button" data-stage="scr">2 · script</button>
         <button type="button" data-stage="att">3 · <span class="cv">cursive</span></button>
-        <button type="button" data-stage="syl">4 · <span class="cv">syllabes</span></button>
+        <button type="button" data-stage="syl">4 · <span class="cv">syllabes et mots</span></button>
       </div>
       <p class="hint" id="stageHint"></p>
       <aside class="note" id="attNote" aria-label="Un mot pour les parents"><b>Un mot pour les parents.</b> Les lettres attachées sont tracées ici d’une façon qui peut être différente de celle de la maîtresse. En tant que psychomotricienne, professionnelle de la rééducation de l’écriture, c’est celle que je recommande. Votre enfant est tout à fait capable de s’adapter à différentes façons de faire. Certaines maîtresses y verront un avantage et comprendront que l’écriture sera ainsi plus stable au fil des années ; d’autres auront besoin que l’enfant garde leur méthode.</aside>
@@ -428,6 +431,9 @@ const T={
  syl:"Lis la syllabe, puis écris-la en attaché, sans lever le doigt.",
  trio:"C'est la même lettre, écrite de plusieurs façons. Trouve celle qui manque !",
  trio_s:"C'est la même syllabe, écrite de plusieurs façons. Trouve celle qui manque !",
+ duo:"Regarde bien la lettre, et retrouve-la dans l'autre écriture.",
+ duo_s:"Regarde bien la syllabe, et retrouve-la dans l'autre écriture.",
+ ecris:"Lis bien, puis écris-le en cursive, sans lever le doigt.",
  copie:"Regarde bien le mot, et recopie-le : touche les lettres dans l'ordre.",
  tir_s:"Écoute bien la syllabe, puis lance la balle dessus !",
  cache_s:"Des syllabes se sont cachées dans le jardin. Touche les cachettes pour les trouver !",
@@ -552,7 +558,7 @@ $('#prenom').addEventListener('change',e=>{
 function renderStage(){
   $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stage===S.stage));
   $('#attNote').hidden=!isAtt();
-  $('#stageHint').textContent=isSyl()?"En fin d'année : reconnaître des syllabes simples, copier des syllabes et des mots en cursive.":isAtt()?"À partir de février environ : les lettres cursives (attachées), et le passage d'une écriture à l'autre."
+  $('#stageHint').textContent=isSyl()?"En fin d'année : reconnaître des syllabes simples, copier des syllabes et des mots en cursive, et écrire en cursive un mot lu en script.":isAtt()?"À partir de février environ : les lettres cursives (attachées), et le passage d'une écriture à l'autre."
     :isScr()?"Après les majuscules : reconnaître les lettres script (celles des livres) et passer de la majuscule au script. Pas besoin de savoir les tracer."
     :"De la rentrée jusqu'à février environ : les lettres en majuscules (capitales d'imprimerie).";
 }
@@ -577,6 +583,8 @@ const GAMES=[
  {id:'cache',ico:'🌳',t:'Le cache-cache des lettres',p:'Des lettres se cachent dans le jardin : trouve-les !',free:true},
  {id:'ecoute',ico:'👂',t:'La bonne lettre',p:'Écoute et touche la lettre qu’on entend.',free:true},
  {id:'trio',ico:'👕',t:'Les habits des lettres',p:'Une lettre, plusieurs écritures : MAJUSCULE, script, cursive. Trouve celle qui manque.',free:true,not:['maj']},
+ {id:'duo',ico:'🔀',t:'Retrouve ta jumelle',p:'Une seule lettre, à retrouver dans une autre écriture : de la cursive au script, de la MAJUSCULE à la cursive…',free:true,not:['maj']},
+ {id:'ecris',ico:'📝',t:'Du script à la cursive',p:'Une syllabe ou un mot écrit en script (comme dans les livres) : je l’écris en cursive avec le doigt.',free:false,not:['maj','scr','att']},
  {id:'copie',ico:'🔁',t:'Je recopie le mot',p:'Un mot en MAJUSCULES à recopier en script ou en cursive, lettre après lettre.',free:false,not:['maj']},
  {id:'prenom',ico:'🧒',t:'Mon prénom et mes mots',p:'Tracer son prénom, puis des petits mots.',free:false,not:['scr']},
  {id:'paires',ico:'🃏',t:'Les paires de lettres',p:'Un jeu de mémoire avec les lettres.',free:false},
@@ -589,7 +597,7 @@ function gamesHTML(){
   if(!FULL)h+=moreBox();
   return h;
 }
-function moreBox(){return `<div class="more-box" style="margin-top:14px"><h3 style="color:#8a5a00">Dans la version complète</h3><ul><li>Toutes les lettres cursives (26 lettres) et des mots à écrire en cursive</li><li>Toutes les syllabes de l'étape 4 (36 syllabes)</li><li>Le mode « de mémoire » pour chaque lettre, avec la médaille d'or</li><li>Tracer son prénom</li><li>« Je recopie le mot » : passer un mot des MAJUSCULES au script ou à la cursive</li><li>Les paires de lettres et « Mon petit cahier » (exercices façon Bled)</li><li>12 jeux sans écran au lieu de 4, et plusieurs enfants sur le même appareil</li></ul></div>`;}
+function moreBox(){return `<div class="more-box" style="margin-top:14px"><h3 style="color:#8a5a00">Dans la version complète</h3><ul><li>Toutes les lettres cursives (26 lettres) et des mots à écrire en cursive</li><li>Toutes les syllabes de l'étape 4 (36 syllabes)</li><li>Le mode « de mémoire » pour chaque lettre, avec la médaille d'or</li><li>Tracer son prénom, et « Du script à la cursive » : écrire en cursive un mot lu en script</li><li>« Je recopie le mot » : passer un mot des MAJUSCULES au script ou à la cursive</li><li>Les paires de lettres et « Mon petit cahier » (exercices façon Bled)</li><li>12 jeux sans écran au lieu de 4, et plusieurs enfants sur le même appareil</li></ul></div>`;}
 function bindGames(){
   $$('[data-game]').forEach(b=>b.onclick=()=>{unlockAudio();const g=GAMES.find(x=>x.id===b.dataset.game);
     if(!FULL&&!g.free){b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return;}
@@ -599,7 +607,7 @@ function panel(title,inner){return `<section class="panel"><div class="phead"><h
 function bindBack(){$('#back').onclick=()=>{stopGame();game=null;render();};}
 function openGame(id){
   stopGame();
-  ({tracer:gTracer,tir:gTir,cache:gCache,ecoute:gEcoute,prenom:gPrenom,paires:gPaires,bled:gBled,trio:gTrio,copie:gCopie})[id]();
+  ({tracer:gTracer,tir:gTir,cache:gCache,ecoute:gEcoute,prenom:gPrenom,paires:gPaires,bled:gBled,trio:gTrio,copie:gCopie,duo:gDuo,ecris:gEcris})[id]();
 }
 function pool(){if(isSyl())return FULL?SYL:FREE_SYL;return ALPHA.filter(L=>FULL||!isAtt()||FREE_CUR.includes(L.toLowerCase()));}
 function cvc(){return isAtt()?' cv':isScr()?' sc':'';}
@@ -705,7 +713,7 @@ function startTrace(intro){
   $('#board').innerHTML=`<svg viewBox="${vx} ${vy} ${vw} ${vh}" id="tsvg" role="img" aria-label="Tracer ${esc(txt)}">${lines}<g ${showGhost?'':'opacity="0"'}>${ghost}</g><g ${lvl===2?'':'opacity="0"'}>${dash}</g><g id="ink">${ink}</g><g id="marks"></g><circle id="bille" r="${5*sw}" fill="#f4b400" stroke="#fff" stroke-width="1.5" opacity="0"/><g id="demoG"></g></svg><div class="toast" id="toast" style="opacity:0"></div>`;
   trace={strokes,si:0,pi:0,drawing:false,tol,sw,lvl,att,off:0,last:null,done:false,txt};
   drawMarks();updBille();
-  $('#traceSay').innerHTML=isSyl()&&!traceSel.word?`Lis et écris ${cw(txt)}`:traceSel.word?`Écris ${att?cw(txt):'<b>'+esc(txt)+'</b>'}`:(lvl===3?'De mémoire : ':'')+`Trace le <span class="${att?'cv':''}" style="font-size:1.3em">${esc(letterOf(txt))}</span>`;
+  $('#traceSay').innerHTML=isSyl()&&!traceSel.word?`Lis et écris ${cw(txt)}`:traceSel.word&&traceSel.ecris?'Écris-le en cursive':traceSel.word?`Écris ${att?cw(txt):'<b>'+esc(txt)+'</b>'}`:(lvl===3?'De mémoire : ':'')+`Trace le <span class="${att?'cv':''}" style="font-size:1.3em">${esc(letterOf(txt))}</span>`;
   bindBoard();
   if(intro){if(traceSel.word)sayT(traceSel.word===S.cur?'prenom':'trace_word');else sayIntro();}
 }
@@ -808,28 +816,32 @@ function startTraceKeep(){if(demoRAF)cancelAnimationFrame(demoRAF);demoRAF=0;con
 
 /* ================= Mon prénom et mes mots ================= */
 let wordList=[],wordIdx=0;
-function gPrenom(){
-  const pre=(S.cur||'').trim();
+function gEcris(){gPrenom(true);}
+function gPrenom(ecris){
+  traceSel.ecris=!!ecris;
+  const pre=ecris?'':(S.cur||'').trim();
   const capsOK=pre&&[...pre.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase()].every(c=>CAP[c]||c===' '||c==='-');
   const att=isAtt();
   wordList=[];if(capsOK)wordList.push({w:pre.toUpperCase(),att:false,me:true});
-  if(att)CUR_WORDS.forEach(w=>wordList.push({w,att:true}));else CAP_WORDS.forEach(w=>wordList.push({w,att:false}));
+  if(ecris){shuffle(pool()).slice(0,8).forEach(w=>wordList.push({w,att:true}));
+    [...new Set([...CUR_WORDS,...SYLMOTS.map(m=>m[1].toLowerCase())])].filter(w=>/^[a-z]+$/.test(w)).forEach(w=>wordList.push({w,att:true}));}
+  else if(att)CUR_WORDS.forEach(w=>wordList.push({w,att:true}));else CAP_WORDS.forEach(w=>wordList.push({w,att:false}));
   if(!wordIdx||wordIdx>=wordList.length)wordIdx=0;
-  $('#view').innerHTML=panel('🧒 Mon prénom et mes mots',`
-   ${pre?'':`<p class="tagline" style="background:var(--sun-soft);border-radius:12px;padding:8px 12px">Écris ton prénom tout en haut, dans la case « Prénom », pour le tracer ici.</p>`}
+  $('#view').innerHTML=panel(ecris?'📝 Du script à la cursive':'🧒 Mon prénom et mes mots',`
+   ${ecris?`<div class="duo"><div class="model" id="scrModel"></div><span>➜ écris-le en <b>cursive</b></span></div>`:pre?'':`<p class="tagline" style="background:var(--sun-soft);border-radius:12px;padding:8px 12px">Écris ton prénom tout en haut, dans la case « Prénom », pour le tracer ici.</p>`}
    <div class="levels" role="group" aria-label="Niveau">${[[1,'🔵','Avec la bille'],[2,'✏️','Sur les pointillés'],[3,'🧠','De mémoire']].map(([l,e,t])=>`<button type="button" data-level="${l}" aria-pressed="${traceSel.level===l}"><span>${e}</span>${t}</button>`).join('')}</div>
    <div class="say"><span id="traceSay"></span><span class="row"><button class="btn soft" type="button" id="demo">👀 Montre-moi</button><button class="btn soft" type="button" id="again">↺</button></span></div>
    <div class="board word" id="board"></div>
-   <div class="words" id="wl">${wordList.map((x,i)=>`<button type="button" data-w="${i}" class="${x.att?'':'caps'}" aria-current="${i===wordIdx}">${x.me?'⭐ ':''}${x.att?cw(x.w):esc(x.w)}</button>`).join('')}</div>
-   ${att?`<p class="hint">En attaché, on trace tout le mot sans lever le doigt, puis on ajoute les points sur les i et les barres des t à la fin. ${capsOK?'Ton prénom reste en majuscules.':''}</p>`:''}`);
+   <div class="words" id="wl">${wordList.map((x,i)=>`<button type="button" data-w="${i}" class="${ecris?'sc':x.att?'':'caps'}" aria-current="${i===wordIdx}">${x.me?'⭐ ':''}${ecris?esc(x.w):x.att?cw(x.w):esc(x.w)}</button>`).join('')}</div>
+   ${ecris?`<p class="hint">Lis le mot écrit en script (comme dans les livres), puis écris-le en cursive. Au niveau « De mémoire », le modèle en cursive est caché : c'est la vraie transcription.</p>`:att?`<p class="hint">En attaché, on trace tout le mot sans lever le doigt, puis on ajoute les points sur les i et les barres des t à la fin. ${capsOK?'Ton prénom reste en majuscules.':''}</p>`:''}`);
   bindBack();
   $$('[data-level]').forEach(b=>b.onclick=()=>{traceSel.level=+b.dataset.level;$$('[data-level]').forEach(x=>x.setAttribute('aria-pressed',x===b));goWord(false);});
   $$('#wl button').forEach(b=>b.onclick=()=>{wordIdx=+b.dataset.w;goWord(true);});
   $('#demo').onclick=()=>{sayT('demo');demo();};$('#again').onclick=()=>goWord(false);
   goWord(true);
 }
-function goWord(intro){const x=wordList[wordIdx];traceSel.word=x.w;traceSel.wordAtt=x.att;$$('#wl button').forEach(b=>b.setAttribute('aria-current',+b.dataset.w===wordIdx));
-  if(intro&&x.me){startTrace(false);sayT('prenom');}else startTrace(intro);}
+function goWord(intro){const x=wordList[wordIdx];traceSel.word=x.w;traceSel.wordAtt=x.att;if($('#scrModel'))$('#scrModel').textContent=x.w;$$('#wl button').forEach(b=>b.setAttribute('aria-current',+b.dataset.w===wordIdx));
+  if(intro&&x.me){startTrace(false);sayT('prenom');}else if(intro&&traceSel.ecris){startTrace(false);sayT('ecris');}else startTrace(intro);}
 function nextWord(){wordIdx=(wordIdx+1)%wordList.length;goWord(true);}
 
 /* ================= Le tir à la balle ================= */
@@ -954,6 +966,32 @@ function gTrio(){
   next();prog();
 }
 
+/* ================= Retrouve ta jumelle : une écriture vers une autre ================= */
+function gDuo(){
+  let round=0,lock=false,first=true;const N=8;
+  const F=stageForms();const DIRS=shuffle(F.flatMap(a=>F.filter(b=>b!==a).map(b=>[a,b])));
+  $('#view').innerHTML=panel('🔀 Retrouve ta jumelle',`<div class="say"><span id="duoSay"></span><button class="btn soft" type="button" id="re">🔊 Réécouter</button></div><div class="duo" id="duo"></div><div class="cards4" id="c4"></div><div class="progress" id="prog"></div>`);
+  bindBack();let want='';
+  const prog=()=>{$('#prog').innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<round?'on':''}"></i>`).join('');};
+  function next(){
+    if(round>=N){showReward('🏆','Bravo !','Tu retrouves les lettres dans toutes les écritures.','fin',false,()=>{game=null;render();});addStars(2);return;}
+    prog();lock=false;const P=pool();want=pick(P);const [from,to]=DIRS[round%DIRS.length];
+    $('#duoSay').innerHTML=(from==='S'?'Du <b>script</b>':`De la <b>${FORM_NAME[from]}</b>`)+(to==='S'?' vers le <b>script</b>':` vers la <b>${FORM_NAME[to]}</b>`);
+    $('#duo').innerHTML=`<div class="model">${inForm(want,from)}</div><span>➜ en ${FORM_NAME[to]} ?</span>`;
+    let near=looksLike(want,to).filter(x=>x.toLowerCase()!==want.toLowerCase()).map(x=>P.find(p=>p.toLowerCase()===x.toLowerCase())).filter(Boolean);
+    let others=shuffle([...new Set(near)]).slice(0,3);
+    if(others.length<3)others=others.concat(shuffle(P.filter(x=>x!==want&&!others.includes(x))).slice(0,3-others.length));
+    const set=shuffle([want,...others]);
+    $('#c4').innerHTML=set.map(L=>`<button type="button" class="bigcard" data-l="${L}" aria-label="${esc(L.toLowerCase())}">${inForm(L,to)}</button>`).join('');
+    $$('#c4 button').forEach(b=>b.onclick=()=>{if(lock)return;
+      if(b.dataset.l===want){lock=true;b.classList.add('ok');sayName(want,()=>later(()=>sayT(pick(BRAVO.slice(2))),100));addStars(1,b);round++;later(next,1600);}
+      else{b.classList.add('no');sayT('encore');later(()=>b.classList.remove('no'),450);}});
+    if(first){first=false;sayT(isSyl()?'duo_s':'duo');}
+  }
+  $('#re').onclick=()=>sayName(want);
+  next();prog();
+}
+
 /* ================= Je recopie le mot : d'une écriture à l'autre ================= */
 function gCopie(){
   const WORDS=MOTS.filter(m=>/^[A-Z]+$/.test(m[1]));
@@ -965,7 +1003,7 @@ function gCopie(){
     prog();
     if(round>=N){showReward('🔁','Bravo !','Tu sais passer d’une écriture à l’autre.','fin',false,()=>{game=null;render();});addStars(2);return;}
     const [e,W]=pick(WORDS);const w=W.toLowerCase();
-    const pairs=isScr()?[['M','S'],['S','M']]:[['M','S'],['M','C'],['S','C'],['C','M']];
+    const pairs=isScr()?[['M','S'],['S','M']]:[['M','S'],['M','C'],['S','C'],['C','M'],['C','S'],['S','M']];
     const [from,to]=pick(pairs);
     const letters=[...new Set(w.split(''))];
     const extra=shuffle(ALPHA.map(x=>x.toLowerCase()).filter(x=>!letters.includes(x))).slice(0,Math.max(2,7-letters.length));
@@ -1160,7 +1198,7 @@ function parentsHTML(){
   <li><b>Les ronds tournent vers la gauche.</b> Le O part comme un C : on démarre en haut, on tourne vers la gauche, on descend, on remonte et on ferme. Ce sens prépare toutes les lettres attachées (a, c, d, g, o, q).</li></ul>
   <h3>Étape 2, après les majuscules : les lettres script</h3>
   <ul><li>Ce sont les petites lettres des livres. Il est moins important de savoir les écrire, mais il est <b>fondamental de les reconnaître</b> : c’est avec elles que l’enfant apprendra à lire.</li>
-  <li>Le plus important est de savoir passer d’une écriture à l’autre : A, a et a sont la même lettre. Les jeux « Les habits des lettres » et « Je recopie le mot » travaillent exactement cela.</li>
+  <li>Le plus important est de savoir passer d’une écriture à l’autre : A, a et a sont la même lettre. Les jeux « Les habits des lettres », « Retrouve ta jumelle » et « Je recopie le mot » travaillent exactement cela, dans tous les sens (MAJUSCULE, script, cursive).</li>
   <li>Attention aux lettres qui se ressemblent en script : b, d, p et q (la même forme tournée), n et u, m et w, i et l.</li>
   <li>Dans cette étape, on ne trace pas : on reconnaît, on nomme, on associe.</li></ul>
   <h3>Étape 3, à partir de février environ : les lettres cursives (attachées)</h3>
@@ -1170,9 +1208,10 @@ function parentsHTML(){
   <li><b>Les ponts ont toujours la même taille :</b> le n, c’est deux ponts ; le m, trois ponts (c’est de l’attaché, pas du script).</li>
   <li>Le r est comme un escalier. Le s : le toit d’une tente (un tipi), puis un petit escargot qui ne touche pas, et une petite attache. Le u et le y sont bien carrés. Le v : un pont, un pont à l’envers, une petite boucle, et on s’en va. Le z : un triangle à l’envers, puis une boucle en bas qui part sur le côté.</li>
   <li>Les points sur les i et j, et les barres des t, se mettent à la fin du mot.</li></ul>
-  <h3>Étape 4, en fin d’année : les syllabes</h3>
+  <h3>Étape 4, en fin d’année : les syllabes et les mots</h3>
   <ul><li>Reconnaître des syllabes simples (la, mi, ro…) : dans les jeux, la voix dit la syllabe et l’enfant la retrouve.</li>
   <li>Copier des syllabes en cursive, puis copier des mots (« Mon prénom et mes mots » et « Je recopie le mot »).</li>
+  <li><b>Du script à la cursive :</b> on montre une syllabe ou un mot en script, comme dans un livre, et l’enfant l’écrit en cursive. Au niveau « De mémoire », le modèle en cursive est caché : c’est une vraie transcription.</li>
   <li>Vous pouvez changer d’étape à tout moment, en haut de la page.</li></ul>
   <h3>Les trois niveaux du tracé</h3>
   <ul><li>🔵 <b>Avec la bille :</b> l’enfant suit une bille jaune qui lui montre le chemin.</li>
