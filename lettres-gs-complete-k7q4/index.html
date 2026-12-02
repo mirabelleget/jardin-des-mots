@@ -538,11 +538,11 @@ function updateBar(){
 }
 
 /* ================= Barre du haut ================= */
-$('#edBadge').textContent=FULL?'Version complète':'Version découverte gratuite';
+$('#edBadge').textContent=FULL?'Version complète · gratuite pour le moment':'Version découverte gratuite';
 if(FULL)$('#edBadge').classList.add('full');
 $('#footEd').textContent=FULL?'':' (version découverte)';
 if(!FULL)$('.foot').firstChild.textContent='Application gratuite';
-if(FULL)$('.foot').firstChild.textContent='Application';
+if(FULL)$('.foot').firstChild.textContent='Application gratuite pour le moment';
 function renderKid(){
   $('#prenom').value=S.cur||'';
   const names=Object.keys(S.kids).filter(n=>n&&n!==S.cur);

@@ -280,7 +280,7 @@ svg.cw{vertical-align:middle;overflow:visible;fill:none;stroke:currentColor;stro
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="measure" d=""/></svg>
 
 <script>
-const EDITION='decouverte';
+const EDITION='complete';
 const FULL=EDITION==='complete';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -537,11 +537,11 @@ function updateBar(){
 }
 
 /* ================= Barre du haut ================= */
-$('#edBadge').textContent=FULL?'Version complète':'Version découverte gratuite';
+$('#edBadge').textContent=FULL?'Version complète · gratuite pour le moment':'Version découverte gratuite';
 if(FULL)$('#edBadge').classList.add('full');
 $('#footEd').textContent=FULL?'':' (version découverte)';
 if(!FULL)$('.foot').firstChild.textContent='Application gratuite';
-if(FULL)$('.foot').firstChild.textContent='Application';
+if(FULL)$('.foot').firstChild.textContent='Application gratuite pour le moment';
 function renderKid(){
   $('#prenom').value=S.cur||'';
   const names=Object.keys(S.kids).filter(n=>n&&n!==S.cur);
