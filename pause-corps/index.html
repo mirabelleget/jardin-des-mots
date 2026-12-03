@@ -316,14 +316,16 @@ let run=0, paused=false, idx=0, wake=null;
 async function keepAwake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#player').hidden)keepAwake()});
 function sleep(ms,tok,onTick){return new Promise(res=>{let left=ms,last=performance.now();const t=setInterval(()=>{const n=performance.now();if(!paused)left-=n-last;last=n;if(onTick)onTick(left);if(tok!==run||left<=0){clearInterval(t);res(tok===run)}},100)})}
-function say(key,tok,fallbackSec){
+function say(key,tok,fallbackSec,waited){
   return new Promise(res=>{
+    if(soundOn&&!VOIX[key]&&!waited){ // voix pas encore chargée : on l'attend un peu
+      let n=0;const w=setInterval(()=>{if(VOIX[key]||++n>40||tok!==run){clearInterval(w);say(key,tok,fallbackSec,true).then(res)}},100);return}
     const src=VOIX[key];
     if(!soundOn||!src){sleep(fallbackSec*1000,tok).then(res);return}
     let done=false;const fin=()=>{if(done)return;done=true;clearInterval(chk);res(tok===run)};
     audio.onended=fin;audio.onerror=fin;
     audio.src=src;audio.play().catch(()=>{});
-    const chk=setInterval(()=>{if(tok!==run){audio.pause();fin()}},150);
+    const chk=setInterval(()=>{if(tok!==run)fin()},150);
   });
 }
 function setProg(p){const n=$('#prog').children[idx];if(n)n.style.setProperty('--p',Math.round(p*100)+'%')}
@@ -331,8 +333,6 @@ function startPlayer(){
   show('player'); keepAwake();
   $('#pName').textContent=cur.emoji+' '+cur.nom;
   $('#prog').innerHTML=cur.etapes.map(()=>'<i></i>').join('');
-  // Débloque le son sur iPhone pendant le geste de l'utilisateur
-  try{audio.src=VOIX[cur.etapes[0].id]||'data:audio/mpeg;base64,';audio.play().then(()=>audio.pause()).catch(()=>{})}catch(e){}
   paused=false;$('#pp').textContent='⏸ Pause';
   playFrom(0);
 }
