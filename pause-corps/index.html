@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pause corps">
 <meta name="theme-color" content="#0e6b74">
@@ -71,7 +73,7 @@ details.card li{margin:.35rem 0}
 /* Écran note */
 .scr{min-height:calc(100svh - 60px);display:flex;flex-direction:column}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.chipname{font:800 .95rem var(--body);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 12px;box-shadow:0 0 0 2px var(--line)}
+.chipname{white-space:nowrap;font:800 .95rem var(--body);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 12px;box-shadow:0 0 0 2px var(--line)}
 .face{font-size:4.2rem;text-align:center;margin:18px 0 4px;line-height:1}
 .val{text-align:center;font:800 2rem var(--display);color:var(--accent)}
 input[type=range]{width:100%;accent-color:var(--accent);height:40px}
@@ -83,16 +85,18 @@ input[type=range]{width:100%;accent-color:var(--accent);height:40px}
 .prog i{flex:1;height:6px;border-radius:4px;background:var(--line)}
 .prog i.done{background:var(--accent)}
 .prog i.now{background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
-.stage{position:relative;width:min(70vw,280px,34svh);aspect-ratio:1;margin:6px auto 0}
+.stage{position:relative;width:min(70vw,280px,34svh);aspect-ratio:1;max-width:100%;margin:6px auto 0}
+.stage.long{width:min(60vw,230px,30svh)}
 .stage svg{width:100%;height:100%;display:block}
 .fig{stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .fig .head{fill:#fff}
 .soft{fill:var(--teal-soft)}
-.stitle{font:800 1.4rem/1.15 var(--display);color:var(--accent);text-align:center;margin:4px 0 4px}
-.stext{text-align:center;font-size:1rem;line-height:1.45;color:var(--ink);min-height:5.8em;margin:0 2px}
+.stitle{font:800 1.4rem/1.15 var(--display);color:var(--accent);text-align:center;margin:12px 0 4px}
+.stext{text-align:center;font-size:1rem;line-height:1.45;color:var(--ink);margin:4px 2px 0}
 .count{text-align:center;font:800 1rem var(--body);color:var(--muted);min-height:1.5em}
-.ctrl{display:flex;gap:10px;justify-content:center;margin-top:4px;flex-wrap:wrap;position:sticky;bottom:0;padding:8px 0 max(8px,env(safe-area-inset-bottom));background:var(--bg)}
-.ctrl .btn{padding:12px 18px}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:4px;flex-wrap:wrap;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.ctrl .btn{padding:11px 16px}
+.ctrl .btn.ghost{padding:6px 10px;color:var(--accent)}
 .icon{width:20px;height:20px}
 /* Cercle de respiration */
 .breath{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -125,6 +129,12 @@ input[type=range]{width:100%;accent-color:var(--accent);height:40px}
 .msg{background:var(--rose);color:var(--rose-ink);border-radius:20px;padding:16px 18px;font:800 1.15rem/1.35 var(--display);text-align:center;margin:12px 0}
 .gainbig{text-align:center;font:800 1.2rem var(--display);color:var(--teal);margin:8px 0}
 .call{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.srow b{color:var(--accent);min-width:1.4em;padding-top:5px}
+.sopts{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip{font:700 .9rem var(--body);border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+#steps h2{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -188,18 +198,26 @@ input[type=range]{width:100%;accent-color:var(--accent);height:40px}
 <!-- ========== LECTEUR ========== -->
 <section id="player" hidden>
   <div class="top">
-    <button class="btn ghost" id="stop" type="button">✕ Arrêter</button>
+    <button class="btn ghost" id="stop" type="button" aria-label="Arrêter">✕</button>
     <span class="chipname" id="pName"></span>
     <button class="btn ghost" id="snd" type="button" aria-pressed="true" title="Voix">🔊</button>
   </div>
   <div class="prog" id="prog"></div>
-  <div class="stage" id="stage"></div>
   <div class="stitle" id="sTitle"></div>
-  <p class="stext" id="sText"></p>
+  <div class="stage" id="stage"></div>
   <div class="count" id="count"></div>
   <div class="ctrl">
     <button class="btn soft" id="pp" type="button">⏸ Pause</button>
     <button class="btn soft" id="next" type="button">Étape suivante ›</button>
+    <button class="btn ghost" id="other" type="button">🔄 Autre exercice</button>
+    <button class="btn ghost" id="menu" type="button">☰ Étapes</button>
+  </div>
+  <p class="stext" id="sText"></p>
+  <div class="card" id="steps" hidden>
+    <h2>Aller directement à…</h2>
+    <p class="lede" style="font-size:.92rem">Touchez l'exercice que vous voulez faire. Rien n'oblige à tout faire.</p>
+    <div id="slist"></div>
+    <button class="btn soft big" id="closeSteps" type="button" style="margin-top:10px">Continuer où j'en étais</button>
   </div>
 </section>
 
@@ -247,7 +265,7 @@ function minutes(p){let lo=0,hi=0;for(const e of p.etapes){const d=Array.isArray
 const memN={};
 function nbFois(id){try{const v=localStorage.getItem('pauseCorps.n.'+id);if(v!=null)return +v}catch(e){}return memN[id]||0}
 function compter(id){const n=nbFois(id)+1;memN[id]=n;try{localStorage.setItem('pauseCorps.n.'+id,n)}catch(e){}}
-function composer(p){const n=nbFois(p.id);return Object.assign({},p,{etapes:p.etapes.map(e=>Array.isArray(e)?e[n%e.length]:e)})}
+function composer(p){const n=nbFois(p.id);return Object.assign({},p,{slots:p.etapes,etapes:p.etapes.map(e=>Array.isArray(e)?e[n%e.length]:e)})}
 function show(id){for(const s of ['home','rate','player','end'])$('#'+s).hidden=s!==id;window.scrollTo(0,0)}
 
 /* ---------- Accueil ---------- */
@@ -384,6 +402,8 @@ async function playFrom(i){
     [...$('#prog').children].forEach((n,k)=>{n.className=k<idx?'done':(k===idx?'now':'');n.style.removeProperty('--p')});
     $('#sTitle').textContent=e.titre;$('#sText').textContent=e.texte;$('#count').textContent='';
     $('#stage').innerHTML=e.type==='souffle'?breathArt(cur.id):art(e,cur.id,cur.couleur);
+    $('#stage').classList.toggle('long',e.texte.length>330);window.scrollTo(0,0);
+    $('#other').hidden=!Array.isArray(cur.slots[idx]);$('#steps').hidden=true;
     const total=e.duree+(e.temps||0)+(e.type==='souffle'?e.cycles*(e.inspir+e.expir):0);
     let spent=0;
     if(!await say(e.id,tok,e.duree))return; spent+=e.duree; setProg(spent/total);
@@ -428,6 +448,15 @@ $('#pp').addEventListener('click',()=>{
   if(paused)audio.pause();else if(audio.src&&!audio.ended&&audio.currentTime>0)audio.play().catch(()=>{});
   if(!paused){const r=$('#ring');if(r){/* la respiration reprend au prochain temps */}}
 });
+function jouerEtape(k,e){audio.pause();paused=false;$('#pp').textContent='⏸ Pause';if(e)cur.etapes[k]=e;$('#steps').hidden=true;playFrom(k)}
+$('#other').addEventListener('click',()=>{const sl=cur.slots[idx];if(!Array.isArray(sl))return;const j=sl.indexOf(cur.etapes[idx]);jouerEtape(idx,sl[(j+1)%sl.length])});
+$('#menu').addEventListener('click',()=>{
+  paused=true;audio.pause();$('#pp').textContent='▶ Reprendre';
+  $('#slist').innerHTML=cur.slots.map((sl,k)=>{const opts=Array.isArray(sl)?sl:[sl];return `<div class="srow"><b>${k+1}.</b><div class="sopts">${opts.map((o,j)=>`<button type="button" class="chip${cur.etapes[k]===o?' on':''}" data-k="${k}" data-j="${j}">${o.titre}</button>`).join('')}</div></div>`}).join('');
+  $('#steps').hidden=false;$('#steps').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#slist').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=+b.dataset.k,sl=cur.slots[k];jouerEtape(k,Array.isArray(sl)?sl[+b.dataset.j]:null);window.scrollTo(0,0)});
+$('#closeSteps').addEventListener('click',()=>{$('#steps').hidden=true;$('#pp').click();window.scrollTo(0,0)});
 $('#next').addEventListener('click',()=>{audio.pause();paused=false;$('#pp').textContent='⏸ Pause';if(idx+1<cur.etapes.length)playFrom(idx+1);else finish()});
 $('#stop').addEventListener('click',()=>{run++;audio.pause();try{wake&&wake.release()}catch(e){}renderHome();show('home')});
 function setSnd(){$('#snd').textContent=soundOn?'🔊':'🔇';$('#snd').setAttribute('aria-pressed',soundOn)}
