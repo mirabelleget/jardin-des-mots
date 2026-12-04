@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le jardin des chuchotis</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chuchotis">
+<meta name="theme-color" content="#2f8f5b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --ink:#1d3d44; --muted:#5b7a80; --teal:#0e6b74; --leaf:#2f8f5b;
+  --rose:#f6d5dc; --rose-ink:#9b3d55; --sun-soft:#fff3c4;
+  --ok:#3fb36b; --warn:#f0a020; --bad:#e2574c;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--body);color:var(--ink);background:#bfe6f2;-webkit-user-select:none;user-select:none}
+input,select{-webkit-user-select:text;user-select:text}
+button{font-family:var(--body);font-weight:800;cursor:pointer;border:0;border-radius:999px;font-size:16px;color:inherit}
+.btn{background:var(--teal);color:#fff;padding:12px 22px;box-shadow:0 3px 0 #0a4d54}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a4d54}
+.btn.soft{background:#fff;color:var(--teal);box-shadow:0 3px 0 #9cc9c5;border:2px solid #cfeeea}
+.btn.rose{background:var(--rose);color:var(--rose-ink);box-shadow:0 3px 0 #e4b3bf}
+.btn.gold{background:#ffd54d;color:#5a4300;box-shadow:0 3px 0 #d6a800}
+.btn.small{padding:8px 14px;font-size:14px}
+.round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.93);color:var(--teal);font-size:22px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:0}
+
+#scene{position:fixed;inset:0;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.drift{animation:drift 70s linear infinite}
+.drift.d2{animation-duration:95s;animation-delay:-40s}
+@keyframes drift{from{transform:translateX(-400px)}to{transform:translateX(2000px)}}
+.twinkle{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.fall{animation:fall 9s linear infinite}
+@keyframes fall{from{transform:translateY(-80px)}to{transform:translateY(1080px)}}
+.wave{animation:wave 4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateX(0)}50%{transform:translateX(30px)}}
+
+#animals{position:absolute;inset:0;pointer-events:none}
+.animal{position:absolute;font-size:var(--asz,64px);line-height:1;transform:translate(-50%,-100%);text-align:center;
+  transition:left 2.2s cubic-bezier(.3,.8,.4,1),top 2.2s cubic-bezier(.3,.8,.4,1),opacity .6s;filter:drop-shadow(0 4px 3px rgba(0,0,0,.2))}
+.animal .face{display:inline-block;animation:idle 2.6s ease-in-out infinite}
+.animal.air .face{animation:flutter 1.8s ease-in-out infinite}
+.animal.eau .face{animation:bob 3s ease-in-out infinite}
+.animal.flip .face{transform:scaleX(-1)}
+.animal.shy .face{animation:tremble .18s linear infinite}
+.animal.flee{transition:left .9s ease-in,top .9s ease-in,opacity .9s;opacity:0}
+.animal .tag{display:block;font:800 clamp(10px,1.6vmin,15px) var(--body);color:var(--ink);background:rgba(255,255,255,.88);
+  border-radius:99px;padding:1px 8px;margin:3px auto 0;width:max-content;opacity:0;transition:opacity .4s}
+body.names .animal .tag{opacity:1}
+@keyframes idle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-4px) scaleY(1.03)}}
+@keyframes flutter{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(6px,-10px) rotate(5deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(5px) rotate(3deg)}}
+@keyframes tremble{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
+
+#top{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;z-index:5}
+#meterBox{background:rgba(255,255,255,.94);border-radius:18px;padding:8px 14px;min-width:0;max-width:440px;flex:1;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#meterLabel{font:800 15px var(--display);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+#meterLabel #state{overflow:hidden;text-overflow:ellipsis}
+#meter{position:relative;height:16px;border-radius:99px;background:#e7efef;margin-top:6px;overflow:hidden}
+#meterFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:var(--ok);transition:width .12s,background .3s}
+#meterMark{position:absolute;top:-3px;bottom:-3px;width:4px;background:var(--ink);border-radius:2px}
+#groupName{font:700 12px var(--body);color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:6px}
+#topRight{margin-left:auto;display:flex;gap:8px;align-items:flex-start}
+#voiceBadge{background:rgba(255,255,255,.94);border-radius:18px;padding:6px 12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.12);display:none;cursor:pointer}
+#voiceBadge.on{display:block}
+#voiceBadge .vi{font-size:30px;line-height:1}
+#voiceBadge .vt{font:800 12px var(--display);line-height:1.1;max-width:90px}
+#goalBox{position:absolute;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 82px);background:rgba(255,255,255,.94);border-radius:14px;padding:6px 12px;font:800 14px var(--display);z-index:5;display:none;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#goalBox.on{display:block}
+
+#bottom{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:8px;justify-content:center;z-index:5;padding:0 8px}
+#bottom .btn{padding:10px 16px;white-space:nowrap}
+@media (max-width:640px){#bottom .btn{padding:8px 10px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:0;border-radius:16px;min-width:64px}
+  #bottom .btn .ic{font-size:22px}}
+
+#timerBox{position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:rgba(255,255,255,.95);border-radius:20px;
+  padding:8px 12px;text-align:center;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.12);display:none;min-width:120px}
+#timerBox.on{display:block}
+#timerTime{font:800 32px var(--display);line-height:1}
+#hourglass{width:44px;height:62px;margin:4px auto}
+#timerBtns{display:flex;gap:6px;justify-content:center}
+
+.panel{position:fixed;inset:0;background:rgba(20,50,55,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+.panel.on{display:flex}
+.card{background:#fff;border-radius:24px;max-width:600px;width:100%;max-height:94vh;overflow:auto;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);-webkit-overflow-scrolling:touch}
+.card h1,.card h2{font-family:var(--display);margin:.1em 0 .3em;color:var(--teal);line-height:1.1}
+.card h1{font-size:30px;text-align:center}
+.card h2{font-size:23px}
+.card h3{font-family:var(--display);margin:18px 0 6px;font-size:18px}
+.card p{margin:.4em 0;line-height:1.45}
+.hint{color:var(--muted);font-size:13px;font-weight:600}
+.bubble{background:var(--sun-soft);border-radius:16px;padding:12px 14px;text-align:center;font-weight:700}
+.choices{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.chip{background:#f1f7f6;color:var(--ink);padding:9px 13px;border:2px solid transparent;font-size:15px}
+.chip.on{border-color:var(--teal);background:#dff3f0;color:var(--teal)}
+.chip.locked{opacity:.75}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.row label{flex:1;min-width:150px;font-weight:700}
+input[type=range]{flex:2;min-width:160px;accent-color:var(--teal)}
+input[type=text],input[type=number]{font:700 16px var(--body);padding:8px 10px;border-radius:12px;border:2px solid #cfe3e1;min-width:0}
+select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;padding:7px;background:#fff;color:var(--ink)}
+.alist{display:grid;gap:6px}
+.aitem{display:flex;align-items:center;gap:8px;background:#f5faf9;border-radius:14px;padding:6px 8px}
+.aitem .em{font-size:30px;width:44px;height:44px;border-radius:12px;background:#fff;padding:0;flex:none}
+.aitem input[type=text]{flex:1;width:60px}
+.x{background:var(--rose);color:var(--rose-ink);width:36px;height:36px;border-radius:50%;padding:0;flex:none}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;margin:8px 0}
+.palette button{font-size:26px;background:#f1f7f6;border-radius:12px;padding:4px 0}
+.palette button.on{background:#cfeeea;outline:3px solid var(--teal)}
+.center{text-align:center}
+.credit{margin-top:16px;font-size:12px;color:var(--muted);text-align:center;line-height:1.4}
+.hist{font-size:14px;margin:0;padding-left:18px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.theme{border-radius:16px;padding:10px 6px;text-align:center;border:3px solid transparent;background:#f1f7f6;position:relative}
+.theme.on{border-color:var(--teal)}
+.theme .ti{font-size:32px;display:block}
+.theme b{display:block;font-size:14px}
+.theme small{font-size:11px;color:var(--muted);font-weight:700}
+.lock{position:absolute;top:4px;right:6px;font-size:14px}
+.lockline{background:#fff8e1;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lockline span{flex:1;min-width:180px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px;position:sticky;top:-20px;background:#fff;padding:6px 0;z-index:2}
+.tab{background:#f1f7f6;padding:8px 12px;font-size:14px}
+.tab.on{background:var(--teal);color:#fff}
+.sec{display:none}.sec.on{display:block}
+.voices{display:grid;gap:6px}
+.voice{display:flex;gap:10px;align-items:center;background:#f5faf9;border-radius:14px;padding:8px 12px;border:3px solid transparent;text-align:left;font-weight:700}
+.voice.on{border-color:var(--teal);background:#dff3f0}
+.voice .vi{font-size:30px}
+.voice b{display:block;font-family:var(--display);font-size:17px}
+.voice small{color:var(--muted)}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.stk{aspect-ratio:1;border-radius:14px;background:#f1f7f6;display:grid;place-items:center;font-size:30px}
+.stk.off{filter:grayscale(1);opacity:.25}
+.stat{display:flex;gap:8px;flex-wrap:wrap}
+.stat div{flex:1;min-width:110px;background:#f5faf9;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font:800 24px var(--display);color:var(--teal)}
+.groups{display:grid;gap:6px}
+
+#breath{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:12;pointer-events:none;background:rgba(255,255,255,.15)}
+#breath.on{display:flex}
+#breathCircle{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff 0,#cfeeea 60%,#9fd8cf 100%);
+  box-shadow:0 0 40px rgba(255,255,255,.8);transition:transform 4s ease-in-out;display:grid;place-items:center;font:800 22px var(--display);color:var(--teal);text-align:center}
+#breathTxt{margin-top:40px;background:rgba(255,255,255,.95);border-radius:20px;padding:8px 18px;font:800 19px var(--display);color:var(--teal);text-align:center;max-width:92vw}
+.stars{font-size:46px;letter-spacing:6px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(29,61,68,.92);color:#fff;padding:10px 18px;border-radius:20px;font-weight:800;opacity:0;transition:opacity .4s;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
+#toast.on{opacity:1}
+#holdRing{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;pointer-events:none}
+#holdRing.on{display:flex}
+#holdRing div{background:#fff;border-radius:20px;padding:14px 20px;font-weight:800;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+</style>
+</head>
+<body class="names">
+
+<div id="scene"><svg id="bg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="animals"></div></div>
+
+<div id="top">
+  <div id="meterBox">
+    <div id="meterLabel"><span id="state">🤫 Micro en attente</span><span id="count">0 ami</span></div>
+    <div id="meter"><div id="meterFill"></div><div id="meterMark"></div></div>
+    <div id="groupName"><span id="gName"></span><span id="calmClock"></span></div>
+  </div>
+  <div id="topRight">
+    <div id="voiceBadge" title="Niveau de voix"><div class="vi" id="vbIcon"></div><div class="vt" id="vbText"></div></div>
+    <button class="round" id="bFull" title="Plein écran" aria-label="Plein écran">⛶</button>
+  </div>
+</div>
+<div id="goalBox"></div>
+
+<div id="timerBox">
+  <svg id="hourglass" viewBox="0 0 54 76">
+    <rect x="2" y="0" width="50" height="6" rx="3" fill="#9a6b47"/><rect x="2" y="70" width="50" height="6" rx="3" fill="#9a6b47"/>
+    <path d="M8 6 H46 Q46 30 27 38 Q8 30 8 6Z M8 70 H46 Q46 46 27 38 Q8 46 8 70Z" fill="#eaf6f8" stroke="#8bbfc5" stroke-width="2"/>
+    <clipPath id="ct"><path d="M8 6 H46 Q46 30 27 38 Q8 30 8 6Z"/></clipPath>
+    <clipPath id="cb"><path d="M8 70 H46 Q46 46 27 38 Q8 46 8 70Z"/></clipPath>
+    <rect id="sandTop" clip-path="url(#ct)" x="0" y="6" width="54" height="32" fill="#f4c542"/>
+    <rect id="sandBot" clip-path="url(#cb)" x="0" y="70" width="54" height="0" fill="#f4c542"/>
+  </svg>
+  <div id="timerTime">05:00</div>
+  <div id="timerBtns"><button class="btn small" id="tPlay" aria-label="Lancer ou mettre en pause">▶</button><button class="btn soft small" id="tReset" aria-label="Recommencer">↺</button><button class="btn rose small" id="tClose" aria-label="Fermer le minuteur">✕</button></div>
+</div>
+
+<div id="bottom">
+  <button class="btn soft" id="bPause"><span class="ic">⏸</span> <span class="lb">Pause</span></button>
+  <button class="btn soft" id="bTimer"><span class="ic">⏳</span> <span class="lb">Minuteur</span></button>
+  <button class="btn soft" id="bVoice"><span class="ic">🗣️</span> <span class="lb">Voix</span></button>
+  <button class="btn soft" id="bBreath"><span class="ic">🌬️</span> <span class="lb">Respirer</span></button>
+  <button class="btn soft" id="bSettings"><span class="ic">⚙️</span> <span class="lb">Réglages</span></button>
+</div>
+
+<div id="breath"><div id="breathCircle"></div><div id="breathTxt">On respire ensemble…</div></div>
+<div id="toast"></div>
+<div id="holdRing"><div>✋ Gardez le doigt appuyé… (réglages réservés à l'adulte)</div></div>
+
+<!-- ACCUEIL -->
+<div class="panel on" id="pHome"><div class="card">
+  <h1>🌼 Le jardin des chuchotis</h1>
+  <div class="bubble" id="homeBubble">Les petits amis du jardin adorent le calme.<br>Quand on parle doucement, ils viennent un par un.<br>Si on fait trop de bruit… ils retournent se cacher&nbsp;!</div>
+  <div id="homeGroups"></div>
+  <h3 class="center">Où êtes-vous&nbsp;?</h3>
+  <div class="choices" id="places">
+    <button class="chip" data-p="classe">🏫 En classe</button>
+    <button class="chip" data-p="maison">🏠 À la maison</button>
+    <button class="chip" data-p="cabinet">🧸 Au cabinet</button>
+  </div>
+  <h3 class="center">Quel décor&nbsp;?</h3>
+  <div class="themes" id="homeThemes"></div>
+  <div class="center" style="margin-top:10px"><button class="btn" id="bStart" style="font-size:20px;padding:14px 34px">C'est parti&nbsp;!</button></div>
+  <p class="hint center" style="margin-top:12px">L'appareil va demander l'accès au micro. Le son est seulement mesuré sur l'appareil : il n'est jamais enregistré ni envoyé. Rien ne quitte votre téléphone ou votre ordinateur.</p>
+  <div class="choices"><button class="btn soft small" id="bInstall">📲 Installer sur mon téléphone</button><button class="btn soft small" id="bGuide">📘 Mode d'emploi</button><button class="btn gold small FREEONLY" id="bHomeFull">⭐ Version complète</button></div>
+  <div class="credit">Créée par Juliette Rigaut, psychomotricienne<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine · 06 62 16 69 25</div>
+</div></div>
+
+<!-- REGLAGES -->
+<div class="panel" id="pSettings"><div class="card">
+  <h2>⚙️ Réglages <span class="hint" id="setGroup"></span></h2>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="tBruit">🎚️ Bruit</button>
+    <button class="tab" data-t="tAmis">🐾 Amis</button>
+    <button class="tab" data-t="tDecor">🏞️ Décor</button>
+    <button class="tab" data-t="tTemps">⏳ Minuteur</button>
+    <button class="tab" data-t="tGroupes">👥 Groupes</button>
+    <button class="tab" data-t="tSuivi">📈 Suivi</button>
+    <button class="tab" data-t="tAlbum">🏅 Album</button>
+  </div>
+
+  <div class="sec on" id="tBruit">
+    <div class="row"><label for="sThr">Jusqu'où c'est calme <span class="hint">(plus à droite = plus tolérant)</span></label><input type="range" id="sThr" min="15" max="92"></div>
+    <div class="row"><button class="btn soft small" id="bCalib">🎧 Mesurer le calme de la pièce (5 s)</button><span class="hint">Restez silencieux pendant la mesure.</span></div>
+    <div class="row"><label for="sDelay">Un nouvel ami arrive toutes les</label><input type="number" id="sDelay" min="2" max="300" style="width:80px"> <span>secondes de calme</span></div>
+    <div class="row"><label for="sGrace">Bruit toléré avant qu'un ami parte</label><input type="number" id="sGrace" min="0.3" max="5" step="0.1" style="width:80px"> <span>secondes</span></div>
+    <div class="row"><label>Quand c'est trop fort</label><div class="choices" style="margin:0" id="fleeMode"><button class="chip" data-v="one">un ami s'en va</button><button class="chip" data-v="all">tous s'en vont</button></div></div>
+    <div class="row"><label>Prénoms des amis</label><div class="choices" style="margin:0" id="namesMode"><button class="chip" data-v="1">afficher</button><button class="chip" data-v="0">cacher</button></div></div>
+    <div class="row"><label>Proposer de respirer quand ils partent</label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label>Petits sons doux</label><div class="choices" style="margin:0" id="soundMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label>Taille des animaux</label><div class="choices" style="margin:0" id="sizeMode"><button class="chip" data-v="s">petits</button><button class="chip" data-v="m">moyens</button><button class="chip" data-v="l">grands (TBI)</button></div></div>
+    <div class="row"><label>Verrou adulte <span class="hint">(appui long de 2 s pour ouvrir les réglages)</span></label><div class="choices" style="margin:0" id="lockMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <h3>🗣️ Niveaux de voix</h3>
+    <p class="hint">Choisissez la voix attendue pour l'activité : le seuil de bruit s'ajuste et le pictogramme s'affiche à l'écran. Chaque seuil se règle.</p>
+    <div class="voices" id="voiceList"></div>
+  </div>
+
+  <div class="sec" id="tAmis">
+    <p class="hint">Touchez l'image d'un ami pour la remplacer par celle choisie dans la palette. Modifiez son prénom, son endroit, retirez-le ou ajoutez-en d'autres. Chaque décor a sa propre liste.</p>
+    <div class="alist" id="aList"></div>
+    <div style="background:#f5faf9;border-radius:14px;padding:10px;margin-top:10px">
+      <b>➕ Ajouter un ami</b>
+      <div class="palette" id="palette"></div>
+      <div class="row"><input type="text" id="newName" placeholder="Son prénom (ex. Pistache)" style="flex:1">
+        <select id="newZone"><option value="sol">au sol</option><option value="air">dans le ciel</option><option value="perche">en hauteur</option><option value="eau">dans l'eau</option></select>
+        <button class="btn small" id="bAdd">Ajouter</button></div>
+    </div>
+    <div class="row"><button class="btn rose small" id="bResetAnimals">Remettre les amis de départ de ce décor</button></div>
+  </div>
+
+  <div class="sec" id="tDecor"><div class="themes" id="setThemes"></div></div>
+
+  <div class="sec" id="tTemps">
+    <h3>Durées proposées</h3>
+    <div class="row" id="presetRow"></div>
+    <div class="row"><input type="number" id="newPreset" min="1" max="120" placeholder="min" style="width:80px"><button class="btn small" id="bAddPreset">Ajouter une durée</button></div>
+    <h3>🎯 Défi</h3>
+    <div class="row"><label>Avec le minuteur, proposer un défi : « Faire venir … amis »</label><div class="choices" style="margin:0" id="goalMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label for="sGoal">Nombre d'amis à faire venir</label><input type="number" id="sGoal" min="1" max="30" style="width:80px"></div>
+  </div>
+
+  <div class="sec" id="tGroupes">
+    <p class="hint">Une liste par classe, par groupe ou par enfant : chacun garde ses réglages, ses amis, son suivi et son album.</p>
+    <div class="groups" id="groupList"></div>
+    <div class="row"><input type="text" id="newGroup" placeholder="Nom (ex. CE1 B, Léo, Groupe du mardi)" style="flex:1"><button class="btn small" id="bAddGroup">Ajouter</button></div>
+  </div>
+
+  <div class="sec" id="tSuivi">
+    <div class="stat" id="stats"></div>
+    <h3>Les 14 derniers moments calmes</h3>
+    <svg id="chart" viewBox="0 0 560 170" style="width:100%;height:auto;background:#f9fcfc;border-radius:14px"></svg>
+    <h3>Historique</h3>
+    <ul class="hist" id="hist"></ul>
+    <div class="row"><button class="btn soft small" id="bExport">📄 Copier l'historique (tableau)</button><button class="btn rose small" id="bClearHist">Effacer l'historique</button></div>
+  </div>
+
+  <div class="sec" id="tAlbum">
+    <p class="hint">À chaque moment calme réussi avec le minuteur (2 étoiles ou plus), une nouvelle vignette rejoint l'album.</p>
+    <div class="album" id="album"></div>
+  </div>
+
+  <div class="center" style="margin-top:16px"><button class="btn" id="bCloseSettings">Retour au jardin</button> <button class="btn soft" id="bBackHome">Accueil</button></div>
+  <div class="credit">Juliette Rigaut, psychomotricienne · 51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine · 06 62 16 69 25</div>
+</div></div>
+
+<!-- MINUTEUR CHOIX -->
+<div class="panel" id="pTimer"><div class="card center">
+  <h2>⏳ Combien de temps de calme&nbsp;?</h2>
+  <div class="choices" id="presetChoices"></div>
+  <p class="hint">Les durées se modifient dans ⚙️ Réglages › Minuteur.</p>
+  <button class="btn soft" data-close="pTimer">Annuler</button>
+</div></div>
+
+<!-- VOIX CHOIX -->
+<div class="panel" id="pVoice"><div class="card">
+  <h2>🗣️ Quelle voix pour cette activité&nbsp;?</h2>
+  <div class="voices" id="voicePick"></div>
+  <div class="center" style="margin-top:12px"><button class="btn soft" data-close="pVoice">Fermer</button></div>
+</div></div>
+
+<!-- FIN -->
+<div class="panel" id="pEnd"><div class="card center">
+  <div class="stars" id="endStars">⭐⭐⭐</div>
+  <h2 id="endTitle">Bravo&nbsp;!</h2>
+  <p id="endText"></p>
+  <div style="font-size:40px;margin:8px 0" id="endFriends"></div>
+  <p id="endSticker" style="font-weight:800"></p>
+  <button class="btn" data-close="pEnd">Continuer</button>
+</div></div>
+
+<!-- VERSION COMPLETE -->
+<div class="panel" id="pFull"><div class="card">
+  <h2>⭐ La version complète</h2>
+  <p>Tout ce qu'il faut pour une classe ou une famille au quotidien&nbsp;:</p>
+  <p>🏞️ <b>5 décors</b> et plus de 50 animaux : jardin, forêt la nuit, bord de mer, banquise, ferme.<br>
+  🗣️ <b>Niveaux de voix</b> avec pictogrammes (silence, chuchoter, voix d'équipe, voix de classe…).<br>
+  👥 <b>Plusieurs groupes</b> : une liste par classe, par groupe ou par enfant.<br>
+  📈 <b>Suivi</b> : graphique des moments calmes, temps de calme cumulé, record.<br>
+  🏅 <b>Album à collectionner</b> pour motiver les enfants.<br>
+  🎯 <b>Défis</b> (« Faire venir 8 amis avant la fin du sablier »).<br>
+  🔒 <b>Verrou adulte</b> sur les réglages, grands animaux pour TBI.</p>
+  <div class="bubble" id="fullCta">La version complète arrive bientôt.</div>
+  <div class="center" style="margin-top:12px"><button class="btn" data-close="pFull">Fermer</button></div>
+</div></div>
+
+<!-- INSTALL -->
+<div class="panel" id="pInstall"><div class="card">
+  <h2>📲 Mettre l'appli sur l'écran d'accueil</h2>
+  <h3>iPhone (Safari)</h3>
+  <p>1. Ouvrez le lien dans <b>Safari</b>.<br>2. Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut).<br>3. Choisissez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</p>
+  <h3>Android (Chrome)</h3>
+  <p>1. Ouvrez le lien dans <b>Chrome</b>.<br>2. Touchez les <b>3 petits points</b> en haut à droite.<br>3. Choisissez <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</p>
+  <h3>Ordinateur</h3>
+  <p>Ouvrez le lien dans Chrome, Edge ou Safari et touchez ⛶ pour le plein écran. En classe, affichez-le au vidéoprojecteur ou au TBI.</p>
+  <p class="hint">À la première ouverture, autorisez le micro. Le son n'est jamais enregistré.</p>
+  <div class="center"><button class="btn" data-close="pInstall">J'ai compris</button></div>
+</div></div>
+
+<!-- GUIDE -->
+<div class="panel" id="pGuide"><div class="card">
+  <h2>📘 Mode d'emploi</h2>
+  <p><b>Le principe.</b> L'appli écoute le niveau de bruit (sans rien enregistrer). Tant que c'est calme, un petit animal arrive dans le décor toutes les quelques secondes. Si le bruit dépasse la limite, un animal (ou tous) repart se cacher.</p>
+  <p><b>La barre en haut</b> montre le bruit : vert = calme, orange = attention, rouge = trop fort. Le trait noir est la limite.</p>
+  <p><b>Bien régler.</b> Dans ⚙️ Réglages › Bruit, touchez « Mesurer le calme de la pièce » en silence : la limite se règle toute seule. Ajustez ensuite le curseur.</p>
+  <p><b>Le minuteur-sablier</b> donne un temps de calme à tenir. À la fin, des étoiles récompensent le groupe.</p>
+  <p><b>Respirer.</b> Quand les animaux partent, l'appli propose une petite respiration guidée (inspirer en gonflant le ventre, souffler doucement) : le corps se calme d'abord, la voix suit.</p>
+  <p><b>Pourquoi ça marche.</b> Le retour visuel immédiat aide l'enfant à percevoir son propre bruit et à se réguler, sans gronder : c'est le groupe qui « fait venir » les animaux. On travaille l'écoute, l'attention partagée et le contrôle du tonus et de la voix.</p>
+  <div class="center"><button class="btn" data-close="pGuide">Fermer</button></div>
+  <div class="credit">Juliette Rigaut, psychomotricienne · 51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine · 06 62 16 69 25</div>
+</div></div>
+
+<script>
+"use strict";
+const FULL=false;
+const FULL_URL=/*FULLURL*/"";
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ================= DÉCORS ================= */
+const THEMES={
+ jardin:{name:"Le jardin",icon:"🌼",sub:"hérisson, lapin, papillon…",free:true,
+  sky:["#9fdcf0","#e9f8fb"],far:"#8fd18a",near:"#5fb56e",ground2:"#4ea566",astro:"sun",land:"tree",water:["#8ed6e6","#5fbcd2"],deco:"flowers",cloud:"#fff",
+  animals:[["🦔","Pique","sol"],["🐇","Noisette","sol"],["🦋","Plume","air"],["🐿️","Caramel","perche"],["🐸","Gribouille","eau"],["🐞","Pois","sol"],
+   ["🐦","Rouge-gorge","perche"],["🐢","Tranquille","sol"],["🐝","Mielle","air"],["🦊","Roux","sol"],["🐌","Lambin","sol"],["🦆","Coin-coin","eau"]]},
+ nuit:{name:"La forêt la nuit",icon:"🌙",sub:"hibou, renard, lucioles…",
+  sky:["#1d2b5a","#3d4f8a"],far:"#2f4a5e",near:"#26503f",ground2:"#1f4434",astro:"moon",land:"pine",water:["#3b6a9a","#2a4f78"],deco:"stars",cloud:"#5a6aa0",
+  animals:[["🦉","Hulotte","perche"],["🦊","Filou","sol"],["🦔","Piquant","sol"],["🦇","Zigzag","air"],["🐸","Rainette","eau"],["🦌","Bambou","sol"],
+   ["🐭","Grignote","sol"],["🐌","Escargot","sol"],["🦋","Papillon de nuit","air"],["🐿️","Écureuil","perche"],["🐱","Minuit","sol"],["🦆","Colvert","eau"]]},
+ mer:{name:"Le bord de mer",icon:"🐚",sub:"crabe, tortue, dauphin…",
+  sky:["#7fd0f0","#d8f3fb"],far:"#4bb3d9",near:"#f3dca5",ground2:"#e8cc8a",astro:"sun",land:"rock",water:["#5ec6e0","#2f9fc4"],deco:"shells",cloud:"#fff",
+  animals:[["🦀","Pince-mi","sol"],["🐢","Caret","sol"],["🐬","Flip","eau"],["🐠","Arc-en-ciel","eau"],["🐙","Octave","eau"],["🦭","Galet","perche"],
+   ["🐦","Mouette","air"],["⭐","Étoile de mer","sol"],["🦞","Homard","sol"],["🐳","Baleine","eau"],["🦩","Flamant","sol"],["🐟","Sardine","eau"]]},
+ banquise:{name:"La banquise",icon:"❄️",sub:"pingouin, phoque, baleine…",
+  sky:["#bfe3f5","#f2fbff"],far:"#dff1fa",near:"#f7fcff",ground2:"#e6f3fa",astro:"sun",land:"iceberg",water:["#6fb8d8","#3f8fb5"],deco:"snow",cloud:"#fff",
+  animals:[["🐧","Glagla","sol"],["🐧","Frimousse","sol"],["🦭","Bouboule","perche"],["🐳","Neige","eau"],["🐟","Poisson","eau"],["🦊","Flocon","sol"],
+   ["🦉","Harfang","perche"],["🦦","Loutre","sol"],["🦌","Renne","sol"],["🐋","Baleineau","eau"],["🦢","Cygne","eau"],["🐇","Lièvre blanc","sol"]]},
+ ferme:{name:"La ferme",icon:"🐑",sub:"mouton, poussin, cochon…",
+  sky:["#a9def5","#fff4d6"],far:"#b5d97a",near:"#8cc463",ground2:"#78b553",astro:"sun",land:"barn",water:["#8ed6e6","#5fbcd2"],deco:"hay",cloud:"#fff",
+  animals:[["🐑","Frisette","sol"],["🐄","Marguerite","sol"],["🐖","Rosette","sol"],["🐓","Cocorico","perche"],["🐥","Piou","sol"],["🐐","Biquette","sol"],
+   ["🐴","Caramel","sol"],["🦆","Plouf","eau"],["🐈","Moustache","perche"],["🐕","Médor","sol"],["🐇","Jeannot","sol"],["🐝","Bzzz","air"]]}
+};
+const toAnimals=t=>THEMES[t].animals.map(([e,n,z])=>({e,n,z}));
+const PALETTE=["🦔","🐇","🐿️","🦊","🐻","🐼","🐨","🐱","🐶","🐭","🐹","🐢","🐸","🐌","🐞","🐝","🦋","🐛","🐦","🦉","🦆","🐥","🦢","🐓","🐑","🐐","🐴","🦄","🐘","🦒","🦓","🦁","🐒","🦜","🐠","🐬","🐳","🐙","🦀","🐧","🦭","🦕","🐉","🧚","🌻","⭐"];
+const PLACES={classe:{thr:55,delay:20},maison:{thr:45,delay:15},cabinet:{thr:40,delay:10}};
+const VOICES=[
+ {id:0,i:"🤐",n:"Silence",d:"On ne parle pas.",thr:28},
+ {id:1,i:"🤫",n:"Chuchoter",d:"Seul mon voisin m'entend.",thr:40},
+ {id:2,i:"🙂",n:"Voix d'équipe",d:"Mon petit groupe m'entend.",thr:55},
+ {id:3,i:"🙋",n:"Voix de classe",d:"Toute la classe m'entend.",thr:70},
+ {id:4,i:"📣",n:"Voix de récré",d:"Dehors seulement : l'appli se met en pause.",thr:100}
+];
+const STICKERS=["🌈","🍓","🌻","🍄","🌟","🎈","🍀","🌸","🐚","🍭","🦄","🎵","🪁","🍉","🌙","☀️","🌷","🧁","🎨","🍒","🪶","💎","🌊","🍯","🦋","🐞","🌰","🍎","🥕","🪺","🏵️","🎀","🧸","🪐","🌼","🔔","🍩","🐳","🦜","🌺"];
+
+function defGroup(name){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,place:"classe",thr:55,delay:20,grace:0.8,flee:"one",
+  names:1,breath:1,sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[]};}
+let DB=JSON.parse(localStorage.getItem("chuchotis2")||"null");
+if(!DB){DB={groups:[defGroup("Mon groupe")],cur:0};}
+DB.groups.forEach(g=>{const d=defGroup("");for(const k in d)if(g[k]===undefined)g[k]=d[k];});
+let G=DB.groups[DB.cur]||DB.groups[0];
+const save=()=>localStorage.setItem("chuchotis2",JSON.stringify(DB));
+function allowedTheme(t){return FULL||THEMES[t].free;}
+if(!allowedTheme(G.theme))G.theme="jardin";
+function animalsOf(t){if(!G.animals[t])G.animals[t]=toAnimals(t);return G.animals[t];}
+document.querySelectorAll(".FREEONLY").forEach(e=>e.style.display=FULL?"none":"");
+if(!FULL){$("#bVoice").style.display="none";}
+
+/* ================= DESSIN DU DÉCOR ================= */
+let VIEW={s:1,x0:0,y0:0,vw:1600,vh:1000},LAND={x:300,y:600,sc:1},WATER={x:1150,y:800,rx:210,ry:55};
+const R=(a,b)=>a+Math.random()*(b-a);
+function computeView(){const W=innerWidth,H=innerHeight,s=Math.max(W/1600,H/1000);VIEW={s,vw:W/s,vh:H/s,x0:(1600-W/s)/2,y0:(1000-H/s)/2,W,H};}
+function drawScene(){
+  computeView();const T=THEMES[G.theme],v=VIEW,sc=Math.min(1,v.vw/1100);
+  LAND={x:v.x0+v.vw*(v.vw<900?0.24:0.18),y:v.y0+v.vh*0.60,sc};
+  WATER={x:v.x0+v.vw*0.70,y:v.y0+v.vh*0.79,rx:Math.min(240,v.vw*0.26),ry:Math.min(60,v.vw*0.07)};
+  const bx=v.x0,ex=v.x0+v.vw,yy=f=>v.y0+v.vh*f;
+  let h=`<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient>
+   <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.water[0]}"/><stop offset="1" stop-color="${T.water[1]}"/></linearGradient></defs>
+   <rect width="1600" height="1000" fill="url(#gs)"/>`;
+  // astre
+  const ax=ex-Math.min(200,v.vw*0.2),ay=yy(0.2);
+  if(T.astro==="sun")h+=`<circle cx="${ax}" cy="${ay}" r="110" fill="#fff3c4" opacity=".55"/><circle cx="${ax}" cy="${ay}" r="62" fill="#ffd54d"/>`;
+  else h+=`<circle cx="${ax}" cy="${ay}" r="58" fill="#f5f1d6"/><circle cx="${ax+24}" cy="${ay-12}" r="50" fill="${T.sky[0]}"/>`;
+  if(T.deco==="stars"){for(let i=0;i<40;i++)h+=`<circle class="twinkle" style="animation-delay:${R(0,3).toFixed(1)}s" cx="${R(0,1600).toFixed(0)}" cy="${R(0,yy(0.5)).toFixed(0)}" r="${R(1.5,3.5).toFixed(1)}" fill="#fff"/>`;}
+  // nuages
+  h+=`<g class="drift" opacity=".9"><ellipse cx="0" cy="${yy(.16)}" rx="90" ry="32" fill="${T.cloud}"/><ellipse cx="50" cy="${yy(.14)}" rx="60" ry="38" fill="${T.cloud}"/></g>
+      <g class="drift d2" opacity=".85"><ellipse cx="0" cy="${yy(.3)}" rx="70" ry="24" fill="${T.cloud}"/><ellipse cx="40" cy="${yy(.285)}" rx="44" ry="28" fill="${T.cloud}"/></g>`;
+  // colline lointaine / mer au loin
+  if(G.theme==="mer"){h+=`<rect x="0" y="${yy(.5)}" width="1600" height="600" fill="${T.far}"/><g class="wave" opacity=".5"><path d="M0 ${yy(.56)} q 40 -12 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0" stroke="#fff" stroke-width="4" fill="none"/></g>`;}
+  else h+=`<path d="M0 ${yy(.56)} Q ${bx+v.vw*.25} ${yy(.44)} ${bx+v.vw*.5} ${yy(.52)} T ${ex} ${yy(.5)} L 1600 ${yy(.5)} V1000 H0Z" fill="${T.far}"/>`;
+  // repère (arbre, sapin, rocher, iceberg, grange)
+  h+=`<g transform="translate(${LAND.x} ${LAND.y}) scale(${sc})">${landmark(T.land,T)}</g>`;
+  // sol proche
+  h+=`<path d="M0 ${yy(.68)} Q ${bx+v.vw*.3} ${yy(.6)} ${bx+v.vw*.55} ${yy(.66)} T ${ex} ${yy(.64)} L1600 ${yy(.64)} V1000 H0Z" fill="${T.near}"/>`;
+  h+=`<path d="M0 ${yy(.86)} Q ${bx+v.vw*.4} ${yy(.8)} ${bx+v.vw*.7} ${yy(.86)} T 1600 ${yy(.84)} V1000 H0Z" fill="${T.ground2}" opacity=".7"/>`;
+  // eau
+  h+=`<ellipse cx="${WATER.x}" cy="${WATER.y}" rx="${WATER.rx}" ry="${WATER.ry}" fill="url(#gw)"/><ellipse cx="${WATER.x-WATER.rx*.35}" cy="${WATER.y-WATER.ry*.25}" rx="${WATER.rx*.2}" ry="${WATER.ry*.18}" fill="#fff" opacity=".45"/>`;
+  if(G.theme==="banquise")h+=`<ellipse cx="${WATER.x}" cy="${WATER.y}" rx="${WATER.rx+10}" ry="${WATER.ry+6}" fill="none" stroke="#fff" stroke-width="10"/>`;
+  // déco
+  h+=deco(T.deco,v);
+  $("#bg").innerHTML=h;
+  repositionAnimals();
+}
+function landmark(k,T){
+  if(k==="tree")return `<rect x="-22" y="-40" width="44" height="200" rx="16" fill="#9a6b47"/><circle cx="0" cy="-110" r="120" fill="#4fa860"/><circle cx="-80" cy="-60" r="80" fill="#5cb86b"/><circle cx="85" cy="-70" r="85" fill="#58b467"/><circle cx="-30" cy="-150" r="10" fill="#f26b6b"/><circle cx="50" cy="-100" r="10" fill="#f26b6b"/><circle cx="-90" cy="-80" r="10" fill="#f26b6b"/>`;
+  if(k==="pine")return `<rect x="-16" y="40" width="32" height="120" fill="#5a3d2b"/><path d="M0 -260 L110 -60 H-110Z M0 -170 L140 60 H-140Z" fill="#1c4636"/><path d="M0 -260 L40 -190 H-40Z" fill="#2a5c48"/><circle cx="160" cy="-120" r="5" fill="#fff59d" class="twinkle"/><circle cx="-150" cy="-40" r="5" fill="#fff59d" class="twinkle" style="animation-delay:1s"/><circle cx="60" cy="-230" r="4" fill="#fff59d" class="twinkle" style="animation-delay:2s"/>`;
+  if(k==="rock")return `<path d="M-170 160 Q -160 -10 -40 -40 Q 80 -70 150 40 Q 190 120 170 160Z" fill="#8c8f96"/><path d="M-120 140 Q -100 20 -20 0 Q 60 -10 100 60" stroke="#a9adb4" stroke-width="16" fill="none"/>`;
+  if(k==="iceberg")return `<path d="M-180 160 L-120 -20 L-60 10 L0 -120 L70 -30 L120 -60 L180 160Z" fill="#ffffff"/><path d="M0 -120 L70 -30 L40 160 L-10 160Z" fill="#d6eef9"/><path d="M-120 -20 L-60 10 L-90 160 L-150 160Z" fill="#e8f6fc"/>`;
+  if(k==="barn")return `<rect x="-130" y="-60" width="260" height="220" fill="#c9473f"/><path d="M-150 -60 L0 -170 L150 -60Z" fill="#8f2f2a"/><rect x="-45" y="40" width="90" height="120" fill="#fff4e0"/><path d="M-45 40 L45 160 M45 40 L-45 160" stroke="#c9473f" stroke-width="10"/><rect x="-30" y="-120" width="60" height="40" fill="#fff4e0"/>`;
+  return "";
+}
+function deco(k,v){
+  let h="";const n=Math.round(v.vw/60);
+  for(let i=0;i<n;i++){const x=R(v.x0,v.x0+v.vw),y=R(v.y0+v.vh*.7,v.y0+v.vh*.98);
+    if(k==="flowers"||k==="hay"){const cols=k==="hay"?["#fff","#ffd54d","#f6a5c0"]:["#f6a5c0","#fff","#ffd54d","#c9a0f0","#f78f8f"],c=cols[i%cols.length],r=R(6,10);
+      h+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><line x1="0" y1="0" x2="0" y2="20" stroke="#3e8f50" stroke-width="3"/>`+[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*r).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r).toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="${c}"/>`).join("")+`<circle r="${(r*.55).toFixed(1)}" fill="#f4b400"/></g>`;}
+    else if(k==="stars"){h+=`<circle class="twinkle" style="animation-delay:${R(0,3).toFixed(1)}s" cx="${x.toFixed(0)}" cy="${(y-R(0,v.vh*.3)).toFixed(0)}" r="4" fill="#fff59d"/>`;}
+    else if(k==="shells"){h+=`<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" d="M-10 0 Q 0 -18 10 0Z" fill="${["#f7c6c7","#fff","#f3b07a"][i%3]}"/>`;}
+    else if(k==="snow"){h+=`<circle class="fall" style="animation-delay:-${R(0,9).toFixed(1)}s;animation-duration:${R(7,13).toFixed(1)}s" cx="${x.toFixed(0)}" cy="0" r="${R(2,5).toFixed(1)}" fill="#fff"/>`;}
+  }
+  if(k==="hay")h+=`<g transform="translate(${v.x0+v.vw*.45} ${v.y0+v.vh*.74})"><ellipse rx="70" ry="45" fill="#e9c35b"/><ellipse rx="40" ry="25" fill="none" stroke="#c99f3a" stroke-width="6"/></g>`;
+  if(k==="shells")h+=`<g transform="translate(${v.x0+v.vw*.12} ${v.y0+v.vh*.9})"><path d="M0 0 C 20 -40 60 -40 70 0Z" fill="#f2a65a"/></g>`;
+  return h;
+}
+
+/* ================= POSITIONS DES AMIS ================= */
+// endroits en fractions de la zone visible, ou relatifs au repère / à l'eau
+function spotList(z){
+  const v=VIEW;
+  if(z==="sol"){const lo=innerWidth<700?.85:.9;return [[.30,.74],[.46,.80],[.58,.73],[.16,.84],[.88,lo],[.38,lo],[.64,lo],[.52,.69],[.24,.78],[.82,.70],[.10,.72],[.74,lo-.04]].map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);}
+  if(z==="air")return [[.36,.30],[.54,.40],[.70,.30],[.22,.46],[.46,.24],[.80,.44]].map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);
+  if(z==="perche"){const s=LAND.sc,L=LAND;const pts={tree:[[-60,-150],[50,-110],[-100,-60],[90,-60]],pine:[[-60,-60],[60,-40],[0,-170],[-90,40]],rock:[[-40,-40],[60,-40],[-110,30],[120,40]],
+      iceberg:[[0,-120],[-110,-20],[90,-50],[40,20]],barn:[[0,-170],[-90,-90],[90,-90],[0,-70]]}[THEMES[G.theme].land];return pts.map(([a,b])=>[L.x+a*s,L.y+b*s]);}
+  if(z==="eau"){const W=WATER;return [[-.6,.1],[0,.45],[.6,.1],[-.25,-.25],[.3,-.3],[-.3,.5]].map(([a,b])=>[W.x+W.rx*a,W.y+W.ry*b+W.ry*.6]);}
+  return spotList("sol");
+}
+const toScreen=([x,y])=>[(x-VIEW.x0)*VIEW.s,(y-VIEW.y0)*VIEW.s];
+
+/* ================= AUDIO ================= */
+let ac=null,an=null,buf=null,running=false,paused=false,micStream=null;
+async function startMic(){
+  if(running)return true;
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")await ac.resume();
+    const src=ac.createMediaStreamSource(micStream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
+    buf=new Float32Array(an.fftSize);running=true;return true;
+  }catch(e){toast("Le micro n'est pas autorisé. Autorisez-le dans les réglages du navigateur, puis rechargez la page.",7000);return false;}
+}
+function readLevel(){
+  if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9);return Math.max(0,Math.min(100,(db+75)*100/60));
+}
+function chime(freqs=[784,988,1175],vol=.07){
+  if(!ac||!G.sound)return;const t=ac.currentTime;
+  freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;
+   g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(vol,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+.9);
+   o.connect(g).connect(ac.destination);o.start(t+i*.12);o.stop(t+i*.12+1);});
+}
+
+/* ================= AMIS ================= */
+const present=[];let calmTime=0,loudTime=0,lastFlee=0,breathShown=0,sessionCalm=0;
+function freeSpot(z){const used=present.filter(p=>p.z===z).map(p=>p.spot);const n=spotList(z).length;
+  const free=[...Array(n).keys()].filter(i=>!used.includes(i));return free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*n);}
+function placeEl(p,anim){const [x,y]=toScreen(spotList(p.z)[p.spot]||[800,800]);p.el.style.left=x+"px";p.el.style.top=y+"px";}
+function repositionAnimals(){present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});
+  const sz={s:.07,m:.095,l:.13}[G.size]||.095;document.documentElement.style.setProperty("--asz",Math.round(Math.max(34,Math.min(130,Math.min(innerWidth,innerHeight)*sz)))+"px");}
+function arrive(){
+  const list=animalsOf(G.theme);const away=list.filter(a=>!present.some(p=>p.a===a));if(!away.length)return;
+  const a=away[0];const z=a.z;const spot=freeSpot(z);const [x,y]=toScreen(spotList(z)[spot]);
+  const el=document.createElement("div");el.className="animal"+(z==="air"?" air":"")+(z==="eau"?" eau":"");
+  el.innerHTML=`<span class="face"></span><span class="tag"></span>`;el.querySelector(".face").textContent=a.e;el.querySelector(".tag").textContent=a.n;
+  const fromLeft=x<innerWidth/2;if(!fromLeft)el.classList.add("flip");
+  el.style.left=(fromLeft?-80:innerWidth+80)+"px";el.style.top=(z==="air"?y-60:y)+"px";
+  $("#animals").appendChild(el);const p={a,el,spot,z};present.push(p);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>placeEl(p)));
+  chime();updateCount();
+  if(present.length===list.length)toast("Tous les amis sont venus ! 🌟");
+}
+function flee(all){
+  const list=all?present.splice(0):[present.pop()].filter(Boolean);
+  list.forEach(p=>{const el=p.el;el.classList.remove("shy");el.classList.add("flee");const x=parseFloat(el.style.left);
+    el.classList.toggle("flip",x>=innerWidth/2);el.style.left=(x<innerWidth/2?-120:innerWidth+120)+"px";if(p.z==="air")el.style.top="-120px";setTimeout(()=>el.remove(),1000);});
+  if(list.length){updateCount();chime([440,330],.05);
+    if(G.breath&&Date.now()-breathShown>45000){breathShown=Date.now();setTimeout(()=>doBreath(3),900);}}
+}
+function updateCount(){const n=present.length;$("#count").textContent=n+(n>1?" amis":" ami")+" 🐾";updateGoal();}
+function clearAnimals(){present.splice(0).forEach(p=>p.el.remove());updateCount();}
+
+/* ================= BOUCLE ================= */
+let last=performance.now(),smooth=0;
+function curThr(){return (FULL&&G.voice>=0)?G.voiceThr[G.voice]:G.thr;}
+function loop(t){
+  const dt=Math.min(.25,(t-last)/1000);last=t;
+  const recre=FULL&&G.voice===4;
+  if(running&&!paused&&!breathing&&!recre){
+    smooth=smooth*.85+readLevel()*.15;const lv=smooth,thr=curThr();
+    $("#meterFill").style.width=lv+"%";
+    let st=lv<thr*.8?"calm":lv<thr?"warn":"loud";
+    $("#meterFill").style.background=st==="calm"?"var(--ok)":st==="warn"?"var(--warn)":"var(--bad)";
+    $("#state").textContent=st==="calm"?"🤫 C'est calme, ils arrivent…":st==="warn"?"👂 Attention, ils écoutent…":"🙉 Trop fort !";
+    present.forEach(p=>p.el.classList.toggle("shy",st!=="calm"));
+    if(st==="loud"){loudTime+=dt;calmTime=Math.max(0,calmTime-dt*2);
+      if(loudTime>G.grace&&t-lastFlee>1500){flee(G.flee==="all");lastFlee=t;loudTime=0;}}
+    else{loudTime=Math.max(0,loudTime-dt);sessionCalm+=dt;if(st==="calm"){calmTime+=dt;if(calmTime>=G.delay){calmTime=0;arrive();}}}
+    if(timer.run){if(st!=="loud")timer.calm+=dt;}
+    $("#calmClock").textContent="calme : "+fmt(sessionCalm);
+  }else if(recre){$("#state").textContent="📣 Voix de récré : pause";$("#meterFill").style.width="0";}
+  tickTimer(dt);
+  requestAnimationFrame(loop);
+}
+function setMark(){$("#meterMark").style.left="calc("+Math.min(99,curThr())+"% - 2px)";}
+
+/* ================= MINUTEUR ================= */
+const timer={total:300,left:300,run:false,calm:0};
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function drawTimer(){$("#timerTime").textContent=fmt(timer.left);const f=timer.total?timer.left/timer.total:0;
+  $("#sandTop").setAttribute("y",6+32*(1-f));$("#sandTop").setAttribute("height",32*f);
+  $("#sandBot").setAttribute("y",70-32*(1-f));$("#sandBot").setAttribute("height",32*(1-f));$("#tPlay").textContent=timer.run?"⏸":"▶";}
+function tickTimer(dt){if(!timer.run||paused||breathing)return;timer.left-=dt;if(timer.left<=0){timer.left=0;timer.run=false;drawTimer();endTimer();}else drawTimer();}
+function setTimer(min){timer.total=timer.left=min*60;timer.run=true;timer.calm=0;$("#timerBox").classList.add("on");drawTimer();updateGoal();}
+function goalActive(){return FULL&&G.goalOn&&$("#timerBox").classList.contains("on");}
+function updateGoal(){const b=$("#goalBox");if(goalActive()){b.classList.add("on");const n=present.length;b.textContent=(n>=G.goal?"🎯 Défi réussi ! ":"🎯 Défi : ")+Math.min(n,G.goal)+" / "+G.goal+" amis";}else b.classList.remove("on");}
+function endTimer(){
+  chime([523,659,784,1047],.09);
+  timer.calm=Math.min(timer.calm,timer.total);const ratio=timer.total?timer.calm/timer.total:0;let stars=ratio>.85?3:ratio>.6?2:1;
+  const goalOk=goalActive()&&present.length>=G.goal;
+  $("#endStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("#endTitle").textContent=stars===3?"Bravo, quel calme !":stars===2?"Bien joué !":"On a essayé, c'est déjà bien !";
+  $("#endText").textContent=`Calme pendant ${fmt(timer.calm)} sur ${fmt(timer.total)}. Amis présents à la fin : ${present.length}.`+(goalActive()?(goalOk?" 🎯 Défi réussi !":" 🎯 Défi presque réussi, on réessaie ?"):"");
+  $("#endFriends").textContent=present.map(p=>p.a.e).join(" ");
+  let st="";
+  if(FULL&&stars>=2){const next=STICKERS.find(s=>!G.album.includes(s));if(next){G.album.push(next);st="Nouvelle vignette pour l'album : "+next;}}
+  $("#endSticker").textContent=st;
+  G.hist.unshift({t:Date.now(),dur:timer.total,calm:Math.round(timer.calm),f:present.length,s:stars,th:G.theme,goal:goalActive()?(goalOk?1:0):-1});
+  G.hist=G.hist.slice(0,FULL?300:5);save();open("pEnd");
+}
+
+/* ================= RESPIRATION ================= */
+let breathing=false;
+const BREATH=[["Inspire","On gonfle le ventre comme un ballon… 🎈"],["Souffle","On souffle tout doux, comme sur une plume… 🪶"],
+ ["Inspire","On sent l'air frais qui entre par le nez… 🌸"],["Souffle","On souffle longtemps, comme sur une bougie sans l'éteindre… 🕯️"],
+ ["Inspire","On grandit comme un arbre, le dos bien droit… 🌳"],["Souffle","On se pose, les épaules toutes molles… 🍃"]];
+function doBreath(cycles){
+  if(breathing)return;breathing=true;const c=$("#breathCircle"),tx=$("#breathTxt");$("#breath").classList.add("on");
+  const off=Math.floor(Math.random()*3)*2;let i=0;
+  const step=()=>{if(i>=cycles*2){$("#breath").classList.remove("on");c.style.transform="scale(1)";breathing=false;calmTime=0;smooth=0;return;}
+    const b=BREATH[(off+i)%BREATH.length];const insp=i%2===0;c.style.transform=insp?"scale(1.6)":"scale(.8)";c.textContent=b[0];tx.textContent=b[1];
+    if(insp)chime([392],.03);i++;setTimeout(step,4200);};
+  c.style.transform="scale(1)";step();
+}
+
+/* ================= PANNEAUX ================= */
+function open(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===id));}
+function close(id){$("#"+id).classList.remove("on");}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));
+let toastT;function toast(m,ms=2800){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms);}
+function needFull(){open("pFull");}
+
+function chipGroup(sel,key,num,after){const g=$(sel);
+  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{G[key]=num?+b.dataset.v:b.dataset.v;save();paintChips();after&&after();});}
+function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode","breath"],["#soundMode","sound"],["#sizeMode","size"],["#lockMode","lock"],["#goalMode","goalOn"]]
+  .forEach(([s,k])=>$(s).querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(G[k])===b.dataset.v)));
+  $("#places").querySelectorAll("button").forEach(b=>b.classList.toggle("on",G.place===b.dataset.p));
+  document.body.classList.toggle("names",!!G.names);}
+chipGroup("#fleeMode","flee");chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#soundMode","sound",1);
+chipGroup("#sizeMode","size",0,repositionAnimals);chipGroup("#goalMode","goalOn",1,updateGoal);
+$("#lockMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!FULL)return needFull();G.lock=+b.dataset.v;save();paintChips();});
+$("#places").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.place=b.dataset.p;G.thr=PLACES[G.place].thr;G.delay=PLACES[G.place].delay;save();paintChips();setMark();});
+
+function themeCards(box,onPick){box.innerHTML="";
+  Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
+    b.innerHTML=`<span class="ti">${T.icon}</span><b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
+    b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
+function setTheme(k){if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
+
+function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
+  box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
+  DB.groups.forEach((g,i)=>{const b=document.createElement("button");b.className="chip"+(i===DB.cur?" on":"");b.textContent="👥 "+g.name;b.onclick=()=>{switchGroup(i);renderHomeGroups();};c.appendChild(b);});}
+function switchGroup(i){DB.cur=i;G=DB.groups[i];save();clearAnimals();sessionCalm=0;drawScene();refreshAll();}
+function refreshAll(){paintChips();setMark();themeCards($("#homeThemes"));themeCards($("#setThemes"));updateVoiceBadge();$("#gName").textContent=FULL?"👥 "+G.name:"";updateGoal();}
+
+$("#bStart").onclick=async()=>{const ok=await startMic();close("pHome");if(ok){toast("Chut… les amis arrivent quand c'est calme 🤫",3500);requestWake();}};
+$("#bInstall").onclick=()=>open("pInstall");
+$("#bGuide").onclick=()=>open("pGuide");
+$("#bHomeFull").onclick=needFull;
+$("#bPause").onclick=()=>{paused=!paused;$("#bPause .ic").textContent=paused?"▶":"⏸";$("#bPause .lb").textContent=paused?"Reprendre":"Pause";if(paused)$("#state").textContent="⏸ En pause";};
+$("#bBreath").onclick=()=>doBreath(3);
+$("#bTimer").onclick=()=>{renderPresets();open("pTimer");};
+$("#tPlay").onclick=()=>{if(timer.left<=0)timer.left=timer.total;timer.run=!timer.run;drawTimer();};
+$("#tReset").onclick=()=>{timer.left=timer.total;timer.run=false;timer.calm=0;drawTimer();};
+$("#tClose").onclick=()=>{timer.run=false;$("#timerBox").classList.remove("on");updateGoal();};
+$("#bVoice").onclick=()=>{renderVoices($("#voicePick"),true);open("pVoice");};
+$("#voiceBadge").onclick=()=>{if(FULL){renderVoices($("#voicePick"),true);open("pVoice");}};
+$("#bCloseSettings").onclick=()=>{close("pSettings");setMark();};
+$("#bBackHome").onclick=()=>{renderHomeGroups();open("pHome");};
+$("#bFull").onclick=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();else toast("Sur iPhone : installez l'appli sur l'écran d'accueil pour le plein écran.");};
+
+// réglages : verrou adulte (appui long)
+let holdT=null;const sb=$("#bSettings");
+function openSettings(){renderSettings();open("pSettings");}
+sb.addEventListener("pointerdown",e=>{if(!(FULL&&G.lock))return;$("#holdRing").classList.add("on");holdT=setTimeout(()=>{$("#holdRing").classList.remove("on");holdT="done";openSettings();},2000);});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>sb.addEventListener(ev,()=>{if(holdT&&holdT!=="done")clearTimeout(holdT);$("#holdRing").classList.remove("on");}));
+sb.onclick=()=>{if(FULL&&G.lock){if(holdT==="done"){holdT=null;}return;}openSettings();};
+
+/* onglets */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  const locked=!FULL&&["tGroupes","tSuivi","tAlbum"].includes(b.dataset.t);
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+  if(locked){const s=$("#"+b.dataset.t);s.innerHTML=`<div class="lockline"><span>🔒 Cette partie fait partie de la version complète.</span><button class="btn gold small">Découvrir</button></div>`;s.querySelector("button").onclick=needFull;}
+});
+
+/* voix */
+function renderVoices(box,pick){box.innerHTML="";
+  if(!FULL){box.innerHTML=`<div class="lockline"><span>🔒 Les niveaux de voix font partie de la version complète.</span><button class="btn gold small">Découvrir</button></div>`;box.querySelector("button").onclick=needFull;return;}
+  const none=document.createElement("button");none.className="voice"+(G.voice<0?" on":"");none.innerHTML=`<span class="vi">🎚️</span><span><b>Réglage libre</b><small>Utiliser le curseur « Jusqu'où c'est calme ».</small></span>`;
+  none.onclick=()=>{G.voice=-1;save();updateVoiceBadge();setMark();renderVoices(box,pick);if(pick)close("pVoice");};box.appendChild(none);
+  VOICES.forEach(V=>{const d=document.createElement("div");d.className="voice"+(G.voice===V.id?" on":"");d.style.cursor="pointer";
+    d.innerHTML=`<span class="vi">${V.i}</span><span style="flex:1"><b>${V.id} · ${V.n}</b><small>${V.d}</small></span>`+(pick||V.id===4?"":`<input type="range" min="15" max="92" value="${G.voiceThr[V.id]}" style="min-width:110px;flex:0 1 140px" aria-label="Seuil ${V.n}">`);
+    d.onclick=e=>{if(e.target.tagName==="INPUT")return;G.voice=V.id;save();updateVoiceBadge();setMark();renderVoices(box,pick);if(pick){close("pVoice");toast(V.i+" "+V.n+" : "+V.d);}};
+    const r=d.querySelector("input");if(r)r.oninput=()=>{G.voiceThr[V.id]=+r.value;save();setMark();};
+    box.appendChild(d);});
+}
+function updateVoiceBadge(){const b=$("#voiceBadge");if(FULL&&G.voice>=0){const V=VOICES[G.voice];$("#vbIcon").textContent=V.i;$("#vbText").textContent=V.n;b.classList.add("on");}else b.classList.remove("on");}
+
+/* réglages */
+let pick=PALETTE[0];
+function renderSettings(){
+  $("#setGroup").textContent=FULL?"· "+G.name:"";
+  $("#sThr").value=G.thr;$("#sDelay").value=G.delay;$("#sGrace").value=G.grace;$("#sGoal").value=G.goal;
+  paintChips();renderVoices($("#voiceList"),false);themeCards($("#setThemes"));
+  const list=animalsOf(G.theme),L=$("#aList");L.innerHTML=`<b>${THEMES[G.theme].icon} ${THEMES[G.theme].name}</b>`;
+  list.forEach((a,i)=>{const d=document.createElement("div");d.className="aitem";
+    d.innerHTML=`<button class="em" title="Changer l'image"></button><input type="text" aria-label="Prénom"><select aria-label="Endroit"><option value="sol">sol</option><option value="air">ciel</option><option value="perche">hauteur</option><option value="eau">eau</option></select><button class="x" title="Retirer" aria-label="Retirer">✕</button>`;
+    d.querySelector(".em").textContent=a.e;const inp=d.querySelector("input");inp.value=a.n;inp.oninput=()=>{a.n=inp.value;save();refreshTags();};
+    const sel=d.querySelector("select");sel.value=a.z;sel.onchange=()=>{a.z=sel.value;save();const p=present.find(q=>q.a===a);if(p){p.z=a.z;p.spot=freeSpot(a.z);placeEl(p);}};
+    d.querySelector(".x").onclick=()=>{if(list.length<=1){toast("Il faut garder au moins un ami.");return;}
+      const pi=present.findIndex(q=>q.a===a);if(pi>=0){present[pi].el.remove();present.splice(pi,1);updateCount();}list.splice(i,1);save();renderSettings();};
+    d.querySelector(".em").onclick=()=>{a.e=pick;save();renderSettings();refreshTags();toast("Image changée : "+pick);};
+    if(i===0)L.appendChild(document.createElement("div"));L.appendChild(d);});
+  const P=$("#palette");P.innerHTML="";PALETTE.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.classList.toggle("on",e===pick);b.onclick=()=>{pick=e;P.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));};P.appendChild(b);});
+  const R=$("#presetRow");R.innerHTML="";G.presets.slice().sort((a,b)=>a-b).forEach(m=>{const s=document.createElement("span");s.className="aitem";s.style.padding="4px 6px 4px 12px";
+    s.innerHTML=`<b>${m} min</b> <button class="x" style="width:28px;height:28px" aria-label="Retirer">✕</button>`;
+    s.querySelector("button").onclick=()=>{if(G.presets.length<=1)return;G.presets=G.presets.filter(x=>x!==m);save();renderSettings();};R.appendChild(s);});
+  if(FULL){renderGroups();renderStats();renderAlbum();}
+  else{$("#goalMode").parentElement.style.opacity=.5;}
+}
+function refreshTags(){present.forEach(p=>{p.el.querySelector(".face").textContent=p.a.e;p.el.querySelector(".tag").textContent=p.a.n;});}
+$("#sThr").oninput=e=>{G.thr=+e.target.value;if(FULL&&G.voice>=0){G.voice=-1;updateVoiceBadge();renderVoices($("#voiceList"),false);}save();setMark();};
+$("#sDelay").onchange=e=>{G.delay=Math.max(2,Math.min(300,+e.target.value||20));e.target.value=G.delay;save();};
+$("#sGrace").onchange=e=>{G.grace=Math.max(.3,Math.min(5,+e.target.value||.8));e.target.value=G.grace;save();};
+$("#sGoal").onchange=e=>{if(!FULL){e.target.value=G.goal;return needFull();}G.goal=Math.max(1,Math.min(30,Math.round(+e.target.value)||6));e.target.value=G.goal;save();updateGoal();};
+$("#goalMode").addEventListener("click",e=>{if(!FULL){e.stopImmediatePropagation();needFull();}},true);
+$("#bAdd").onclick=()=>{const n=$("#newName").value.trim()||"Nouvel ami";animalsOf(G.theme).push({e:pick,n,z:$("#newZone").value});$("#newName").value="";save();renderSettings();toast(pick+" "+n+" a rejoint la liste !");};
+$("#bResetAnimals").onclick=()=>{clearAnimals();G.animals[G.theme]=toAnimals(G.theme);save();renderSettings();};
+$("#bAddPreset").onclick=()=>{const m=Math.round(+$("#newPreset").value);if(m>=1&&m<=120&&!G.presets.includes(m)){G.presets.push(m);save();renderSettings();$("#newPreset").value="";}};
+function renderPresets(){const c=$("#presetChoices");c.innerHTML="";G.presets.slice().sort((a,b)=>a-b).forEach(m=>{const b=document.createElement("button");b.className="btn";b.textContent=m+" min";b.onclick=()=>{close("pTimer");setTimer(m);};c.appendChild(b);});}
+$("#bCalib").onclick=async()=>{if(!(await startMic()))return;const b=$("#bCalib");b.disabled=true;let n=0,sum=0,mx=0;const t0=performance.now();
+  const iv=setInterval(()=>{const l=readLevel();sum+=l;n++;mx=Math.max(mx,l);b.textContent="🎧 Mesure… "+Math.max(0,Math.ceil(5-(performance.now()-t0)/1000))+" s";
+    if(performance.now()-t0>5000){clearInterval(iv);const base=sum/n;G.thr=Math.round(Math.min(92,Math.max(15,Math.max(base+18,mx+6))));
+      if(FULL&&G.voice>=0){G.voice=-1;updateVoiceBadge();}save();$("#sThr").value=G.thr;setMark();
+      b.disabled=false;b.textContent="🎧 Mesurer le calme de la pièce (5 s)";toast("C'est réglé : la limite est à "+G.thr+".");}},100);};
+
+/* groupes */
+function renderGroups(){const box=$("#groupList");box.innerHTML="";
+  DB.groups.forEach((g,i)=>{const d=document.createElement("div");d.className="aitem"+(i===DB.cur?" on":"");if(i===DB.cur)d.style.outline="3px solid var(--teal)";
+    d.innerHTML=`<span class="em" style="display:grid;place-items:center">👥</span><input type="text" aria-label="Nom du groupe"><button class="btn small">${i===DB.cur?"En cours":"Choisir"}</button><button class="x" aria-label="Retirer">✕</button>`;
+    const inp=d.querySelector("input");inp.value=g.name;inp.oninput=()=>{g.name=inp.value||"Groupe";save();refreshAll();};
+    d.querySelector(".btn").onclick=()=>{switchGroup(i);renderSettings();};
+    d.querySelector(".x").onclick=()=>{if(DB.groups.length<=1){toast("Il faut garder au moins un groupe.");return;}
+      if(!confirmInline(d,"Retirer « "+g.name+" » et son suivi ?",()=>{DB.groups.splice(i,1);DB.cur=Math.min(DB.cur,DB.groups.length-1);if(i<=DB.cur&&DB.cur>0&&i!==DB.cur)DB.cur--;G=DB.groups[DB.cur];save();clearAnimals();drawScene();refreshAll();renderSettings();}))return;};
+    box.appendChild(d);});}
+function confirmInline(el,msg,ok){const c=document.createElement("div");c.className="lockline";c.innerHTML=`<span></span><button class="btn rose small">Oui, retirer</button><button class="btn soft small">Non</button>`;
+  c.querySelector("span").textContent=msg;el.after(c);c.querySelectorAll("button")[0].onclick=()=>{c.remove();ok();};c.querySelectorAll("button")[1].onclick=()=>c.remove();return true;}
+$("#bAddGroup").onclick=()=>{const n=$("#newGroup").value.trim();if(!n)return toast("Écrivez d'abord un nom.");const g=defGroup(n);g.place=G.place;g.thr=G.thr;g.delay=G.delay;DB.groups.push(g);$("#newGroup").value="";save();renderGroups();toast("Groupe « "+n+" » ajouté.");};
+
+/* suivi */
+function renderStats(){
+  const H=G.hist,tot=H.reduce((a,h)=>a+h.calm,0),best=H.reduce((a,h)=>Math.max(a,h.calm),0),st=H.reduce((a,h)=>a+h.s,0);
+  const wk=H.filter(h=>Date.now()-h.t<7*864e5).reduce((a,h)=>a+h.calm,0);
+  $("#stats").innerHTML=`<div><b>${H.length}</b>moments calmes</div><div><b>${fmt(tot)}</b>de calme en tout</div><div><b>${fmt(wk)}</b>cette semaine</div><div><b>${fmt(best)}</b>record</div><div><b>${st} ⭐</b>étoiles gagnées</div>`;
+  const last=H.slice(0,14).reverse(),C=$("#chart");let s=`<line x1="30" y1="140" x2="550" y2="140" stroke="#bcd" stroke-width="2"/>`;
+  if(!last.length)s+=`<text x="280" y="80" text-anchor="middle" font-family="Nunito" font-size="15" fill="#5b7a80">Le graphique apparaîtra après le premier moment calme avec le minuteur.</text>`;
+  const mx=Math.max(60,...last.map(h=>h.dur)),bw=Math.min(32,500/Math.max(1,last.length)-6);
+  last.forEach((h,i)=>{const x=36+i*(520/Math.max(1,last.length)),hd=120*h.dur/mx,hc=120*h.calm/mx;
+    s+=`<rect x="${x}" y="${140-hd}" width="${bw}" height="${hd}" rx="5" fill="#e3eeee"/><rect x="${x}" y="${140-hc}" width="${bw}" height="${hc}" rx="5" fill="${h.s===3?"#3fb36b":h.s===2?"#8ccf6a":"#f0b14a"}"/>`+
+      `<text x="${x+bw/2}" y="158" text-anchor="middle" font-family="Nunito" font-size="11" fill="#5b7a80">${new Date(h.t).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</text>`;});
+  C.innerHTML=s;
+  const L=$("#hist");L.innerHTML=H.length?"":"<li class='hint'>Pas encore de moment calme avec le minuteur.</li>";
+  H.slice(0,40).forEach(h=>{const li=document.createElement("li");li.textContent=`${new Date(h.t).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} · ${THEMES[h.th]?THEMES[h.th].icon:""} ${"⭐".repeat(h.s)} calme ${fmt(h.calm)} / ${fmt(h.dur)}, ${h.f} ami(s)`+(h.goal===1?" · 🎯 réussi":"");L.appendChild(li);});
+}
+$("#bClearHist").onclick=()=>{confirmInline($("#bClearHist").parentElement,"Effacer tout l'historique de « "+G.name+" » ?",()=>{G.hist=[];save();renderSettings();});};
+$("#bExport").onclick=()=>{const rows=[["Date","Durée (min)","Calme (min)","Étoiles","Amis","Décor"]].concat(G.hist.map(h=>[new Date(h.t).toLocaleString("fr-FR"),(h.dur/60).toFixed(1),(h.calm/60).toFixed(1),h.s,h.f,THEMES[h.th]?THEMES[h.th].name:""]));
+  const txt=rows.map(r=>r.join("\t")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copié ! Collez-le dans Excel ou un mail."),()=>toast("Copie impossible sur cet appareil."));};
+function renderAlbum(){const A=$("#album");A.innerHTML="";STICKERS.forEach(s=>{const d=document.createElement("div");d.className="stk"+(G.album.includes(s)?"":" off");d.textContent=s;A.appendChild(d);});}
+
+/* écran allumé, redimensionnement */
+let wl=null;async function requestWake(){try{if("wakeLock" in navigator)wl=await navigator.wakeLock.request("screen");}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state==="suspended")ac.resume();}});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawScene,150);});
+
+if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a");a.href=FULL_URL;a.className="btn gold";a.textContent="Obtenir la version complète";a.style.textDecoration="none";$("#fullCta").appendChild(a);}
+drawScene();refreshAll();renderHomeGroups();updateCount();requestAnimationFrame(loop);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
