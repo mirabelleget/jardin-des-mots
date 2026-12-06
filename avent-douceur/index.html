@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon Avent douceur</title>
+<meta name="theme-color" content="#0f5c63">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Avent douceur">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--nuit:#0f5c63;--nuit2:#0b4a50;--rose:#c0485f;--rosep:#f8d7de;--turq:#e3f5f3;--or:#e6b740;--ink:#24474b;--blanc:#fffdf8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:18px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 20% 0,#167680,var(--nuit) 45%,var(--nuit2));min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.neige{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 140px 90px,#fff6,transparent),radial-gradient(1.5px 1.5px at 80px 160px,#fff7,transparent),radial-gradient(2px 2px at 200px 220px,#fff5,transparent);background-size:240px 260px;opacity:.7}
+.wrap{max-width:760px;margin:auto;padding:18px 16px 30px;position:relative}
+h1{font-family:"Baloo 2",Nunito,sans-serif;color:#fff;font-size:clamp(34px,8vw,48px);line-height:1;margin:6px 0 4px;text-align:center}
+.sous{color:#d5f1ee;text-align:center;margin:0 0 14px}
+.regle{background:var(--rosep);border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:16px}
+.regle span{flex:1}
+.grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grille{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.porte{position:relative;aspect-ratio:1/1.12;border:0;border-radius:14px;font:800 30px "Baloo 2",Nunito,sans-serif;color:var(--nuit2);cursor:pointer;box-shadow:inset 0 0 0 3px #fff9,0 4px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s}
+.porte:active{transform:scale(.95)}
+.porte.c0{background:#f8d7de}.porte.c1{background:#bfe8e3}.porte.c2{background:#fdf1c4}.porte.c3{background:#fff}
+.porte .ruban{position:absolute;top:6px;right:8px;font-size:15px}
+.porte.ferme{opacity:.55}
+.porte.fait{background:var(--or);color:#fff}.porte.fait .em{font-size:30px}.porte.fait .n{font-size:15px}
+.porte.auj{outline:4px solid var(--or);outline-offset:2px}
+.legende{color:#d5f1ee;font-size:15px;text-align:center;margin:12px 0}
+button{font:inherit}
+.btn{border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;cursor:pointer;background:var(--nuit);color:#fff}
+.btn.rose{background:var(--rose)}.btn.clair{background:var(--turq);color:var(--nuit2)}.btn.lien{background:none;color:var(--nuit);text-decoration:underline;min-height:44px;padding:6px}
+.son{border:0;background:#fff;border-radius:50%;width:48px;height:48px;font-size:22px;cursor:pointer;flex:none;box-shadow:0 2px 6px #0002}
+.vue{position:fixed;inset:0;background:var(--turq);overflow-y:auto;z-index:5;display:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.vue.on{display:block;animation:ouvre .35s ease}
+@keyframes ouvre{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.vue.on{animation:none}}
+.vue .wrap{padding-top:12px}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.jour{font-family:"Baloo 2",Nunito,sans-serif;font-size:40px;color:var(--nuit);line-height:1;margin:6px 0 2px}
+.theme{color:var(--rose);font-weight:800;margin:0 0 12px}
+.choix{display:grid;gap:12px}
+.carte{background:#fff;border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:center;border:3px solid transparent;cursor:pointer;text-align:left;width:100%;box-shadow:0 3px 10px #0f5c6318}
+.carte .e{font-size:44px;flex:none;width:58px;text-align:center}
+.carte b{display:block;font-size:20px;color:var(--nuit2)}
+.carte small{display:block;color:#557;font-size:15px}
+.carte.choisie{border-color:var(--or)}
+.edit{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.edit .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.detail .gros{font-size:84px;text-align:center;margin:6px 0}
+.detail h2{font-family:"Baloo 2",Nunito,sans-serif;color:var(--nuit);font-size:32px;line-height:1.1;text-align:center;margin:0 0 12px}
+.bloc{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.bloc .l{font-weight:800;color:var(--nuit);font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.bloc p{margin:4px 0 0;font-size:20px;font-weight:700}
+.bloc.sci{border-left:7px solid var(--nuit)}.bloc.sci p{font-size:17px;font-weight:400}
+.bloc.amour{background:var(--rosep)}.bloc.amour p{color:#8a2f44}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.sig{background:#fff;border-left:6px solid var(--nuit);border-radius:14px;padding:10px 14px;font-size:15px;margin-top:22px}
+.sig b{color:var(--nuit)}
+.wrap>.sig{background:#ffffffe8}
+form label{display:block;font-weight:800;margin-top:10px}
+input,textarea{width:100%;font:16px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid #b9dcd8;margin-top:4px}
+textarea{min-height:90px}
+.retirees{margin-top:14px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nuit2);color:#fff;padding:12px 18px;border-radius:14px;z-index:9;display:none;font-weight:700;max-width:90vw;text-align:center}
+.reglages{margin-top:18px;text-align:center}
+.reglages .btn{background:#ffffff22;font-size:15px;min-height:44px}
+.install{text-align:left}.install h2{margin:0 0 6px;font-size:20px;color:var(--nuit)}.install p{font-size:16px;font-weight:400}.install details{border:2px solid #e3d3c0;border-radius:14px;padding:8px 12px;margin-top:8px}.install summary{font-weight:800;cursor:pointer;font-size:17px;padding:4px 0}.install ol{padding-left:22px;margin:8px 0;font-size:16px}.install li{margin:5px 0}.petitTxt{font-size:14px!important;color:#666}
+</style></head><body>
+<div class="neige"></div>
+<main class="wrap" id="accueil">
+  <h1>Mon Avent douceur</h1>
+  <p class="sous">Chaque jour, une case et trois petites propositions pour vous faire du bien. Choisissez celle qui vous tente.</p>
+  <div class="regle"><span id="regleTxt"></span><button class="son" data-voix="regle" aria-label="Écouter">🔊</button></div>
+  <div class="grille" id="grille"></div>
+  <p class="legende">✨ La case du jour est entourée d'or. Les jours passés se rattrapent quand vous voulez.</p>
+  <div class="reglages"><button class="btn" id="btnAccueilVoix">🔊 Écouter l'accueil</button> <button class="btn" id="btnTout"></button></div>
+  <div class="bloc install" id="inst"><h2>📲 Installer l'appli sur mon appareil</h2>
+<p>Pour la retrouver chaque jour en un clic, comme une vraie appli. Vos choix restent sur votre téléphone.</p>
+<details data-os="ios"><summary>🍏 iPhone / iPad</summary><ol><li>Ouvrez la page dans <b>Safari</b> (si vous êtes dans WhatsApp, Messages ou Instagram, touchez d'abord « Ouvrir dans Safari » ou les ⋯).</li><li>Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut ⬆️, en bas ou en haut de l'écran).</li><li>Descendez et touchez <b>« Sur l'écran d'accueil »</b>.</li><li>Touchez <b>Ajouter</b>. L'icône « Avent douceur » apparaît sur votre écran.</li></ol></details>
+<details data-os="android"><summary>🤖 Android (Samsung, Xiaomi, Pixel…)</summary><ol><li>Ouvrez la page dans <b>Chrome</b>.</li><li>Touchez les <b>⋮</b> (trois points en haut à droite).</li><li>Touchez <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</li><li>Confirmez avec <b>Ajouter / Installer</b>.</li></ol><p class="petitTxt">Avec Samsung Internet : touchez ☰ en bas, puis « Ajouter la page à » &gt; « Écran d'accueil ».</p></details>
+<details data-os="pc"><summary>💻 Ordinateur</summary><ol><li>Ouvrez la page dans <b>Chrome</b> ou <b>Edge</b>.</li><li>Cliquez sur l'icône <b>Installer</b> (un petit écran avec une flèche) à droite de la barre d'adresse, puis <b>Installer</b>.</li><li>Sinon, ajoutez simplement la page à vos favoris ⭐.</li></ol></details>
+</div>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b><br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>Tél. 06 62 16 69 25</div>
+</main>
+
+<section class="vue" id="vueJour"><div class="wrap">
+  <div class="haut"><button class="btn clair" id="retour1">← Calendrier</button><button class="btn clair" id="btnModif">✏️ Modifier</button></div>
+  <p class="jour" id="jTitre"></p><p class="theme" id="jTheme"></p>
+  <div class="choix" id="choix"></div>
+  <div id="zoneEdit"></div>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b> · 06 62 16 69 25<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine</div>
+</div></section>
+
+<section class="vue detail" id="vueDetail"><div class="wrap">
+  <div class="haut"><button class="btn clair" id="retour2">← Les 3 propositions</button><button class="son" id="dSon" aria-label="Écouter">🔊</button></div>
+  <div class="gros" id="dE"></div><h2 id="dT"></h2>
+  <div class="bloc"><div class="l">✨ Aujourd'hui</div><p id="dF"></p></div>
+  <div class="bloc sci" id="dPb"><div class="l">🔬 Pourquoi ça fait du bien</div><p id="dP"></p></div>
+  <div class="bloc amour" id="dFin"><p id="dFinT"></p></div>
+  <div class="actions"><button class="btn rose" id="btnChoisir">💛 Je choisis celle-ci</button></div>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b> · 06 62 16 69 25<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine</div>
+</div></section>
+<div class="toast" id="toast"></div>
+<script>window.APP={"regle": "La règle douce de décembre : pour chaque cadeau acheté ou chaque pensée pour quelqu'un d'autre, offrez-vous aussi une gentille pensée ou un petit plaisir.", "semaines": {"1": "Le corps d'abord", "9": "Les autres, les mots, le repos", "17": "Se détendre, imaginer, se projeter", "22": "Noël, et vous dedans"}, "fin": "Joyeux Noël ! Si vous avez envie d'être accompagné en 2027, je suis là : Juliette Rigaut, psychomotricienne à Croissy-sur-Seine, 06 62 16 69 25.", "jours": {"1": [{"e": "🧍", "t": "Se redresser", "f": "Pieds bien à plat, poussez le sommet de la tête vers le ciel, ouvrez les épaules et respirez. Trois fois dans la journée.", "p": "Sous stress, les personnes assises bien droites se sentent plus confiantes et de meilleure humeur (Nair et coll., 2015)."}, {"e": "🍫", "t": "Le chocolat en avance", "f": "Mangez dès maintenant un chocolat du calendrier de l'Avent de demain. Lentement, en le savourant. Vous avez le droit !", "p": "S'accorder un petit plaisir sans culpabilité fait partie de prendre soin de soi. Et savourer augmente le bien-être (Bryant et Veroff, 2007)."}, {"e": "🎁", "t": "Penser à mon cadeau", "f": "Notez dès aujourd'hui une idée de petit cadeau pour vous-même, à vous offrir à Noël.", "p": "Vous comptez autant que les autres, voire plus. Et se réjouir à l'avance d'un plaisir prolonge le bonheur qu'il donne."}], "2": [{"e": "🌬️", "t": "Le soupir qui apaise", "f": "Inspirez par le nez, ajoutez une petite inspiration en plus, puis soufflez très lentement par la bouche. Pendant cinq minutes.", "p": "Ce soupir, cinq minutes par jour, a plus amélioré l'humeur qu'une méditation (Balban et coll., 2023). C'est l'expiration longue qui calme."}, {"e": "🐱", "t": "S'étirer comme un chat", "f": "Au réveil, avant de vous lever : étirez les bras et les jambes, bâillez, prenez tout votre temps.", "p": "S'étirer réveille la perception de l'intérieur du corps, l'intéroception (Craig, 2002). On commence la journée dans son corps."}, {"e": "☕", "t": "Le chocolat chaud des courses", "f": "Après vos achats de cadeaux, asseyez-vous seul dans un café et prenez un chocolat chaud, rien que pour vous, sans regarder l'heure.", "p": "C'est la règle douce : pour chaque cadeau pour les autres, un petit plaisir pour vous. Prendre soin de soi n'est pas de l'égoïsme."}], "3": [{"e": "🦶", "t": "Bien ancré dans le sol", "f": "Debout, pieds nus, appuyez fort dans le sol cinq secondes, puis relâchez. Sentez vos appuis, votre poids, votre force.", "p": "Les capteurs des pieds et des muscles, la proprioception, informent le cerveau. Des appuis bien sentis donnent une base de sécurité."}, {"e": "💪", "t": "Me sentir fort", "f": "Debout, poussez vos mains l'une contre l'autre devant la poitrine, très fort, dix secondes. Relâchez. Trois fois.", "p": "Contracter puis relâcher les muscles aide à sentir son corps solide, et la détente qui suit est plus profonde."}, {"e": "🧣", "t": "Bien au chaud", "f": "Prenez une couverture douce, une tasse chaude entre les mains, et restez cinq minutes à sentir la chaleur.", "p": "La chaleur sur la peau apaise le corps. Se faire du bien par les sensations, c'est déjà prendre soin de soi."}], "4": [{"e": "🚶", "t": "Marcher dehors", "f": "Dix à vingt minutes dans un parc ou au bord de la Seine, en regardant autour de vous, sans téléphone.", "p": "Après une marche dans la nature, les pensées en boucle diminuent (Bratman et coll., 2015)."}, {"e": "☀️", "t": "Chercher la lumière", "f": "Sortez quelques minutes le matin, ou installez-vous près d'une fenêtre pour votre petit déjeuner.", "p": "La lumière du matin aide l'horloge interne à se régler : meilleur sommeil et meilleure humeur en hiver."}, {"e": "🪜", "t": "Prendre l'escalier", "f": "Aujourd'hui, prenez l'escalier au lieu de l'ascenseur, en sentant vos jambes travailler.", "p": "Bouger soigne aussi le moral : la marche et le renforcement musculaire réduisent les symptômes de dépression (Noetel et coll., 2024)."}], "5": [{"e": "💃", "t": "Danser", "f": "Mettez une chanson que vous aimez et bougez comme vous voulez, seul ou à deux, même dans la cuisine.", "p": "La musique qu'on aime libère de la dopamine, la molécule du plaisir (Salimpoor et coll., 2011)."}, {"e": "🎄", "t": "Le sapin en musique", "f": "Décorez le sapin ou la maison avec votre musique préférée, en prenant votre temps.", "p": "Associer le mouvement, la musique et le plaisir, c'est tout ce que le corps aime."}, {"e": "🍫", "t": "Un chocolat de plus", "f": "Ouvrez une case de plus dans le calendrier de chocolats. Un petit plaisir d'avance, sans culpabilité.", "p": "Se faire plaisir fait partie de prendre soin de soi. Vous méritez d'être heureux."}], "6": [{"e": "😂", "t": "Rire franchement", "f": "Un film drôle, un ami qui vous fait rire, un souvenir cocasse… et riez sans vous retenir.", "p": "Rire ensemble libère des endorphines (Dunbar et coll., 2012). Au cabinet, je travaille souvent par le rire !"}, {"e": "📺", "t": "Ma comédie de Noël", "f": "Ce soir, une comédie de Noël que vous aimez, sous un plaid, rien que pour vous.", "p": "S'autoriser un moment léger et drôle aide le corps à relâcher les tensions."}, {"e": "🤪", "t": "Faire une grimace", "f": "Devant le miroir, faites la grimace la plus drôle possible, et riez de vous-même.", "p": "Le corps et le visage influencent aussi l'humeur : on peut parfois commencer à sourire par le corps."}], "7": [{"e": "🎲", "t": "Jouer, pour le plaisir", "f": "Un jeu de société, des cartes, un puzzle : jouer sans autre but que le plaisir.", "p": "Les adultes joueurs sont en moyenne plus satisfaits de leur vie (Proyer, 2013)."}, {"e": "⛸️", "t": "Une activité d'enfant", "f": "Patinoire, luge, bataille de coussins, balançoire : retrouvez un jeu de votre enfance.", "p": "Le jeu n'est pas réservé aux enfants. Il nous reconnecte au plaisir du corps."}, {"e": "🎨", "t": "Colorier", "f": "Prenez dix minutes pour colorier, dessiner ou décorer une carte de Noël… pour vous.", "p": "Une activité manuelle calme concentre l'attention sur le moment présent."}], "8": [{"e": "🛁", "t": "Un bain ou une douche chaude", "f": "Prenez un bain ou une longue douche chaude, en sentant l'eau sur chaque partie de votre corps.", "p": "La chaleur détend les muscles et aide à basculer vers le calme."}, {"e": "🤲", "t": "Masser mes mains", "f": "Avec un peu de crème, massez lentement chaque doigt, la paume, le poignet.", "p": "Le toucher bienveillant, même le sien, apaise le corps et l'esprit."}, {"e": "🎁", "t": "Un cadeau pour moi aussi", "f": "Si vous avez acheté un cadeau pour quelqu'un aujourd'hui, notez aussi une idée de cadeau pour vous.", "p": "C'est la règle douce : vous êtes aussi important que les autres, voire plus."}], "9": [{"e": "🤗", "t": "Un long câlin", "f": "Avec quelqu'un que vous aimez, plusieurs secondes, sans vous presser. Ou une main posée sur votre cœur.", "p": "Les câlins fréquents vont avec plus d'ocytocine et une tension artérielle plus basse (Light et coll., 2005)."}, {"e": "🐶", "t": "Un moment avec un animal", "f": "Caressez un chat, un chien, ou observez les oiseaux quelques minutes.", "p": "Le contact doux et l'attention à un animal aident le corps à se calmer."}, {"e": "💝", "t": "Une main sur le cœur", "f": "Posez une main sur votre cœur, l'autre sur le ventre, et respirez doucement une minute.", "p": "Le toucher bienveillant envers soi-même apaise aussi."}], "10": [{"e": "📞", "t": "Appeler quelqu'un", "f": "Un ami, une sœur, un ancien collègue : juste pour prendre des nouvelles et rire un peu.", "p": "De bonnes relations protègent la santé autant que d'arrêter de fumer (Holt-Lunstad et coll., 2010)."}, {"e": "☕", "t": "Un café avec quelqu'un", "f": "Proposez un café ou une promenade à quelqu'un que vous n'avez pas vu depuis longtemps.", "p": "Les liens sociaux sont l'un des meilleurs protecteurs de la santé mentale."}, {"e": "✉️", "t": "Une carte à moi-même", "f": "Écrivez une carte de vœux… pour vous. Ce que vous vous souhaitez vraiment pour l'année.", "p": "Pour chaque carte envoyée aux autres, une pour vous : c'est la règle douce."}], "11": [{"e": "🎤", "t": "Chanter à pleine voix", "f": "Sous la douche, en voiture, en cuisinant : à pleine voix, et faux si vous voulez !", "p": "Chanter allonge l'expiration et fait vibrer le corps. Chez des choristes, chanter a augmenté les émotions positives (Kreutz et coll., 2004)."}, {"e": "🎶", "t": "Ma playlist de bonne humeur", "f": "Faites une liste de cinq chansons qui vous mettent en joie, et écoutez-en une maintenant.", "p": "La musique qu'on aime agit directement sur le circuit du plaisir dans le cerveau."}, {"e": "🔔", "t": "Un chant de Noël", "f": "Fredonnez un chant de Noël de votre enfance, et laissez revenir les souvenirs.", "p": "La musique et les souvenirs heureux réchauffent le moral."}], "12": [{"e": "🙅", "t": "Dire non, une fois", "f": "Aujourd'hui, dites non à une chose qui ne vous convient pas. Gentiment, simplement, sans vous justifier.", "p": "Votre temps et votre énergie comptent : vous êtes aussi important que l'autre, voire plus."}, {"e": "🗓️", "t": "Un rendez-vous avec moi", "f": "Bloquez dans votre agenda une heure rien que pour vous cette semaine, comme un vrai rendez-vous.", "p": "Ce qui est noté dans l'agenda a beaucoup plus de chances d'être fait."}, {"e": "🧾", "t": "Alléger la liste", "f": "Rayez une tâche de Noël qui n'est pas vraiment nécessaire. Juste une.", "p": "Les fêtes parfaites n'existent pas. Moins de pression, c'est plus de plaisir."}], "13": [{"e": "💬", "t": "Un mot gentil pour soi", "f": "Main sur le cœur, parlez-vous comme à votre meilleur ami : « Tu fais de ton mieux, et c'est bien. »", "p": "L'auto-compassion est liée à moins d'anxiété, de dépression et de stress (MacBeth et Gumley, 2012)."}, {"e": "🪞", "t": "Le miroir bienveillant", "f": "Devant le miroir, dites-vous une qualité que vous avez. Et souriez-vous.", "p": "On apprend à se parler gentiment, comme on apprend tout le reste : en s'entraînant."}, {"e": "💌", "t": "La pensée douce", "f": "Chaque fois que vous pensez à quelqu'un aujourd'hui, ayez aussi une gentille pensée pour vous.", "p": "C'est la règle douce : les autres comptent, et vous aussi."}], "14": [{"e": "✍️", "t": "Écrire ce qu'on ressent", "f": "Quinze minutes, sans vous relire ni corriger : ce qui vous pèse, ce qui vous touche, ce qui vous fait du bien.", "p": "Écrire ses émotions quelques jours de suite améliore la santé et le moral (Pennebaker, 1997)."}, {"e": "📖", "t": "Lire pour moi", "f": "Un livre, un magazine, quelques pages rien que pour le plaisir, au calme.", "p": "Lire quelques minutes aide le corps à ralentir et l'esprit à s'évader."}, {"e": "🗣️", "t": "Dire ce que je ressens", "f": "Dites à quelqu'un de confiance comment vous allez vraiment en ce moment.", "p": "Mettre des mots sur ses émotions aide à les apaiser."}], "15": [{"e": "🎀", "t": "Faire plaisir à quelqu'un", "f": "Un petit mot, un café offert, un coup de main à un voisin.", "p": "Faire du bien aux autres rend plus heureux (Dunn, Aknin et Norton, 2008). Et la règle douce : un plaisir pour vous aussi !"}, {"e": "🛍️", "t": "La pause des courses", "f": "Pendant les courses de Noël, faites une vraie pause assise, dix minutes, avec une boisson chaude.", "p": "Pour chaque achat pour les autres, un moment pour vous : votre énergie compte."}, {"e": "🧸", "t": "Un petit cadeau pour moi", "f": "Achetez-vous aujourd'hui le petit cadeau que vous aviez noté. Faites-le emballer !", "p": "Se faire un cadeau, c'est se dire : je compte. Ce n'est pas de l'égoïsme."}], "16": [{"e": "😴", "t": "Bien dormir ce soir", "f": "Une heure sans écran avant de dormir, une lumière douce, et au lit à heure régulière.", "p": "Le sommeil des rêves aide le cerveau à apaiser les émotions de la journée (Walker et van der Helm, 2009)."}, {"e": "🍵", "t": "La tisane du soir", "f": "Une tisane chaude, assis, sans rien faire d'autre, avant d'aller vous coucher.", "p": "Un petit rituel du soir prépare le corps au sommeil."}, {"e": "🛌", "t": "Une sieste", "f": "Allongez-vous vingt minutes cet après-midi, sans culpabilité.", "p": "Une courte sieste restaure l'attention et l'humeur."}], "17": [{"e": "🧘", "t": "La détente du corps", "f": "Allongé, passez en revue chaque partie du corps, des pieds à la tête, et relâchez. Dix minutes.", "p": "La relaxation et la pleine conscience réduisent le stress et l'anxiété (Khoury et coll., 2015)."}, {"e": "🫧", "t": "Relâcher les épaules", "f": "Montez les épaules vers les oreilles en inspirant, et laissez-les tomber en soufflant. Cinq fois.", "p": "Contracter puis relâcher aide le muscle à se détendre plus profondément."}, {"e": "🕯️", "t": "Une bougie", "f": "Allumez une bougie et regardez la flamme pendant trois minutes, en respirant doucement.", "p": "Fixer son attention sur une seule chose calme le flot des pensées."}], "18": [{"e": "💧", "t": "De l'eau fraîche", "f": "Quand la tension monte : de l'eau fraîche, pas glacée, sur le visage et les poignets, en soufflant lentement.", "p": "Le frais sur le visage déclenche le réflexe d'immersion : par le nerf vague, le cœur ralentit."}, {"e": "🌲", "t": "Respirer dehors", "f": "Sortez quelques minutes et respirez l'air froid de l'hiver, lentement, les yeux mi-clos.", "p": "Le grand air et le mouvement aident l'esprit à se poser."}, {"e": "🎧", "t": "Un son apaisant", "f": "Écoutez cinq minutes un bruit de vagues, de pluie ou de feu de cheminée.", "p": "Les sons doux et réguliers aident le corps à ralentir."}], "19": [{"e": "🍫", "t": "Savourer un petit plaisir", "f": "Un carré de chocolat, un thé, un rayon de soleil : savourez-le lentement, avec vos cinq sens.", "p": "Savourer, c'est prolonger un bon moment en y prêtant attention : cela augmente le bien-être (Bryant et Veroff, 2007)."}, {"e": "🍪", "t": "Mon goûter préféré", "f": "Préparez-vous votre goûter préféré et dégustez-le assis, sans écran.", "p": "Manger en pleine attention, c'est se faire plaisir deux fois."}, {"e": "🌸", "t": "Une jolie chose", "f": "Offrez-vous une fleur, une jolie bougie ou un objet qui vous fait sourire.", "p": "Un petit plaisir pour vous, rien que pour vous : vous le méritez."}], "20": [{"e": "📝", "t": "Trois bonnes choses", "f": "Ce soir, notez trois choses qui se sont bien passées aujourd'hui, et pourquoi.", "p": "Fait une semaine, cet exercice a augmenté le bonheur jusqu'à six mois (Seligman et coll., 2005)."}, {"e": "🙏", "t": "Merci à moi", "f": "Notez une chose que vous avez bien faite cette année. Une seule, mais vraie.", "p": "Reconnaître ses réussites nourrit l'estime de soi."}, {"e": "⭐", "t": "Le bocal à bonheurs", "f": "Écrivez un bon moment de la journée sur un papier et glissez-le dans un bocal. À relire en janvier !", "p": "Garder la trace des bons moments aide à s'en souvenir les jours gris."}], "21": [{"e": "🌅", "t": "Revivre un souvenir heureux", "f": "Fermez les yeux et retrouvez un moment heureux : les couleurs, les sons, ce que ressentait votre corps.", "p": "Se rappeler des souvenirs heureux atténue la réponse du corps au stress (Speer et Delgado, 2017)."}, {"e": "📷", "t": "Mes photos préférées", "f": "Regardez quelques photos de beaux moments, et choisissez-en une à mettre en fond d'écran.", "p": "Revoir des images heureuses ravive les émotions agréables."}, {"e": "🎄", "t": "Mon plus beau Noël", "f": "Rappelez-vous votre plus beau Noël d'enfant. Qu'est-ce qui le rendait si doux ?", "p": "Retrouver ce qui nous faisait du bien aide à le recréer aujourd'hui."}], "22": [{"e": "🏝️", "t": "Mon lieu ressource", "f": "Imaginez un lieu où vous vous sentez en sécurité. Respirez-y quelques minutes. Vous pourrez y revenir quand vous voulez.", "p": "Imaginer une scène active une partie des zones du cerveau qui servent à la voir vraiment (Kosslyn et coll., 2001)."}, {"e": "🎁", "t": "Emballer mon cadeau", "f": "Emballez joliment le petit cadeau que vous vous êtes offert, et posez-le sous le sapin.", "p": "Vous aussi, vous avez votre place sous le sapin."}, {"e": "🛋️", "t": "Une soirée pour moi", "f": "Avant le rush des fêtes, gardez une soirée tranquille, rien que pour vous.", "p": "Se reposer avant les fêtes permet d'en profiter vraiment."}], "23": [{"e": "🌱", "t": "Un petit projet qui fait envie", "f": "Choisissez une envie, une sortie, un cours, un voyage, et notez la date d'une première petite étape.", "p": "Prévoir des activités agréables est efficace contre la dépression (Cuijpers et coll., 2007)."}, {"e": "✨", "t": "Mes vœux pour moi", "f": "Écrivez trois vœux pour vous pour l'année qui vient.", "p": "Se fixer des envies, pas des obligations, donne de l'élan."}, {"e": "🧘", "t": "Une pause avant la fête", "f": "Demain sera chargé : prévoyez déjà dix minutes de pause rien que pour vous dans la journée.", "p": "Prévoir sa pause, c'est se donner la permission de la prendre."}], "24": [{"e": "💝", "t": "Vous êtes votre plus beau cadeau", "f": "Offrez-vous un moment rien que pour vous, sans culpabilité, et dites-vous : « Je compte. »", "p": "S'aimer soi-même, tout faire pour être heureux, être aussi important que l'autre, ce n'est pas de l'égoïsme. Et vos enfants apprennent en vous imitant."}, {"e": "🎁", "t": "Ouvrir mon cadeau", "f": "Ouvrez le petit cadeau que vous vous êtes préparé, en premier !", "p": "Vous avez pris soin des autres tout le mois. Aujourd'hui, c'est votre tour."}, {"e": "🌟", "t": "Ma pause de Noël", "f": "Au milieu de la fête, isolez-vous cinq minutes : respirez, sentez vos pieds, souriez.", "p": "Revenir dans son corps quelques minutes aide à profiter de la fête sans s'épuiser."}]}};</script>
+<script src="voix.js"></script>
+<script>{
+const A=window.APP, V=()=>window.VOIX||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={}; try{S=JSON.parse(localStorage.getItem('aventDouceur')||'{}')}catch(e){}
+S.fait=S.fait||{}; S.perso=S.perso||{};
+const save=()=>{try{localStorage.setItem('aventDouceur',JSON.stringify(S))}catch(e){}};
+const audio=new Audio(); let cur='';
+function jouer(k,btn){const src=V()[k]; if(!src){toast('Pas de voix pour ce texte.');return}
+  if(cur===k&&!audio.paused){audio.pause();cur='';return}
+  audio.src=src; cur=k; audio.play().catch(()=>toast('Touchez encore une fois pour écouter.'));}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-voix]'); if(b) jouer(b.dataset.voix,b)});
+$('regleTxt').textContent=A.regle; $('btnAccueilVoix').onclick=()=>jouer('accueil');
+// ouverture des cases
+const now=new Date();
+function ouverte(d){ if(S.tout) return true; const m=now.getMonth(), y=now.getFullYear();
+  if(m===11) return now.getDate()>=d; if(m===0) return true; return false; }
+const auj=(now.getMonth()===11)?now.getDate():0;
+function props(d){ const p=S.perso[d]||{}; const base=A.jours[d].map((x,i)=>{const ed=(p.ed||{})[i]; return Object.assign({i,k:'d'+d+'.'+i},x,ed||{},ed?{k:null}:{})});
+  const r=(p.ret||[]); const add=(p.add||[]).map((x,j)=>Object.assign({i:'a'+j,k:null},x));
+  return base.filter(x=>!r.includes(x.i)).concat(add); }
+const ORDRE=[7,15,2,21,11,18,4,23,13,1,9,20,16,6,24,10,3,19,12,22,5,17,8,14];
+function grille(){ $('grille').innerHTML=ORDRE.map((d,i)=>{const f=S.fait[d]; const o=ouverte(d);
+  return `<button class="porte c${i%4} ${o?'':'ferme'} ${f?'fait':''} ${d===auj?'auj':''}" data-d="${d}" aria-label="${d} décembre">${f?`<span class="em">${esc(f.e)}</span><span class="n">${d}</span>`:`${d}${o?'':'<span class="ruban">🔒</span>'}`}</button>`}).join('');
+  $('btnTout').textContent=S.tout?'🔒 Ouvrir les cases jour après jour':'🔓 Voir toutes les cases (aperçu)'; }
+$('grille').onclick=e=>{const b=e.target.closest('.porte'); if(!b) return; const d=+b.dataset.d;
+  if(!ouverte(d)){toast(`Patience 🎁 Cette case s'ouvre le ${d} décembre.`);return} ouvrirJour(d)};
+$('btnTout').onclick=()=>{S.tout=!S.tout;save();grille()};
+let J=0, P=null, modif=false;
+function theme(d){let t='';for(const k of Object.keys(A.semaines).map(Number).sort((a,b)=>a-b)) if(d>=k) t=A.semaines[k]; return t}
+function ouvrirJour(d){J=d;modif=false;$('jTitre').textContent=d+' décembre';$('jTheme').textContent=theme(d);rendreJour();show('vueJour')}
+function rendreJour(){ const L=props(J), f=S.fait[J];
+  $('choix').innerHTML=L.length?L.map(x=>`<div><button class="carte ${f&&f.t===x.t?'choisie':''}" data-i="${x.i}"><span class="e">${esc(x.e)}</span><span><b>${esc(x.t)}</b><small>${esc(x.f).slice(0,70)}…</small></span></button>${modif?`<div class="edit"><button class="btn clair" data-ed="${x.i}">✏️ Modifier</button><button class="btn clair" data-ret="${x.i}">🗑 Retirer</button></div>`:''}</div>`).join(''):'<p>Aucune proposition : ajoutez-en une avec « ✏️ Modifier ».</p>';
+  $('btnModif').textContent=modif?'✓ Terminé':'✏️ Modifier';
+  const p=S.perso[J]||{}; const ret=(p.ret||[]);
+  $('zoneEdit').innerHTML=modif?`<div class="actions"><button class="btn rose" id="btnAjout">＋ Ajouter une proposition</button></div>${ret.length?`<div class="retirees">Retirées : ${ret.map(i=>`<button class="btn lien" data-rem="${i}">Remettre « ${esc(A.jours[J][i].t)} »</button>`).join(' ')}</div>`:''}<div id="form"></div>`:''; }
+$('btnModif').onclick=()=>{modif=!modif;rendreJour()};
+$('vueJour').addEventListener('click',e=>{ const t=e.target;
+  const c=t.closest('.carte'); if(c){ouvrirDetail(c.dataset.i);return}
+  const perso=()=>S.perso[J]=S.perso[J]||{};
+  if(t.dataset.ret!==undefined){const i=t.dataset.ret; const p=perso(); if(String(i).startsWith('a')){p.add.splice(+i.slice(1),1)} else {p.ret=p.ret||[]; p.ret.push(+i)} save();rendreJour();toast('Proposition retirée.');return}
+  if(t.dataset.rem!==undefined){const p=perso(); p.ret=p.ret.filter(x=>x!==+t.dataset.rem); save();rendreJour();return}
+  if(t.dataset.ed!==undefined){formulaire(t.dataset.ed);return}
+  if(t.id==='btnAjout'){formulaire(null);return}
+});
+function formulaire(i){ const x=i===null?{e:'🌟',t:'',f:'',p:''}:props(J).find(y=>String(y.i)===String(i));
+  $('form').innerHTML=`<form class="bloc" id="fEd"><label>Emoji<input name="e" value="${esc(x.e)}" maxlength="4"></label><label>Titre<input name="t" value="${esc(x.t)}" required></label><label>À faire<textarea name="f" required>${esc(x.f)}</textarea></label><label>Pourquoi ça fait du bien (facultatif)<textarea name="p">${esc(x.p||'')}</textarea></label><div class="actions"><button class="btn rose">Enregistrer</button><button type="button" class="btn clair" id="annul">Annuler</button></div></form>`;
+  $('fEd').scrollIntoView({behavior:'smooth'});
+  $('annul').onclick=()=>$('form').innerHTML='';
+  $('fEd').onsubmit=ev=>{ev.preventDefault(); const fd=new FormData(ev.target), v={e:fd.get('e')||'🌟',t:fd.get('t'),f:fd.get('f'),p:fd.get('p')};
+    const p=S.perso[J]=S.perso[J]||{};
+    if(i===null){p.add=p.add||[];p.add.push(v)} else if(String(i).startsWith('a')){p.add[+String(i).slice(1)]=v} else {p.ed=p.ed||{};p.ed[i]=v}
+    save(); rendreJour(); toast('Enregistré ✓'); };
+}
+function ouvrirDetail(i){ P=props(J).find(y=>String(y.i)===String(i)); if(!P) return;
+  $('dE').textContent=P.e; $('dT').textContent=P.t; $('dF').textContent=P.f; $('dP').textContent=P.p||''; $('dPb').style.display=P.p?'':'none';
+  $('dSon').style.display=P.k?'':'none'; $('dSon').dataset.voix=P.k||'';
+  $('dFin').style.display=J===24?'':'none'; $('dFinT').textContent=A.fin;
+  show('vueDetail'); }
+$('btnChoisir').onclick=()=>{S.fait[J]={e:P.e,t:P.t}; save(); grille(); toast('Bravo 💛 Prenez ce moment pour vous.'); setTimeout(()=>show(null),900)};
+$('retour1').onclick=()=>show(null); $('retour2').onclick=()=>{rendreJour();show('vueJour')};
+function show(id){audio.pause();for(const v of document.querySelectorAll('.vue')) v.classList.toggle('on',v.id===id); window.scrollTo(0,0); if(id) $(id).scrollTop=0}
+grille();
+}</script>
+<script>{ const ua=navigator.userAgent, os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'pc';
+document.querySelectorAll('.install details[data-os="'+os+'"]').forEach(d=>d.open=true);
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone) document.querySelectorAll('.install').forEach(b=>b.style.display='none'); }</script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+</body></html>
