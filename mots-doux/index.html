@@ -17,6 +17,7 @@ body{font:18px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);backg
 h1{font-family:"Baloo 2",Nunito,sans-serif;color:#fff;font-size:clamp(32px,8vw,46px);line-height:1;margin:6px 0 4px;text-align:center}
 h2{font-family:"Baloo 2",Nunito,sans-serif;color:var(--rosef);font-size:28px;line-height:1.1;margin:0 0 8px}
 .sous{color:#ffe9ee;text-align:center;margin:0 0 14px}
+.install details{border:2px solid #f0bac6;border-radius:14px;padding:8px 12px;margin-top:8px}.install summary{font-weight:800;cursor:pointer;font-size:17px;padding:4px 0}.install ol{padding-left:22px;margin:8px 0}.install li{margin:5px 0}.petitTxt{font-size:14px;color:#7a4a55}
 .bloc{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px #0002}
 .btn{font:inherit;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;cursor:pointer;background:var(--rose);color:#fff}
 .btn.clair{background:var(--rosep);color:var(--rosef)}.btn.vert{background:var(--nuit)}.btn.petit{min-height:44px;padding:6px 12px;font-size:15px}
@@ -78,6 +79,12 @@ label{font-weight:800;display:block;margin-top:10px}
     </div>
     <div class="bloc"><h2>On m'a invité</h2><p>Ouvrez simplement le lien d'invitation reçu par message. Ou collez ici le code :</p>
       <div class="row"><input id="codeRej" placeholder="Code du calendrier" style="flex:1"><button class="btn vert" id="rejoindre">Rejoindre</button></div></div>
+  <div class="bloc install" id="inst1"><h2>📲 Installer l'appli sur mon appareil</h2>
+<p>Pour la retrouver chaque jour en un clic, comme une vraie appli. <b>Faites-le après avoir ouvert votre calendrier</b> (lien d'invitation), pour qu'elle s'ouvre directement dessus.</p>
+<details data-os="ios"><summary>🍏 iPhone / iPad</summary><ol><li>Ouvrez la page dans <b>Safari</b> (si vous êtes dans WhatsApp, Messages ou Instagram, touchez d'abord « Ouvrir dans Safari » ou les ⋯).</li><li>Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut ⬆️, en bas ou en haut de l'écran).</li><li>Descendez et touchez <b>« Sur l'écran d'accueil »</b>.</li><li>Touchez <b>Ajouter</b>. L'icône « Mots doux » apparaît sur votre écran.</li></ol></details>
+<details data-os="android"><summary>🤖 Android (Samsung, Xiaomi, Pixel…)</summary><ol><li>Ouvrez la page dans <b>Chrome</b>.</li><li>Touchez les <b>⋮</b> (trois points en haut à droite).</li><li>Touchez <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</li><li>Confirmez avec <b>Ajouter / Installer</b>.</li></ol><p class="petitTxt">Avec Samsung Internet : touchez ☰ en bas, puis « Ajouter la page à » &gt; « Écran d'accueil ».</p></details>
+<details data-os="pc"><summary>💻 Ordinateur</summary><ol><li>Ouvrez la page dans <b>Chrome</b> ou <b>Edge</b>.</li><li>Cliquez sur l'icône <b>Installer</b> (un petit écran avec une flèche) à droite de la barre d'adresse, puis <b>Installer</b>.</li><li>Sinon, ajoutez simplement la page à vos favoris ⭐.</li></ol></details>
+</div>
   </section>
 
   <!-- 2. Qui êtes-vous -->
@@ -96,6 +103,12 @@ label{font-weight:800;display:block;margin-top:10px}
       <div class="row" style="margin-top:14px"><button class="btn" id="inviter">📨 Inviter ma famille</button><button class="btn clair" id="tout"></button></div>
       <div class="row" style="margin-top:6px"><button class="btn lien" id="changerMoi">Je ne suis pas <span id="moiNomAff"></span></button><button class="btn lien" id="quitter">Quitter ce calendrier</button></div>
     </div>
+  <div class="bloc install" id="inst2"><h2>📲 Installer l'appli sur mon appareil</h2>
+<p>Pour la retrouver chaque jour en un clic, comme une vraie appli. <b>Faites-le après avoir ouvert votre calendrier</b> (lien d'invitation), pour qu'elle s'ouvre directement dessus.</p>
+<details data-os="ios"><summary>🍏 iPhone / iPad</summary><ol><li>Ouvrez la page dans <b>Safari</b> (si vous êtes dans WhatsApp, Messages ou Instagram, touchez d'abord « Ouvrir dans Safari » ou les ⋯).</li><li>Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut ⬆️, en bas ou en haut de l'écran).</li><li>Descendez et touchez <b>« Sur l'écran d'accueil »</b>.</li><li>Touchez <b>Ajouter</b>. L'icône « Mots doux » apparaît sur votre écran.</li></ol></details>
+<details data-os="android"><summary>🤖 Android (Samsung, Xiaomi, Pixel…)</summary><ol><li>Ouvrez la page dans <b>Chrome</b>.</li><li>Touchez les <b>⋮</b> (trois points en haut à droite).</li><li>Touchez <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</li><li>Confirmez avec <b>Ajouter / Installer</b>.</li></ol><p class="petitTxt">Avec Samsung Internet : touchez ☰ en bas, puis « Ajouter la page à » &gt; « Écran d'accueil ».</p></details>
+<details data-os="pc"><summary>💻 Ordinateur</summary><ol><li>Ouvrez la page dans <b>Chrome</b> ou <b>Edge</b>.</li><li>Cliquez sur l'icône <b>Installer</b> (un petit écran avec une flèche) à droite de la barre d'adresse, puis <b>Installer</b>.</li><li>Sinon, ajoutez simplement la page à vos favoris ⭐.</li></ol></details>
+</div>
   </section>
   <div class="sig"><b>Juliette Rigaut, psychomotricienne</b><br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>Tél. 06 62 16 69 25</div>
 </main>
@@ -137,7 +150,7 @@ async function majFam(f){ if(db){ await db.collection('familles').doc(code).set(
 async function ajMot(m){ if(db){ await db.collection('familles').doc(code).collection('mots').add(m) } else { m.id=rnd(8); loc()[code].mots.push(m); saveL(); MOTS=loc()[code].mots; rendreJour(); rendre() } }
 async function supMot(id){ if(db){ await db.collection('familles').doc(code).collection('mots').doc(id).delete() } else { const l=loc()[code]; l.mots=l.mots.filter(x=>x.id!==id); saveL(); MOTS=l.mots; rendreJour(); rendre() } }
 async function modMot(id,texte){ if(db){ await db.collection('familles').doc(code).collection('mots').doc(id).update({texte}) } else { const m=loc()[code].mots.find(x=>x.id===id); m.texte=texte; saveL(); rendreJour() } }
-function ecouter(){ unsub.forEach(u=>u()); unsub=[];
+function ecouter(){ try{history.replaceState(null,'',location.pathname+'?f='+code)}catch(e){} unsub.forEach(u=>u()); unsub=[];
   if(db){ unsub.push(db.collection('familles').doc(code).onSnapshot(s=>{ if(!s.exists){toast('Calendrier introuvable : vérifiez le lien.');return} F=s.data(); suite() },e=>toast('Connexion impossible.')));
     unsub.push(db.collection('familles').doc(code).collection('mots').onSnapshot(s=>{ MOTS=s.docs.map(d=>Object.assign({id:d.id},d.data())); rendre(); if($('vueJour').classList.contains('on')) rendreJour() })); }
   else { const l=loc()[code]; if(!l){toast('Ce calendrier n\'est pas sur ce téléphone.');return} F=l.f; MOTS=l.mots; suite() } }
@@ -179,7 +192,7 @@ $('membres').onclick=async e=>{ const t=e.target;
   if(t.dataset.ren){ const m=F.membres.find(x=>x.id===t.dataset.ren); const row=t.closest('.membre'); row.innerHTML=`<span class="pastille">${m.e}</span><input value="${esc(m.nom)}" maxlength="30" style="flex:1"><button class="btn vert petit">OK</button>`;
     row.querySelector('button').onclick=async()=>{const n=row.querySelector('input').value.trim(); if(!n) return; await majFam(Object.assign({},F,{membres:F.membres.map(x=>x.id===m.id?Object.assign({},x,{nom:n}):x)}))} } };
 $('inviter').onclick=async()=>{ const url=location.origin+location.pathname+'?f='+code;
-  const txt=`💌 Je t'invite dans notre calendrier de l'Avent des mots doux « ${F.nom} ». Chaque jour, on s'écrit un mot gentil. Ouvre ce lien : ${url}`;
+  const txt=`💌 Je t'invite dans notre calendrier de l'Avent des mots doux « ${F.nom} ». Chaque jour, on s'écrit un mot gentil. Ouvre ce lien : ${url}\n\nPuis ajoute-la à ton écran d'accueil (iPhone : Safari > Partager > Sur l'écran d'accueil ; Android : Chrome > ⋮ > Ajouter à l'écran d'accueil).`;
   if(navigator.share){ try{ await navigator.share({title:'Nos mots doux de l\'Avent',text:txt}); return }catch(e){} }
   try{ await navigator.clipboard.writeText(txt); toast('Invitation copiée : collez-la dans WhatsApp ou un SMS.') }catch(e){ prompt('Copiez ce message :',txt) } };
 $('changerMoi').onclick=()=>{delete L.fams[code].moi;saveL();suite()};
@@ -196,9 +209,13 @@ $('cartes').onclick=async e=>{ const t=e.target;
     try{ await ajMot({jour:J,pour:t.dataset.env,de:L.fams[code].moi,deNom:moiM().nom,texte:v,ts:Date.now()}); toast('Mot envoyé 💌') }catch(err){ toast('Envoi impossible, réessayez.') } t.disabled=false; }
   if(t.dataset.del){ if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';return} await supMot(t.dataset.del) }
   if(t.dataset.mod){ const x=MOTS.find(y=>y.id===t.dataset.mod); const box=t.closest('.mot'); box.innerHTML=`<textarea maxlength="500">${esc(x.texte)}</textarea><button class="btn petit">Enregistrer</button>`; box.querySelector('button').onclick=async()=>{await modMot(x.id,box.querySelector('textarea').value.trim())} } };
+
+{ const ua=navigator.userAgent, os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'pc';
+  document.querySelectorAll('.install details[data-os="'+os+'"]').forEach(d=>d.open=true);
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone) document.querySelectorAll('.install').forEach(b=>b.style.display='none'); }
 // démarrage
 (async()=>{ await initFB(); const p=new URLSearchParams(location.search).get('f');
-  if(p&&p.length>=16){ code=p; L.fams[code]=L.fams[code]||{}; L.dernier=code; saveL(); history.replaceState(null,'',location.pathname); ecouter() }
+  if(p&&p.length>=16){ code=p; L.fams[code]=L.fams[code]||{}; L.dernier=code; saveL(); history.replaceState(null,'',location.pathname+'?f='+code); ecouter() }
   else if(L.dernier&&L.fams[L.dernier]){ code=L.dernier; ecouter() } })();
 }</script>
 <script src="../ouvrir-dans-safari.js" data-type="app"></script>
