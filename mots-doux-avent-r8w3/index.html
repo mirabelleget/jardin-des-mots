@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nos mots doux de l'Avent</title>
+<meta name="theme-color" content="#c0485f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mots doux">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--rose:#c0485f;--rosef:#9c3249;--rosep:#f8d7de;--nuit:#0f5c63;--turq:#e3f5f3;--or:#e6b740;--ink:#3a2a30}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:18px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 80% 0,#d9667c,var(--rose) 40%,var(--rosef));min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.neige{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 30px 40px,#fff9,transparent),radial-gradient(2px 2px at 150px 110px,#fff7,transparent),radial-gradient(1.5px 1.5px at 90px 180px,#fff8,transparent);background-size:220px 240px}
+.wrap{max-width:760px;margin:auto;padding:18px 16px 30px;position:relative}
+h1{font-family:"Baloo 2",Nunito,sans-serif;color:#fff;font-size:clamp(32px,8vw,46px);line-height:1;margin:6px 0 4px;text-align:center}
+h2{font-family:"Baloo 2",Nunito,sans-serif;color:var(--rosef);font-size:28px;line-height:1.1;margin:0 0 8px}
+.sous{color:#ffe9ee;text-align:center;margin:0 0 14px}
+.bloc{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px #0002}
+.btn{font:inherit;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;cursor:pointer;background:var(--rose);color:#fff}
+.btn.clair{background:var(--rosep);color:var(--rosef)}.btn.vert{background:var(--nuit)}.btn.petit{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.lien{background:none;color:var(--rosef);text-decoration:underline;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,textarea,select{width:100%;font:16px Nunito,sans-serif;padding:11px;border-radius:12px;border:2px solid #f0bac6;margin-top:4px;background:#fff}
+textarea{min-height:80px}
+label{font-weight:800;display:block;margin-top:10px}
+.choixType{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.choixType button{min-height:90px;font-size:18px;border-radius:18px;border:3px solid var(--rosep);background:#fff;cursor:pointer;font-weight:800;color:var(--rosef)}
+.choixType button.on{border-color:var(--rose);background:var(--rosep)}
+.membre{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f6dbe1}
+.membre .nom{flex:1;font-weight:800}
+.pastille{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;background:var(--rosep)}
+.grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grille{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.porte{position:relative;aspect-ratio:1/1.12;border:0;border-radius:14px;font:800 28px "Baloo 2",Nunito,sans-serif;color:var(--rosef);cursor:pointer;box-shadow:inset 0 0 0 3px #fff9,0 4px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.porte.c0{background:#fff}.porte.c1{background:#f8d7de}.porte.c2{background:#fdf1c4}.porte.c3{background:#d6f0ec}
+.porte.ferme{opacity:.55}.porte .cad{position:absolute;top:4px;right:6px;font-size:14px}
+.porte .nb{font:700 13px Nunito,sans-serif;color:#fff;background:var(--nuit);border-radius:10px;padding:0 7px;position:absolute;bottom:5px}
+.porte.auj{outline:4px solid var(--or);outline-offset:2px}
+.legende{color:#ffe9ee;font-size:15px;text-align:center}
+.vue{position:fixed;inset:0;background:#fff6f8;overflow-y:auto;z-index:5;display:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.vue.on{display:block}
+.jour{font-family:"Baloo 2",Nunito,sans-serif;font-size:40px;color:var(--rose);line-height:1;margin:8px 0 4px}
+.pour{border:3px solid var(--rosep)}
+.mot{background:var(--rosep);border-radius:14px;padding:10px 12px;margin:8px 0}
+.mot p{margin:0;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.mot small{color:#7a5360}
+.statut{font-size:14px;text-align:center;color:#ffe9ee;margin:6px 0 12px}
+.statut b{color:#fff}
+.sig{background:#fff;border-left:6px solid var(--nuit);border-radius:14px;padding:10px 14px;font-size:15px;margin-top:20px}
+.sig b{color:var(--nuit)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a2a30;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;display:none;font-weight:700;max-width:90vw;text-align:center}
+.idee{font-size:15px}
+.cache{display:none!important}
+</style></head><body>
+<div class="neige"></div>
+<main class="wrap">
+  <h1>Nos mots doux de l'Avent</h1>
+  <p class="sous">Chaque jour de décembre, une case pour écrire un mot gentil à ceux qu'on aime.</p>
+
+  <!-- 1. Présentation + création -->
+  <section id="etDebut">
+    <div class="bloc">
+      <h2>Comment ça marche ?</h2>
+      <p>Ce calendrier de l'Avent se remplit avec des mots doux. Chaque jour, vous ouvrez une case et vous écrivez un petit mot gentil pour chaque personne : un merci, un souvenir, une qualité, un « je t'aime ».</p>
+      <p>Il peut être <b>juste pour les amoureux</b>, ou pour <b>toute la famille</b> : parents, enfants, grands-parents, cousins, même éloignés. Chacun installe l'appli sur son téléphone, et les mots arrivent chez tout le monde. Une jolie façon de garder le lien.</p>
+      <p>Et n'oubliez pas : vous aussi, vous méritez des mots doux 💛</p>
+    </div>
+    <div class="bloc">
+      <h2>Créer notre calendrier</h2>
+      <div class="choixType" id="choixType"><button data-t="amoureux">💑<br>En amoureux</button><button data-t="famille">👨‍👩‍👧‍👦<br>En famille</button></div>
+      <label>Nom de notre calendrier<input id="nomFam" placeholder="Ex. : La famille Martin, Nous deux…" maxlength="60"></label>
+      <label>Les membres (vous compris)</label>
+      <div id="listeNew"></div>
+      <div class="row" style="margin-top:6px"><input id="nouveauNom" placeholder="Prénom" maxlength="30" style="flex:1"><button class="btn vert" id="ajNew">＋ Ajouter</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="creer">Créer le calendrier</button></div>
+    </div>
+    <div class="bloc"><h2>On m'a invité</h2><p>Ouvrez simplement le lien d'invitation reçu par message. Ou collez ici le code :</p>
+      <div class="row"><input id="codeRej" placeholder="Code du calendrier" style="flex:1"><button class="btn vert" id="rejoindre">Rejoindre</button></div></div>
+  </section>
+
+  <!-- 2. Qui êtes-vous -->
+  <section id="etQui" class="cache"><div class="bloc"><h2>Qui êtes-vous ?</h2><p>Touchez votre prénom, pour que vos mots soient signés.</p><div id="listeQui"></div>
+    <div class="row" style="margin-top:8px"><input id="moiNom" placeholder="Je ne suis pas dans la liste : mon prénom" maxlength="30" style="flex:1"><button class="btn vert" id="moiAj">C'est moi</button></div></div></section>
+
+  <!-- 3. Calendrier -->
+  <section id="etCal" class="cache">
+    <p class="statut" id="statut"></p>
+    <div class="grille" id="grille"></div>
+    <p class="legende">✨ La case du jour est entourée d'or. Le petit chiffre indique le nombre de mots dans la case.</p>
+    <div class="bloc" style="margin-top:14px">
+      <h2>Notre calendrier</h2>
+      <div id="membres"></div>
+      <div class="row" style="margin-top:8px"><input id="ajNom" placeholder="Ajouter un prénom" maxlength="30" style="flex:1"><button class="btn vert" id="ajMembre">＋ Ajouter</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="inviter">📨 Inviter ma famille</button><button class="btn clair" id="tout"></button></div>
+      <div class="row" style="margin-top:6px"><button class="btn lien" id="changerMoi">Je ne suis pas <span id="moiNomAff"></span></button><button class="btn lien" id="quitter">Quitter ce calendrier</button></div>
+    </div>
+  </section>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b><br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>Tél. 06 62 16 69 25</div>
+</main>
+
+<section class="vue" id="vueJour"><div class="wrap">
+  <div class="row" style="justify-content:space-between"><button class="btn clair" id="retour">← Calendrier</button><button class="btn clair petit" id="ideeBtn">💡 Une idée de mot</button></div>
+  <p class="jour" id="jTitre"></p>
+  <p class="idee" id="ideeTxt"></p>
+  <div id="cartes"></div>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b> · 06 62 16 69 25<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine</div>
+</div></section>
+<div class="toast" id="toast"></div>
+<script>
+// Configuration Firebase de Juliette (null = mode sur ce téléphone uniquement)
+window.FB_CONFIG = /*__FB__*/{apiKey:"AIzaSyAjoKze49iDclwBKQyiyBln_SSQGcvXBIA",authDomain:"avenir-psychomot.firebaseapp.com",projectId:"avenir-psychomot",storageBucket:"avenir-psychomot.firebasestorage.app",messagingSenderId:"873537923163",appId:"1:873537923163:web:5cd5e24779b4bf9731377e"};
+</script>
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
+const EMO=['🌟','🌷','🦊','🐻','🌈','🍀','🦋','🐱','🌻','🐳','🍓','🎈'];
+const IDEES=["Merci pour…","J'aime quand tu…","Je suis fier(e) de toi parce que…","Mon plus beau souvenir avec toi, c'est…","Tu me fais rire quand…","Une qualité que j'admire chez toi :","Avec toi, je me sens…","Je te souhaite pour Noël…","Ce que j'aime faire avec toi :","Tu es important(e) pour moi parce que…","Hier, tu as…, et ça m'a fait du bien.","Tu as un talent pour…"];
+let L={}; try{L=JSON.parse(localStorage.getItem('motsDoux')||'{}')}catch(e){}
+const saveL=()=>{try{localStorage.setItem('motsDoux',JSON.stringify(L))}catch(e){}};
+L.fams=L.fams||{};
+let type='famille', nouv=[], F=null, MOTS=[], code=null, unsub=[];
+const rnd=n=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(n));for(const x of r)s+=a[x%a.length];return s};
+const now=new Date(); const auj=now.getMonth()===11?now.getDate():0;
+const ouverte=d=>L.tout||(now.getMonth()===11&&now.getDate()>=d)||now.getMonth()===0;
+// ---------- stockage : Firebase si configuré, sinon ce téléphone ----------
+let db=null;
+async function initFB(){ if(!window.FB_CONFIG) return;
+  const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+  try{ await load('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js'); await load('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
+    firebase.initializeApp(window.FB_CONFIG); db=firebase.firestore(); }catch(e){ db=null; toast('Pas de connexion : mode sur ce téléphone.'); } }
+const loc=()=>L.local=L.local||{};
+async function creerFam(f){ if(db){ await db.collection('familles').doc(code).set(f) } else { loc()[code]={f,mots:[]}; saveL() } }
+async function majFam(f){ if(db){ await db.collection('familles').doc(code).set(f) } else { loc()[code].f=f; saveL(); F=f; rendre() } }
+async function ajMot(m){ if(db){ await db.collection('familles').doc(code).collection('mots').add(m) } else { m.id=rnd(8); loc()[code].mots.push(m); saveL(); MOTS=loc()[code].mots; rendreJour(); rendre() } }
+async function supMot(id){ if(db){ await db.collection('familles').doc(code).collection('mots').doc(id).delete() } else { const l=loc()[code]; l.mots=l.mots.filter(x=>x.id!==id); saveL(); MOTS=l.mots; rendreJour(); rendre() } }
+async function modMot(id,texte){ if(db){ await db.collection('familles').doc(code).collection('mots').doc(id).update({texte}) } else { const m=loc()[code].mots.find(x=>x.id===id); m.texte=texte; saveL(); rendreJour() } }
+function ecouter(){ unsub.forEach(u=>u()); unsub=[];
+  if(db){ unsub.push(db.collection('familles').doc(code).onSnapshot(s=>{ if(!s.exists){toast('Calendrier introuvable : vérifiez le lien.');return} F=s.data(); suite() },e=>toast('Connexion impossible.')));
+    unsub.push(db.collection('familles').doc(code).collection('mots').onSnapshot(s=>{ MOTS=s.docs.map(d=>Object.assign({id:d.id},d.data())); rendre(); if($('vueJour').classList.contains('on')) rendreJour() })); }
+  else { const l=loc()[code]; if(!l){toast('Ce calendrier n\'est pas sur ce téléphone.');return} F=l.f; MOTS=l.mots; suite() } }
+// ---------- écrans ----------
+function ecran(id){ for(const s of ['etDebut','etQui','etCal']) $(s).classList.toggle('cache',s!==id) }
+function suite(){ const moi=L.fams[code]?.moi; if(!moi || !F.membres.some(m=>m.id===moi)){ ecran('etQui'); rendreQui() } else { ecran('etCal'); rendre() } }
+$('choixType').onclick=e=>{const b=e.target.closest('button'); if(!b) return; type=b.dataset.t; for(const x of $('choixType').children) x.classList.toggle('on',x===b)};
+$('choixType').children[1].classList.add('on');
+function rendreNew(){ $('listeNew').innerHTML=nouv.map((m,i)=>`<div class="membre"><span class="pastille">${m.e}</span><span class="nom">${esc(m.nom)}</span><button class="btn clair petit" data-supn="${i}">🗑 Retirer</button></div>`).join('') }
+$('ajNew').onclick=()=>{const n=$('nouveauNom').value.trim(); if(!n) return; nouv.push({id:rnd(6),nom:n,e:EMO[nouv.length%EMO.length]}); $('nouveauNom').value=''; rendreNew()};
+$('nouveauNom').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ajNew').click()}};
+$('listeNew').onclick=e=>{const i=e.target.dataset.supn; if(i!==undefined){nouv.splice(+i,1);rendreNew()}};
+$('creer').onclick=async()=>{ if(nouv.length<2){toast('Ajoutez au moins deux prénoms.');return}
+  code=rnd(20); const f={nom:$('nomFam').value.trim()||(type==='amoureux'?'Nous deux':'Notre famille'),type,membres:nouv,cree:Date.now()};
+  try{ await creerFam(f) }catch(e){ toast('Création impossible, réessayez.'); return }
+  L.fams[code]={nom:f.nom}; L.dernier=code; saveL(); ecouter(); toast('Calendrier créé 🎉 Invitez votre famille !') };
+$('rejoindre').onclick=()=>{ let c=$('codeRej').value.trim(); const m=c.match(/[?&#]f=([a-z0-9]+)/); if(m) c=m[1]; if(c.length<16){toast('Code incomplet.');return} code=c; L.fams[code]=L.fams[code]||{}; L.dernier=code; saveL(); ecouter() };
+function rendreQui(){ $('listeQui').innerHTML=F.membres.map(m=>`<button class="btn clair" style="margin:4px" data-moi="${m.id}">${m.e} ${esc(m.nom)}</button>`).join('') }
+$('listeQui').onclick=e=>{const id=e.target.closest('[data-moi]')?.dataset.moi; if(!id) return; L.fams[code].moi=id; saveL(); ecran('etCal'); rendre()};
+$('moiAj').onclick=async()=>{const n=$('moiNom').value.trim(); if(!n) return; const m={id:rnd(6),nom:n,e:EMO[F.membres.length%EMO.length]}; L.fams[code].moi=m.id; saveL(); await majFam(Object.assign({},F,{membres:F.membres.concat(m)})); if(!db) suite()};
+const ORDRE=[7,15,2,21,11,18,4,23,13,1,9,20,16,6,24,10,3,19,12,22,5,17,8,14];
+const moiM=()=>F.membres.find(m=>m.id===L.fams[code].moi)||{nom:'?',e:'🙂'};
+function rendre(){ if(!F) return;
+  $('statut').innerHTML=`${F.type==='amoureux'?'💑':'👨‍👩‍👧‍👦'} <b>${esc(F.nom)}</b> · vous êtes ${moiM().e} <b>${esc(moiM().nom)}</b>${db?' · ☁️ partagé avec tout le monde':' · 📱 sur ce téléphone'}`;
+  $('grille').innerHTML=ORDRE.map((d,i)=>{const n=MOTS.filter(m=>m.jour===d).length, o=ouverte(d);
+    return `<button class="porte c${i%4} ${o?'':'ferme'} ${d===auj?'auj':''}" data-d="${d}">${d}${o?'':'<span class="cad">🔒</span>'}${n?`<span class="nb">${n} 💌</span>`:''}</button>`}).join('');
+  $('membres').innerHTML=F.membres.map(m=>`<div class="membre"><span class="pastille">${m.e}</span><span class="nom">${esc(m.nom)}</span><button class="btn clair petit" data-ren="${m.id}">✏️ Modifier</button><button class="btn clair petit" data-sup="${m.id}">🗑 Retirer</button></div>`).join('');
+  $('tout').textContent=L.tout?'🔒 Cases jour après jour':'🔓 Voir toutes les cases';
+  $('moiNomAff').textContent=moiM().nom; }
+$('grille').onclick=e=>{const b=e.target.closest('.porte'); if(!b) return; const d=+b.dataset.d; if(!ouverte(d)){toast(`Patience 🎁 Cette case s'ouvre le ${d} décembre.`);return} J=d; $('jTitre').textContent=d+' décembre'; $('ideeTxt').textContent=''; rendreJour(); $('vueJour').classList.add('on'); $('vueJour').scrollTop=0};
+$('retour').onclick=()=>$('vueJour').classList.remove('on');
+$('ideeBtn').onclick=()=>{$('ideeTxt').textContent='💡 '+IDEES[Math.floor(Math.random()*IDEES.length)]};
+$('tout').onclick=()=>{L.tout=!L.tout;saveL();rendre()};
+$('ajMembre').onclick=async()=>{const n=$('ajNom').value.trim(); if(!n) return; $('ajNom').value=''; await majFam(Object.assign({},F,{membres:F.membres.concat({id:rnd(6),nom:n,e:EMO[F.membres.length%EMO.length]})}))};
+$('membres').onclick=async e=>{ const t=e.target;
+  if(t.dataset.sup){ const m=F.membres.find(x=>x.id===t.dataset.sup); if(!m) return; if(F.membres.length<=2){toast('Il faut au moins deux personnes.');return}
+    if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ? Toucher encore';return}
+    await majFam(Object.assign({},F,{membres:F.membres.filter(x=>x.id!==m.id)})); }
+  if(t.dataset.ren){ const m=F.membres.find(x=>x.id===t.dataset.ren); const row=t.closest('.membre'); row.innerHTML=`<span class="pastille">${m.e}</span><input value="${esc(m.nom)}" maxlength="30" style="flex:1"><button class="btn vert petit">OK</button>`;
+    row.querySelector('button').onclick=async()=>{const n=row.querySelector('input').value.trim(); if(!n) return; await majFam(Object.assign({},F,{membres:F.membres.map(x=>x.id===m.id?Object.assign({},x,{nom:n}):x)}))} } };
+$('inviter').onclick=async()=>{ const url=location.origin+location.pathname+'?f='+code;
+  const txt=`💌 Je t'invite dans notre calendrier de l'Avent des mots doux « ${F.nom} ». Chaque jour, on s'écrit un mot gentil. Ouvre ce lien : ${url}`;
+  if(navigator.share){ try{ await navigator.share({title:'Nos mots doux de l\'Avent',text:txt}); return }catch(e){} }
+  try{ await navigator.clipboard.writeText(txt); toast('Invitation copiée : collez-la dans WhatsApp ou un SMS.') }catch(e){ prompt('Copiez ce message :',txt) } };
+$('changerMoi').onclick=()=>{delete L.fams[code].moi;saveL();suite()};
+$('quitter').onclick=()=>{ if(!confirm('Quitter ce calendrier sur ce téléphone ? (Les mots restent pour les autres.)')) return; delete L.fams[code]; L.dernier=null; saveL(); unsub.forEach(u=>u()); code=null; F=null; ecran('etDebut') };
+let J=0;
+function rendreJour(){ if(!F||!J) return; const moi=L.fams[code].moi;
+  $('cartes').innerHTML=F.membres.map(m=>{ const mots=MOTS.filter(x=>x.jour===J&&x.pour===m.id).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    return `<div class="bloc pour"><div class="row"><span class="pastille">${m.e}</span><h2 style="margin:0">Pour ${esc(m.nom)}${m.id===moi?' (vous)':''}</h2></div>
+    ${mots.map(x=>{const de=F.membres.find(y=>y.id===x.de); return `<div class="mot"><p>${esc(x.texte)}</p><small>de ${esc(de?de.nom:x.deNom||'?')}</small>${x.de===moi?` <button class="btn lien petit" data-mod="${x.id}">✏️ Modifier</button><button class="btn lien petit" data-del="${x.id}">🗑 Retirer</button>`:''}</div>`}).join('')||'<p style="color:#a07">Pas encore de mot dans cette case.</p>'}
+    ${m.id===moi&&F.membres.length>1?'<p class="idee">💛 Et vous, écrivez-vous aussi un mot gentil !</p>':''}
+    <textarea placeholder="Votre mot doux pour ${esc(m.nom)}…" maxlength="500" data-pour="${m.id}"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-env="${m.id}">💌 Envoyer</button></div></div>` }).join(''); }
+$('cartes').onclick=async e=>{ const t=e.target;
+  if(t.dataset.env){ const ta=$('cartes').querySelector(`textarea[data-pour="${t.dataset.env}"]`); const v=ta.value.trim(); if(!v) return; t.disabled=true;
+    try{ await ajMot({jour:J,pour:t.dataset.env,de:L.fams[code].moi,deNom:moiM().nom,texte:v,ts:Date.now()}); toast('Mot envoyé 💌') }catch(err){ toast('Envoi impossible, réessayez.') } t.disabled=false; }
+  if(t.dataset.del){ if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';return} await supMot(t.dataset.del) }
+  if(t.dataset.mod){ const x=MOTS.find(y=>y.id===t.dataset.mod); const box=t.closest('.mot'); box.innerHTML=`<textarea maxlength="500">${esc(x.texte)}</textarea><button class="btn petit">Enregistrer</button>`; box.querySelector('button').onclick=async()=>{await modMot(x.id,box.querySelector('textarea').value.trim())} } };
+// démarrage
+(async()=>{ await initFB(); const p=new URLSearchParams(location.search).get('f');
+  if(p&&p.length>=16){ code=p; L.fams[code]=L.fams[code]||{}; L.dernier=code; saveL(); history.replaceState(null,'',location.pathname); ecouter() }
+  else if(L.dernier&&L.fams[L.dernier]){ code=L.dernier; ecouter() } })();
+}</script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+</body></html>
