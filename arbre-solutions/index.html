@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon arbre à solutions</title>
+<meta name="description" content="Une appli gratuite pour regarder une difficulté autrement, étape par étape, en commençant par le corps. Par Juliette Rigaut, psychomotricienne.">
+<meta name="theme-color" content="#2e7d5b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arbre à solutions">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--vert:#2e7d5b;--vert2:#1f5e43;--vertp:#e3f3ea;--peche:#ffe3cf;--corail:#e8735a;--soleil:#f6c445;--ink:#24413a;--blanc:#fffdf8;--gris:#6b7c76}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:18px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#f4fbf6 0,#fff7ee 100%);min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:auto;padding:14px 14px 30px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;color:var(--vert2)}
+h1{font-size:clamp(32px,8vw,46px);margin:8px 0 2px;text-align:center}
+h2{font-size:clamp(24px,6vw,30px);margin:4px 0 8px}
+h3{font-size:20px;margin:4px 0}
+.sous{text-align:center;color:var(--gris);margin:0 0 14px;font-weight:700}
+.carte{background:#fff;border-radius:22px;padding:16px;box-shadow:0 3px 14px #2e7d5b1f;margin:12px 0}
+.btn{border:0;border-radius:999px;padding:12px 18px;font:800 17px Nunito,sans-serif;cursor:pointer;background:var(--vert);color:#fff;box-shadow:0 3px 0 var(--vert2)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.clair{background:var(--vertp);color:var(--vert2);box-shadow:0 3px 0 #b9dcc8}
+.btn.corail{background:var(--corail);box-shadow:0 3px 0 #b8513d}
+.btn.mini{padding:6px 11px;font-size:14px}
+.lien{background:none;border:0;color:var(--vert);font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+.lien.rouge{color:#b8513d}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ecoute{display:flex;align-items:center;gap:10px;background:var(--peche);border-radius:16px;padding:10px 12px;margin:6px 0 12px;font-weight:700}
+.ecoute button{flex:none}
+.ecoute span{flex:1;font-size:16px}
+textarea,input[type=text],input[type=date]{width:100%;border:2px solid #cfe5d8;border-radius:14px;padding:10px 12px;font:17px Nunito,sans-serif;color:var(--ink);background:#fbfffc}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--vert)}
+label.q{display:block;font-weight:800;margin:12px 0 4px}
+.etapes{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.etapes::-webkit-scrollbar{display:none}
+.etapes button{flex:none;border:2px solid #cfe5d8;background:#fff;border-radius:999px;padding:6px 11px;font:800 14px Nunito,sans-serif;color:var(--vert2);cursor:pointer;white-space:nowrap}
+.etapes button.on{background:var(--vert);border-color:var(--vert);color:#fff}
+.etapes button.fait{border-color:var(--vert)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.niveaux{display:flex;flex-direction:column;gap:6px;align-items:center;margin:10px 0}
+.niv{border:0;cursor:pointer;border-radius:14px;padding:9px 10px;font:800 16px Nunito,sans-serif;color:var(--ink);text-align:center;transition:transform .15s;line-height:1.25}
+.niv small{display:block;font-weight:700;font-size:13px;color:#4b5e58}
+.niv.on{outline:4px solid var(--corail);transform:scale(1.03)}
+.choix{display:flex;flex-wrap:wrap;gap:6px}
+.choix button{border:2px solid #f2c9b4;background:#fff;border-radius:999px;padding:6px 12px;font:700 15px Nunito,sans-serif;cursor:pointer;color:var(--ink)}
+.choix button.on{background:var(--corail);border-color:var(--corail);color:#fff}
+.sugg{background:#fff8e6;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:16px}
+.sugg button{margin:4px 4px 0 0}
+.cols{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.cols{grid-template-columns:1fr 1fr}}
+.col{border-radius:18px;padding:12px}
+.col.oui{background:#e3f3ea}.col.non{background:#fdeee6}
+.liste{list-style:none;padding:0;margin:6px 0}
+.liste li{background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0;display:flex;gap:6px;align-items:flex-start;font-size:16px}
+.liste li span{flex:1;word-break:break-word}
+.ajout{display:flex;gap:6px;margin-top:6px}
+.ajout input{flex:1}
+.arbre svg{width:100%;height:auto;display:block}
+.aide{font-size:15px;color:var(--gris)}
+.science{background:var(--vertp);border-radius:16px;padding:10px 12px;font-size:15px;margin-top:12px}
+.science b{color:var(--vert2)}
+.situ{display:flex;align-items:center;gap:10px;border:2px solid #e2efe7;border-radius:16px;padding:10px 12px;margin:8px 0;background:#fff}
+.situ .t{flex:1;font-weight:800}
+.situ .d{font-size:13px;color:var(--gris);font-weight:700}
+.bravo{text-align:center}
+.bravo .grand{font-size:64px;line-height:1}
+.resume{text-align:left;background:#fbfffc;border:2px dashed #cfe5d8;border-radius:16px;padding:10px 14px;font-size:16px}
+.resume p{margin:4px 0}
+.perso h3{margin-top:14px}
+.install h2{font-size:22px}.install details{border:2px solid #e2d6c6;border-radius:14px;padding:8px 12px;margin-top:8px;background:#fff}.install summary{font-weight:800;cursor:pointer;font-size:17px;padding:4px 0}.install ol{padding-left:22px;margin:8px 0;font-size:16px}.install li{margin:5px 0}
+.sig{text-align:center;font-size:15px;color:var(--gris);margin-top:16px}
+.sig b{color:var(--vert2)}
+.alerte{font-size:14px;color:var(--gris);text-align:center;margin-top:8px}
+.cache{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--vert2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.vu{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+
+<!-- ACCUEIL -->
+<section id="accueil">
+  <h1>🌳 Mon arbre à solutions</h1>
+  <p class="sous">Regarder une difficulté autrement, en commençant par le corps</p>
+  <div class="ecoute"><button class="btn mini" data-voix="accueil">▶ Écouter</button><span>« Problème » vient du grec <i>problêma</i> : « ce qui est placé devant nous ». Pas un mur : un obstacle à regarder sous tous les angles.</span></div>
+  <div class="carte">
+    <h2>Mes situations</h2>
+    <div id="listeSitu"></div>
+    <div class="ajout"><input type="text" id="nomSitu" placeholder="Ex. : mon travail, ma belle-mère, le rangement…" maxlength="60"><button class="btn" id="nouvelle">＋ Ajouter</button></div>
+    <p class="aide">Tout reste sur votre téléphone : rien n'est envoyé sur Internet.</p>
+  </div>
+  <div class="carte">
+    <h2>Comment ça marche ?</h2>
+    <p style="margin:0">8 petites étapes, dans l'ordre ou au choix : <b>le corps d'abord</b>, le dire simplement, trouver le bon niveau, monter ou descendre d'un niveau, les deux colonnes, l'arbre, le premier petit pas (avec un plaisir pour vous), et changer de regard.</p>
+    <p class="aide">Vous pouvez passer une étape, revenir en arrière, et tout modifier quand vous voulez.</p>
+    <button class="lien" id="ouvrirPerso">⚙️ Personnaliser l'appli (étapes, questions, exercices)</button>
+  </div>
+  <div class="carte install" id="inst"><h2>📲 Installer l'appli sur mon appareil</h2>
+    <p class="aide" style="margin:0">Pour la retrouver en un clic, comme une vraie appli. Si vous l'avez ouverte depuis Instagram ou Facebook, touchez d'abord ⋯ puis « Ouvrir dans le navigateur ».</p>
+    <details data-os="ios"><summary>🍏 iPhone / iPad</summary><ol><li>Ouvrez la page dans <b>Safari</b>.</li><li>Touchez le bouton <b>Partager</b> (le carré avec une flèche ⬆️).</li><li>Touchez <b>« Sur l'écran d'accueil »</b>.</li><li>Touchez <b>Ajouter</b>.</li></ol></details>
+    <details data-os="android"><summary>🤖 Téléphone ou tablette Android</summary><ol><li>Ouvrez la page dans <b>Chrome</b>.</li><li>Touchez les <b>⋮</b> (trois points en haut à droite).</li><li>Touchez <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</li><li>Confirmez.</li></ol></details>
+    <details data-os="pc"><summary>💻 Ordinateur</summary><ol><li>Ouvrez la page dans <b>Chrome</b> ou <b>Edge</b>.</li><li>Cliquez sur l'icône <b>Installer</b> à droite de la barre d'adresse.</li><li>Sinon, ajoutez la page à vos favoris ⭐.</li></ol></details>
+  </div>
+  <p class="alerte">Cette appli ne remplace pas un accompagnement. Si vous allez vraiment mal, parlez-en à votre médecin ou appelez le <b>3114</b> (gratuit, 24 h/24).</p>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b><br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>Tél. 06 62 16 69 25<br>Adultes, seniors, enfants : je vous accompagne au cabinet.</div>
+</section>
+
+<!-- PARCOURS -->
+<section id="parcours" class="cache">
+  <div class="ligne" style="justify-content:space-between"><button class="lien" id="retour">← Mes situations</button><b id="titreSitu" style="color:var(--vert2)"></b></div>
+  <div class="etapes" id="etapes"></div>
+  <div class="carte" id="etape"></div>
+  <div class="nav"><button class="btn clair" id="prec">← Précédent</button><button class="btn" id="suiv">Suivant →</button></div>
+  <div class="sig"><b>Juliette Rigaut, psychomotricienne</b> · 06 62 16 69 25<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine</div>
+</section>
+
+<!-- PERSONNALISER -->
+<section id="perso" class="cache">
+  <button class="lien" id="persoRetour">← Retour</button>
+  <div class="carte perso">
+    <h2>⚙️ Personnaliser</h2>
+    <h3>Les étapes</h3>
+    <p class="aide">Retirez les étapes dont vous n'avez pas besoin. Vous pourrez les remettre.</p>
+    <ul class="liste" id="persoEtapes"></ul>
+    <h3>Les exercices du corps</h3>
+    <p class="aide">Un exercice différent est proposé à chaque fois. Ajoutez les vôtres !</p>
+    <ul class="liste" id="persoCorps"></ul>
+    <div class="ajout"><input type="text" id="ajCorps" placeholder="Votre exercice du corps…"><button class="btn mini" data-aj="corps">＋ Ajouter</button></div>
+    <h3>Les questions de chaque niveau</h3>
+    <div id="persoNiv"></div>
+    <p><button class="lien rouge" id="reinit">Remettre les réglages d'origine</button></p>
+  </div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+<audio id="lecteur" preload="none"></audio>
+<script src="voix.js"></script>
+<script>
+const ETAPES=[
+ {id:"corps",nom:"🧍 Le corps d'abord"},
+ {id:"dire",nom:"💬 Le dire simplement"},
+ {id:"niveau",nom:"🪜 Le bon niveau"},
+ {id:"bouger",nom:"↕️ Monter, descendre"},
+ {id:"colonnes",nom:"⚖️ Deux colonnes"},
+ {id:"arbre",nom:"🌳 Mon arbre"},
+ {id:"pas",nom:"👣 Premier pas"},
+ {id:"regard",nom:"🌈 Changer de regard"}];
+const NIV0=[
+ {e:"🏡",n:"Environnement",s:"où, quand, avec qui",c:"#d8efe2",q:["Où et quand cela arrive-t-il ?","Avec qui ?","Qu'est-ce qui pourrait changer autour de moi : le lieu, le moment, les personnes ?"]},
+ {e:"🚶",n:"Comportements",s:"ce que je fais",c:"#cfe9dc",q:["Que fais-je concrètement dans cette situation ?","Que pourrais-je faire différemment, même un tout petit peu ?"]},
+ {e:"🧰",n:"Capacités",s:"ce que je sais faire",c:"#ffeccc",q:["Quelles compétences ai-je déjà utilisées dans d'autres situations ?","Qu'est-ce que je pourrais apprendre, ou qui pourrait m'aider ?"]},
+ {e:"💭",n:"Croyances et valeurs",s:"ce que je crois, ce qui compte",c:"#ffe0cc",q:["Qu'est-ce que je me dis sur cette situation ? Est-ce vraiment sûr ?","Qu'est-ce qui est vraiment important pour moi ici ?"]},
+ {e:"🌟",n:"Identité",s:"qui je suis",c:"#fdd6c8",q:["Qui ai-je envie d'être dans cette situation ?","Quelles qualités ai-je déjà montrées dans ma vie ?"]},
+ {e:"🌈",n:"Sens",s:"ce qui m'anime, ce que je ressens",c:"#f8cfc4",q:["Qu'est-ce qui donne du sens à ma vie ?","Qu'est-ce que je ressens au fond de moi quand je pense à ce qui compte ?"]}];
+const CORPS0=[
+ {v:"corps0",t:"Pieds bien à plat, poussez le sommet de la tête vers le ciel, ouvrez les épaules, regardez droit devant. Inspirez par le nez, soufflez longuement par la bouche. Deux fois."},
+ {v:"corps1",t:"Appuyez fort vos pieds dans le sol 5 secondes, puis relâchez. Redressez-vous, levez le regard. Soufflez lentement, comme pour faire danser la flamme d'une bougie sans l'éteindre."},
+ {v:"corps2",t:"Assis au fond du siège, le dos grandi, poussez vos mains l'une contre l'autre très fort pendant 10 secondes, puis relâchez. Respirez tranquillement."}];
+const LOURDS=[["catastrophe","difficulté"],["catastrophique","compliqué"],["horrible","désagréable"],["insupportable","difficile à vivre"],["jamais","pas encore"],["toujours","souvent"],["impossible","difficile pour l'instant"],["nul","en train d'apprendre"],["nulle","en train d'apprendre"],["je dois","je choisis de"],["il faut","j'aimerais"],["je n'y arriverai pas","je n'y arrive pas encore"],["échec","essai"],["problème","situation à résoudre"],["personne ne","peu de gens"],["tout le monde","certaines personnes"],["énorme","important"],["la pire","une difficile"],["je suis bête","je me suis trompé"]];
+const SAVOIR=[
+ "Le cerveau travaille sans cesse à résoudre des problèmes : chaque solution trouvée crée de nouvelles connexions entre les neurones (plasticité cérébrale).",
+ "Les thérapies de « résolution de problèmes » (D'Zurilla et Nezu) aident contre la dépression et le stress : bien définir le problème, chercher plusieurs idées, choisir un petit pas.",
+ "Mettre des mots sur ce qu'on ressent calme l'amygdale, le centre de l'alerte du cerveau (Lieberman et coll., 2007).",
+ "Changer de regard sur une situation (réévaluation cognitive, Gross) diminue l'intensité des émotions difficiles.",
+ "Se tenir droit sous stress aide à se sentir plus confiant et de meilleure humeur (Nair et coll., 2015)."];
+const DEF={etapesOff:[],corps:CORPS0,niv:NIV0};
+let reg=charge("arbreReglages",null)||JSON.parse(JSON.stringify(DEF));
+let situs=charge("arbreSituations",[]);
+let cur=null,idx=0;
+function charge(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sauve(){localStorage.setItem("arbreSituations",JSON.stringify(situs));localStorage.setItem("arbreReglages",JSON.stringify(reg))}
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("vu");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("vu"),1800)}
+function hasard(n,cle){const k="arbreTour_"+cle;let i=(+localStorage.getItem(k)||0);localStorage.setItem(k,i+1);return i%n}
+// voix
+const lecteur=$("#lecteur");let boutonVoix=null;
+function joue(cle,btn){if(!window.VOIX||!VOIX[cle])return;if(boutonVoix===btn&&!lecteur.paused){lecteur.pause();btn.textContent="▶ Écouter";return}
+ if(boutonVoix)boutonVoix.textContent="▶ Écouter";lecteur.src=VOIX[cle];lecteur.play().catch(()=>{});boutonVoix=btn;btn.textContent="⏸ Pause"}
+lecteur.addEventListener("ended",()=>{if(boutonVoix)boutonVoix.textContent="▶ Écouter"});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-voix]");if(b)joue(b.dataset.voix,b)});
+function stopVoix(){lecteur.pause();if(boutonVoix)boutonVoix.textContent="▶ Écouter";boutonVoix=null}
+
+// ACCUEIL
+function listeSitu(){const L=$("#listeSitu");
+ if(!situs.length){L.innerHTML='<p class="aide">Ajoutez une première situation qui vous tracasse, même petite.</p>';return}
+ L.innerHTML=situs.map((s,i)=>`<div class="situ"><div class="t">${esc(s.titre)}<div class="d">${s.fini?"🌈 Chemin terminé":"Étape "+(Math.min(s.etape||0,ETAPES.length-1)+1)+" sur "+ETAPES.length}</div></div><button class="btn mini" data-ouv="${i}">Ouvrir</button><button class="lien" data-ren="${i}">Modifier</button><button class="lien rouge" data-sup="${i}">Retirer</button></div>`).join("")}
+$("#nouvelle").onclick=()=>{const v=$("#nomSitu").value.trim()||"Ma situation";situs.unshift({id:Date.now(),titre:v,cree:Date.now(),etape:0,texte:"",niveau:null,corpsZones:[],corpsNote:"",idees:{},oui:[],non:[],racines:[],tronc:"",branches:[],pas:"",date:"",plaisir:"",envie:""});$("#nomSitu").value="";sauve();ouvrir(0)};
+$("#nomSitu").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nouvelle").click()});
+$("#listeSitu").addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.ouv!=null)ouvrir(+t.dataset.ouv);
+ if(t.dataset.ren!=null){const s=situs[+t.dataset.ren];const n=prompt("Nouveau nom :",s.titre);if(n&&n.trim()){s.titre=n.trim();sauve();listeSitu()}}
+ if(t.dataset.sup!=null){if(confirm("Retirer cette situation ?")){situs.splice(+t.dataset.sup,1);sauve();listeSitu();toast("Situation retirée")}}});
+function montre(id){["accueil","parcours","perso"].forEach(x=>$("#"+x).classList.toggle("cache",x!==id));window.scrollTo(0,0);stopVoix()}
+$("#retour").onclick=()=>{montre("accueil");listeSitu()};
+
+// PARCOURS
+function etapesActives(){return ETAPES.filter(e=>!reg.etapesOff.includes(e.id))}
+function ouvrir(i){cur=situs[i];const act=etapesActives();idx=Math.min(cur.etape||0,act.length-1);cur.vCorps=hasard(reg.corps.length||1,"corps");cur.vRegard=hasard(3,"regard");$("#titreSitu").textContent=cur.titre;montre("parcours");rendu()}
+function va(n){const act=etapesActives();idx=Math.max(0,Math.min(act.length-1,n));cur.etape=idx;if(act[idx].id==="regard")cur.fini=true;sauve();stopVoix();rendu();window.scrollTo(0,0)}
+$("#prec").onclick=()=>va(idx-1);
+$("#suiv").onclick=()=>{const act=etapesActives();if(idx>=act.length-1){montre("accueil");listeSitu();return}va(idx+1)};
+function rendu(){const act=etapesActives();
+ $("#etapes").innerHTML=act.map((e,i)=>`<button class="${i===idx?"on":""}" data-go="${i}">${i+1}. ${e.nom}</button>`).join("");
+ const on=$("#etapes .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+ $("#prec").style.visibility=idx?"visible":"hidden";
+ $("#suiv").textContent=idx>=act.length-1?"Terminer ✓":"Suivant →";
+ $("#etape").innerHTML=VUES[act[idx].id]();brancher(act[idx].id)}
+$("#etapes").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)va(+b.dataset.go)});
+function ecoute(cle,txt){return `<div class="ecoute"><button class="btn mini" data-voix="${cle}">▶ Écouter</button><span>${txt}</span></div>`}
+function liste(champ,ph){return `<ul class="liste" data-liste="${champ}">${(cur[champ]||[]).map((x,i)=>`<li><span>${esc(x)}</span><button class="lien" data-mod="${i}">Modifier</button><button class="lien rouge" data-ret="${i}">Retirer</button></li>`).join("")}</ul><div class="ajout"><input type="text" data-in="${champ}" placeholder="${ph}"><button class="btn mini" data-ajl="${champ}">＋</button></div>`}
+function savoir(){return `<div class="science">🔬 <b>Le saviez-vous ?</b> ${SAVOIR[((cur.vCorps||0)+idx)%SAVOIR.length]}</div>`}
+const VUES={
+ corps:()=>{const c=reg.corps[(cur.vCorps||0)%Math.max(1,reg.corps.length)]||{t:"Redressez-vous et respirez lentement."};
+  return `<h2>🧍 Le corps d'abord</h2>${c.v&&window.VOIX&&VOIX[c.v]?ecoute(c.v,"Écoutez et faites en même temps (1 minute)."):""}<p style="font-size:20px;font-weight:700">${esc(c.t)}</p><p class="aide">Un exercice différent vous est proposé à chaque fois. <button class="lien" id="autreCorps">Un autre exercice</button></p><div class="science">🔬 <b>Pourquoi le corps d'abord ?</b> Un corps redressé, des appuis solides et une expiration longue calment le système d'alerte (nerf vague) et donnent un sentiment de force. Le regard s'ouvre, et l'esprit trouve plus facilement des idées.</div>`},
+ dire:()=>`<h2>💬 Le dire simplement</h2>${ecoute("dire","Racontez-le comme à un ami, avec des mots simples.")}<label class="q" for="texte">Ma situation, en quelques mots :</label><textarea id="texte" placeholder="Ex. : Je n'ai jamais le temps de souffler le soir, c'est une catastrophe.">${esc(cur.texte)}</textarea><div id="sugg"></div>${savoir()}`,
+ niveau:()=>`<h2>🪜 À quel niveau ça se passe ?</h2>${ecoute("niveaux","Touchez le niveau qui correspond le mieux.")}<div class="niveaux">${reg.niv.map((n,i)=>({n,i})).reverse().map(({n,i})=>`<button class="niv ${cur.niveau===i?"on":""}" data-niv="${i}" style="background:${n.c};width:${92-i*8}%">${n.e} ${esc(n.n)}<small>${esc(n.s)}</small></button>`).join("")}</div><p class="aide" style="text-align:center">Du plus concret (en bas) au plus profond (en haut). Inspiré des « niveaux logiques » de Robert Dilts.</p><label class="q">Et dans mon corps, je le sens…</label><div class="choix" id="zones">${["dans le ventre","dans la gorge","dans la poitrine","dans les épaules","dans la mâchoire","dans la tête","dans le dos","dans les jambes","nulle part"].map(z=>`<button class="${(cur.corpsZones||[]).includes(z)?"on":""}" data-zone="${z}">${z}</button>`).join("")}</div><textarea id="corpsNote" style="margin-top:8px;min-height:60px" placeholder="Comment est-ce ? (serré, lourd, chaud…)">${esc(cur.corpsNote)}</textarea>`,
+ bouger:()=>{if(cur.niveau==null)return `<h2>↕️ Monter ou descendre d'un niveau</h2>${ecoute("bouger","Pour sortir du blocage, on change de niveau.")}<p>Choisissez d'abord votre niveau à l'étape précédente. <button class="btn mini" data-go2="niveau">Choisir mon niveau</button></p>`;
+  const n=cur.niveau,ids=[n+1,n-1].filter(i=>i>=0&&i<reg.niv.length);
+  return `<h2>↕️ Monter ou descendre d'un niveau</h2>${ecoute("bouger","Ne restez pas collé à la vitre comme une mouche : changez de niveau.")}<p class="aide">Votre difficulté : <b>${reg.niv[n].e} ${esc(reg.niv[n].n)}</b>. Regardez-la depuis le niveau juste au-dessus, ou juste en dessous.</p>${ids.map(i=>`<h3>${i>n?"⬆️ Au-dessus":"⬇️ En dessous"} : ${reg.niv[i].e} ${esc(reg.niv[i].n)}</h3>${reg.niv[i].q.map((q,j)=>`<label class="q">${esc(q)}</label><textarea data-idee="${i}_${j}" style="min-height:60px">${esc((cur.idees||{})[i+"_"+j])}</textarea>`).join("")}`).join("")}${n===5?'<div class="sugg">💛 Si vous ne ressentez plus grand-chose, ou plus d\'envie, n\'attendez pas : parlez-en à votre médecin ou à un professionnel. Le <b>3114</b> répond 24 h/24.</div>':""}`},
+ colonnes:()=>`<h2>⚖️ Les deux colonnes</h2>${ecoute("colonnes","Ça vaut la peine de s'en occuper ? Regardons vraiment.")}<div class="cols"><div class="col oui"><h3>✅ Si je la résous, vraiment…</h3>${liste("oui","Ce qui changera…")}</div><div class="col non"><h3>⏸ Si je ne la résous pas, vraiment…</h3>${liste("non","Ce qui se passera…")}</div></div><p class="aide">Parfois, la colonne de droite est plus légère qu'on ne le croyait : on peut alors lâcher prise. Parfois, elle montre que ça vaut la peine d'agir.</p>`,
+ arbre:()=>`<h2>🌳 Mon arbre</h2>${ecoute("arbre","Le tronc, les racines, les branches.")}<div class="arbre" id="dessin">${dessin()}</div><label class="q">🪵 Le tronc : ma difficulté principale</label><input type="text" id="tronc" value="${esc(cur.tronc||"")}" placeholder="Ex. : je n'ai pas de temps pour moi">${"<label class='q'>🍃 Les branches : ce que ça entraîne</label>"+liste("branches","Ex. : je suis irritable")}${"<label class='q'>🌱 Les racines : d'où ça vient</label>"+liste("racines","Ex. : j'ai du mal à dire non")}<p class="aide">Astuce : agir sur une racine fait souvent tomber plusieurs branches d'un coup.</p>`,
+ pas:()=>`<h2>👣 Mon premier petit pas</h2>${ecoute("pas","Petit, réaliste, avec une date. Et un plaisir pour vous.")}<label class="q" for="pasT">Mon premier petit pas :</label><textarea id="pasT" style="min-height:60px" placeholder="Ex. : demander à mon fils de mettre la table mardi">${esc(cur.pas)}</textarea><label class="q" for="date">Quand ?</label><input type="date" id="date" value="${esc(cur.date)}"><label class="q" for="plaisir">💝 Et mon plaisir à moi, pour cet effort :</label><textarea id="plaisir" style="min-height:60px" placeholder="Ex. : un bain chaud, un café en terrasse, une danse dans la cuisine">${esc(cur.plaisir)}</textarea><div class="ligne" style="margin-top:10px"><button class="btn corail" id="agenda">📅 Ajouter à mon agenda</button><button class="lien" id="sansAgenda">Je n'en ai pas besoin</button></div><p class="aide">Le rappel s'ajoute à l'agenda de votre téléphone (iPhone, Android) ou de votre ordinateur. Vous pourrez le modifier ou le retirer dans l'agenda.</p>`,
+ regard:()=>{const k="regard"+((cur.vRegard||0)%3);const zn=cur.niveau!=null?reg.niv[cur.niveau]:null;
+  return `<div class="bravo"><div class="grand">🌈</div><h2>Changer de regard</h2>${ecoute(k,"Un dernier mot pour la route.")}</div><label class="q" for="envie">✨ Le problème que j'aimerais avoir, à la place (un « beau » problème) :</label><textarea id="envie" style="min-height:60px" placeholder="Ex. : avoir trop d'idées de week-ends à choisir !">${esc(cur.envie)}</textarea><h3 style="margin-top:14px">Mon chemin</h3><div class="resume">${cur.texte?`<p>💬 <b>Ma situation :</b> ${esc(cur.texte)}</p>`:""}${zn?`<p>🪜 <b>Niveau :</b> ${zn.e} ${esc(zn.n)}</p>`:""}${(cur.corpsZones||[]).length?`<p>🧍 <b>Dans mon corps :</b> ${esc(cur.corpsZones.join(", "))}</p>`:""}${cur.tronc?`<p>🌳 <b>Tronc :</b> ${esc(cur.tronc)}</p>`:""}${cur.pas?`<p>👣 <b>Mon premier pas :</b> ${esc(cur.pas)}${cur.date?" ("+new Date(cur.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+")":""}</p>`:""}${cur.plaisir?`<p>💝 <b>Mon plaisir :</b> ${esc(cur.plaisir)}</p>`:""}</div><div class="ligne" style="margin-top:10px"><button class="btn clair" id="copier">📋 Copier mon chemin</button></div><div class="science">💛 Vous comptez autant que les autres, et même plus. Prendre soin de soi, c'est aussi montrer l'exemple : nos enfants apprennent d'abord en nous imitant.</div><div class="sugg">Envie d'être accompagné ? Au cabinet, je travaille avec les adultes et les seniors par le corps, le mouvement, la parole et la détente : <b>Juliette Rigaut, psychomotricienne, 06 62 16 69 25</b>.</div>`}
+};
+function dessin(){const br=(cur.branches||[]).slice(0,6),ra=(cur.racines||[]).slice(0,4);
+ const cut=(s,n)=>{s=String(s);return s.length>n?s.slice(0,n-1)+"…":s};
+ const pos=[[105,110],[295,110],[95,185],[305,185],[200,45],[200,125]];
+ let f=br.map((b,i)=>{const[x,y]=pos[i];return `<line x1="200" y1="${i<2?200:i<4?220:195}" x2="${x}" y2="${y}" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round"/><ellipse cx="${x}" cy="${y}" rx="${i>3?70:82}" ry="30" fill="${["#7cc49a","#9bd3a8","#6fb98d","#a8dcb2","#88c9a1","#b5e2bd"][i]}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#173d2c">${esc(cut(b,19))}</text>`}).join("");
+ if(!br.length)f=`<ellipse cx="200" cy="140" rx="150" ry="85" fill="#cfe9d8"/><text x="200" y="145" text-anchor="middle" font-size="15" fill="#4b6b5c">vos branches apparaîtront ici</text>`;
+ const rpos=[[90,420],[310,420],[150,455],[250,455]];
+ const r=ra.map((t,i)=>{const[x,y]=rpos[i];return `<path d="M200 345 Q ${(200+x)/2} ${y-50} ${x} ${y-12}" stroke="#a0784f" stroke-width="5" fill="none"/><rect x="${x-80}" y="${y-12}" width="160" height="28" rx="14" fill="#f1dcc3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="13" font-weight="700" fill="#5b3c1f">${esc(cut(t,22))}</text>`}).join("");
+ return `<svg viewBox="0 ${br.length>4?8:br.length?72:50} 400 ${(ra.length?480:370)-(br.length>4?8:br.length?72:50)}" role="img" aria-label="Mon arbre"><rect x="0" y="335" width="400" height="${ra.length?145:35}" fill="#f7ecdd" rx="12"/>${f}<path d="M175 345 L182 190 L218 190 L225 345 Z" fill="#8b6643"/><rect x="110" y="250" width="180" height="40" rx="12" fill="#fffdf8" stroke="#8b6643" stroke-width="3"/><text x="200" y="276" text-anchor="middle" font-size="15" font-weight="800" fill="#4a3018">${esc(cut(cur.tronc||"ma difficulté",22))}</text>${r}</svg>`}
+function brancher(id){const E=$("#etape");
+ E.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{const i=etapesActives().findIndex(e=>e.id===b.dataset.go2);if(i>=0)va(i)});
+ // listes
+ E.querySelectorAll("[data-ajl]").forEach(b=>{const c=b.dataset.ajl,inp=E.querySelector(`[data-in="${c}"]`);const add=()=>{const v=inp.value.trim();if(!v)return;(cur[c]=cur[c]||[]).push(v);sauve();rendu();const n=$(`[data-in="${c}"]`);if(n)n.focus()};b.onclick=add;inp.addEventListener("keydown",e=>{if(e.key==="Enter")add()})});
+ E.querySelectorAll("[data-liste]").forEach(ul=>ul.addEventListener("click",e=>{const c=ul.dataset.liste,t=e.target;
+  if(t.dataset.ret!=null){cur[c].splice(+t.dataset.ret,1);sauve();rendu()}
+  if(t.dataset.mod!=null){const n=prompt("Modifier :",cur[c][+t.dataset.mod]);if(n!=null&&n.trim()){cur[c][+t.dataset.mod]=n.trim();sauve();rendu()}}}));
+ if(id==="corps"){const a=$("#autreCorps");if(a)a.onclick=()=>{cur.vCorps=(cur.vCorps||0)+1;rendu()}}
+ if(id==="dire"){const t=$("#texte");const maj=()=>{cur.texte=t.value;sauve();const low=t.value.toLowerCase();const trouves=LOURDS.filter(([a])=>new RegExp("(^|[^a-zà-ÿ])"+a.replace(/'/g,"['’]")+"($|[^a-zà-ÿ])","i").test(low));
+   $("#sugg").innerHTML=trouves.length?`<div class="sugg">🪶 Des mots plus légers ?<br>${trouves.map(([a,b])=>`<button class="btn mini clair" data-rem="${esc(a)}|${esc(b)}">« ${esc(a)} » → « ${esc(b)} »</button>`).join("")}</div>`:(t.value.trim()?'<div class="sugg">👍 Vos mots sont déjà simples et doux.</div>':"")};
+  t.addEventListener("input",maj);maj();
+  $("#sugg").addEventListener("click",e=>{const b=e.target.closest("[data-rem]");if(!b)return;const[a,r]=b.dataset.rem.split("|");t.value=t.value.replace(new RegExp(a.replace(/'/g,"['’]"),"i"),m=>m[0]===m[0].toUpperCase()&&m[0]!==m[0].toLowerCase()?r[0].toUpperCase()+r.slice(1):r);maj();toast("Remplacé ✓")})}
+ if(id==="niveau"){E.querySelectorAll("[data-niv]").forEach(b=>b.onclick=()=>{cur.niveau=+b.dataset.niv;sauve();rendu()});
+  E.querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{const z=b.dataset.zone;cur.corpsZones=cur.corpsZones||[];const i=cur.corpsZones.indexOf(z);i<0?cur.corpsZones.push(z):cur.corpsZones.splice(i,1);sauve();b.classList.toggle("on")});
+  $("#corpsNote").addEventListener("input",e=>{cur.corpsNote=e.target.value;sauve()})}
+ if(id==="bouger")E.querySelectorAll("[data-idee]").forEach(t=>t.addEventListener("input",()=>{cur.idees=cur.idees||{};cur.idees[t.dataset.idee]=t.value;sauve()}));
+ if(id==="arbre")$("#tronc").addEventListener("input",e=>{cur.tronc=e.target.value;sauve();$("#dessin").innerHTML=dessin()});
+ if(id==="pas"){[["pasT","pas"],["date","date"],["plaisir","plaisir"]].forEach(([i,c])=>$("#"+i).addEventListener("input",e=>{cur[c]=e.target.value;sauve()}));
+  $("#agenda").onclick=ics;$("#sansAgenda").onclick=()=>va(idx+1)}
+ if(id==="regard"){$("#envie").addEventListener("input",e=>{cur.envie=e.target.value;sauve()});
+  $("#copier").onclick=()=>{const t=$(".resume").innerText+"\n\nMon arbre à solutions – Juliette Rigaut, psychomotricienne, 06 62 16 69 25";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copié ✓"),()=>toast("Sélectionnez le texte pour le copier"))}}
+}
+function ics(){if(!cur.pas.trim()){toast("Écrivez d'abord votre petit pas");return}
+ const d=(cur.date||new Date(Date.now()+864e5).toISOString().slice(0,10)).replace(/-/g,"");
+ const e=s=>String(s).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+ const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mon arbre a solutions//FR","BEGIN:VEVENT","UID:"+Date.now()+"@arbre-solutions","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;TZID=Europe/Paris:"+d+"T090000","DURATION:PT30M","SUMMARY:"+e("👣 "+cur.pas.trim()),"DESCRIPTION:"+e((cur.plaisir?"Mon plaisir ensuite : "+cur.plaisir+"\n":"")+"Mon arbre à solutions"),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(cur.pas.trim()),"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="mon-petit-pas.ics";document.body.appendChild(a);a.click();a.remove();toast("Ouvrez le fichier pour l'ajouter à l'agenda")}
+
+// PERSONNALISER
+$("#ouvrirPerso").onclick=()=>{montre("perso");perso()};
+$("#persoRetour").onclick=()=>{montre("accueil");listeSitu()};
+function perso(){
+ $("#persoEtapes").innerHTML=ETAPES.map(e=>{const off=reg.etapesOff.includes(e.id);return `<li><span style="${off?"opacity:.5;text-decoration:line-through":""}">${e.nom}</span><button class="lien ${off?"":"rouge"}" data-tog="${e.id}">${off?"Remettre":"Retirer"}</button></li>`}).join("");
+ $("#persoCorps").innerHTML=reg.corps.map((c,i)=>`<li><span>${esc(c.t)}${c.v?" 🔊":""}</span><button class="lien" data-cmod="${i}">Modifier</button><button class="lien rouge" data-cret="${i}">Retirer</button></li>`).join("")||'<li><span class="aide">Aucun exercice : ajoutez-en un.</span></li>';
+ $("#persoNiv").innerHTML=reg.niv.map((n,i)=>`<details style="margin:6px 0"><summary><b>${n.e} ${esc(n.n)}</b> <button class="lien" data-nren="${i}">Renommer</button></summary><ul class="liste">${n.q.map((q,j)=>`<li><span>${esc(q)}</span><button class="lien" data-qmod="${i}_${j}">Modifier</button><button class="lien rouge" data-qret="${i}_${j}">Retirer</button></li>`).join("")}</ul><div class="ajout"><input type="text" data-qin="${i}" placeholder="Ajouter une question…"><button class="btn mini" data-qaj="${i}">＋</button></div></details>`).join("")}
+$("#perso").addEventListener("click",e=>{const t=e.target,d=t.dataset;let ch=false;
+ if(d.tog){const i=reg.etapesOff.indexOf(d.tog);if(i<0){if(reg.etapesOff.length>=ETAPES.length-1){toast("Gardez au moins une étape");return}reg.etapesOff.push(d.tog)}else reg.etapesOff.splice(i,1);ch=true}
+ if(d.cret){reg.corps.splice(+d.cret,1);ch=true}
+ if(d.cmod){const c=reg.corps[+d.cmod];const n=prompt("Modifier l'exercice :",c.t);if(n&&n.trim()){c.t=n.trim();delete c.v;ch=true}}
+ if(d.aj==="corps"){const v=$("#ajCorps").value.trim();if(v){reg.corps.push({t:v});$("#ajCorps").value="";ch=true}}
+ if(d.nren){e.preventDefault();const n=prompt("Nouveau nom du niveau :",reg.niv[+d.nren].n);if(n&&n.trim()){reg.niv[+d.nren].n=n.trim();ch=true}}
+ if(d.qret){const[i,j]=d.qret.split("_");reg.niv[i].q.splice(j,1);ch=true}
+ if(d.qmod){const[i,j]=d.qmod.split("_");const n=prompt("Modifier la question :",reg.niv[i].q[j]);if(n&&n.trim()){reg.niv[i].q[j]=n.trim();ch=true}}
+ if(d.qaj){const inp=$(`[data-qin="${d.qaj}"]`);const v=inp.value.trim();if(v){reg.niv[+d.qaj].q.push(v);ch=true}}
+ if(d.qaj||d.qret||d.qmod){if(ch){sauve();const o=+(d.qaj||(d.qret||d.qmod).split("_")[0]);perso();$("#persoNiv").querySelectorAll("details")[o].open=true;toast("Enregistré ✓")}return}
+ if(t.id==="reinit"){if(confirm("Remettre les étapes, questions et exercices d'origine ? (Vos situations sont gardées.)")){reg=JSON.parse(JSON.stringify(DEF));ch=true}}
+ if(ch){sauve();perso();toast("Enregistré ✓")}});
+
+// installation : ouvrir la bonne rubrique, cacher si déjà installée
+(function(){const ua=navigator.userAgent;const os=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":"pc";
+ document.querySelectorAll('.install details[data-os="'+os+'"]').forEach(d=>d.open=true);
+ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.querySelectorAll(".install").forEach(b=>b.style.display="none")})();
+listeSitu();
+</script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+</body></html>
