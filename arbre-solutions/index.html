@@ -2,6 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mon arbre à solutions</title>
+<meta name="claude:search" content="Appli gratuite en huit étapes pour regarder une difficulté autrement : exercice du corps, mots plus légers, niveaux, deux colonnes, arbre dessiné avec tronc, racines et branches, premier petit pas et plaisir pour soi. Voix off, tons verts et pêche.">
 <meta name="description" content="Une appli gratuite pour regarder une difficulté autrement, étape par étape, en commençant par le corps. Par Juliette Rigaut, psychomotricienne.">
 <meta name="theme-color" content="#2e7d5b">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -76,6 +77,7 @@ label.q{display:block;font-weight:800;margin:12px 0 4px}
 .sig b{color:var(--vert2)}
 .alerte{font-size:14px;color:var(--gris);text-align:center;margin-top:8px}
 .cache{display:none!important}
+.fond{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}.boite{background:#fff;border-radius:20px;padding:16px;width:100%;max-width:460px}.boite p{font-weight:800;margin:0 0 8px}.boite .ligne{justify-content:flex-end;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--vert2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.vu{opacity:1}
 </style></head>
@@ -138,6 +140,7 @@ label.q{display:block;font-weight:800;margin:12px 0 4px}
 
 </div>
 <div class="toast" id="toast"></div>
+<div class="fond cache" id="fond"><div class="boite"><p id="dQ"></p><textarea id="dV" style="min-height:70px"></textarea><div class="ligne"><button class="btn clair mini" id="dNon">Annuler</button><button class="btn mini" id="dOui">OK</button></div></div></div>
 <audio id="lecteur" preload="none"></audio>
 <script src="voix.js"></script>
 <script>
@@ -172,6 +175,9 @@ const DEF={etapesOff:[],corps:CORPS0,niv:NIV0};
 let reg=charge("arbreReglages",null)||JSON.parse(JSON.stringify(DEF));
 let situs=charge("arbreSituations",[]);
 let cur=null,idx=0;
+function dialogue(q,v){return new Promise(res=>{const f=$("#fond"),t=$("#dV");$("#dQ").textContent=q;t.classList.toggle("cache",v==null);t.value=v||"";f.classList.remove("cache");if(v!=null)setTimeout(()=>t.focus(),50);
+ const fin=r=>{f.classList.add("cache");$("#dOui").onclick=$("#dNon").onclick=null;res(r)};$("#dOui").onclick=()=>fin(v==null?true:t.value);$("#dNon").onclick=()=>fin(v==null?false:null)})}
+const demande=(q,v)=>dialogue(q,v||""),confirme=q=>dialogue(q,null);
 function charge(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function sauve(){localStorage.setItem("arbreSituations",JSON.stringify(situs));localStorage.setItem("arbreReglages",JSON.stringify(reg))}
 function $(s){return document.querySelector(s)}
@@ -192,10 +198,10 @@ function listeSitu(){const L=$("#listeSitu");
  L.innerHTML=situs.map((s,i)=>`<div class="situ"><div class="t">${esc(s.titre)}<div class="d">${s.fini?"🌈 Chemin terminé":"Étape "+(Math.min(s.etape||0,ETAPES.length-1)+1)+" sur "+ETAPES.length}</div></div><button class="btn mini" data-ouv="${i}">Ouvrir</button><button class="lien" data-ren="${i}">Modifier</button><button class="lien rouge" data-sup="${i}">Retirer</button></div>`).join("")}
 $("#nouvelle").onclick=()=>{const v=$("#nomSitu").value.trim()||"Ma situation";situs.unshift({id:Date.now(),titre:v,cree:Date.now(),etape:0,texte:"",niveau:null,corpsZones:[],corpsNote:"",idees:{},oui:[],non:[],racines:[],tronc:"",branches:[],pas:"",date:"",plaisir:"",envie:""});$("#nomSitu").value="";sauve();ouvrir(0)};
 $("#nomSitu").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nouvelle").click()});
-$("#listeSitu").addEventListener("click",e=>{const t=e.target;
+$("#listeSitu").addEventListener("click",async e=>{const t=e.target;
  if(t.dataset.ouv!=null)ouvrir(+t.dataset.ouv);
- if(t.dataset.ren!=null){const s=situs[+t.dataset.ren];const n=prompt("Nouveau nom :",s.titre);if(n&&n.trim()){s.titre=n.trim();sauve();listeSitu()}}
- if(t.dataset.sup!=null){if(confirm("Retirer cette situation ?")){situs.splice(+t.dataset.sup,1);sauve();listeSitu();toast("Situation retirée")}}});
+ if(t.dataset.ren!=null){const s=situs[+t.dataset.ren];const n=await demande("Nouveau nom :",s.titre);if(n&&n.trim()){s.titre=n.trim();sauve();listeSitu()}}
+ if(t.dataset.sup!=null){if(await confirme("Retirer cette situation ?")){situs.splice(+t.dataset.sup,1);sauve();listeSitu();toast("Situation retirée")}}});
 function montre(id){["accueil","parcours","perso"].forEach(x=>$("#"+x).classList.toggle("cache",x!==id));window.scrollTo(0,0);stopVoix()}
 $("#retour").onclick=()=>{montre("accueil");listeSitu()};
 
@@ -241,9 +247,9 @@ function brancher(id){const E=$("#etape");
  E.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{const i=etapesActives().findIndex(e=>e.id===b.dataset.go2);if(i>=0)va(i)});
  // listes
  E.querySelectorAll("[data-ajl]").forEach(b=>{const c=b.dataset.ajl,inp=E.querySelector(`[data-in="${c}"]`);const add=()=>{const v=inp.value.trim();if(!v)return;(cur[c]=cur[c]||[]).push(v);sauve();rendu();const n=$(`[data-in="${c}"]`);if(n)n.focus()};b.onclick=add;inp.addEventListener("keydown",e=>{if(e.key==="Enter")add()})});
- E.querySelectorAll("[data-liste]").forEach(ul=>ul.addEventListener("click",e=>{const c=ul.dataset.liste,t=e.target;
+ E.querySelectorAll("[data-liste]").forEach(ul=>ul.addEventListener("click",async e=>{const c=ul.dataset.liste,t=e.target;
   if(t.dataset.ret!=null){cur[c].splice(+t.dataset.ret,1);sauve();rendu()}
-  if(t.dataset.mod!=null){const n=prompt("Modifier :",cur[c][+t.dataset.mod]);if(n!=null&&n.trim()){cur[c][+t.dataset.mod]=n.trim();sauve();rendu()}}}));
+  if(t.dataset.mod!=null){const n=await demande("Modifier :",cur[c][+t.dataset.mod]);if(n!=null&&n.trim()){cur[c][+t.dataset.mod]=n.trim();sauve();rendu()}}}));
  if(id==="corps"){const a=$("#autreCorps");if(a)a.onclick=()=>{cur.vCorps=(cur.vCorps||0)+1;rendu()}}
  if(id==="dire"){const t=$("#texte");const maj=()=>{cur.texte=t.value;sauve();const low=t.value.toLowerCase();const trouves=LOURDS.filter(([a])=>new RegExp("(^|[^a-zà-ÿ])"+a.replace(/'/g,"['’]")+"($|[^a-zà-ÿ])","i").test(low));
    $("#sugg").innerHTML=trouves.length?`<div class="sugg">🪶 Des mots plus légers ?<br>${trouves.map(([a,b])=>`<button class="btn mini clair" data-rem="${esc(a)}|${esc(b)}">« ${esc(a)} » → « ${esc(b)} »</button>`).join("")}</div>`:(t.value.trim()?'<div class="sugg">👍 Vos mots sont déjà simples et doux.</div>':"")};
@@ -272,17 +278,17 @@ function perso(){
  $("#persoEtapes").innerHTML=ETAPES.map(e=>{const off=reg.etapesOff.includes(e.id);return `<li><span style="${off?"opacity:.5;text-decoration:line-through":""}">${e.nom}</span><button class="lien ${off?"":"rouge"}" data-tog="${e.id}">${off?"Remettre":"Retirer"}</button></li>`}).join("");
  $("#persoCorps").innerHTML=reg.corps.map((c,i)=>`<li><span>${esc(c.t)}${c.v?" 🔊":""}</span><button class="lien" data-cmod="${i}">Modifier</button><button class="lien rouge" data-cret="${i}">Retirer</button></li>`).join("")||'<li><span class="aide">Aucun exercice : ajoutez-en un.</span></li>';
  $("#persoNiv").innerHTML=reg.niv.map((n,i)=>`<details style="margin:6px 0"><summary><b>${n.e} ${esc(n.n)}</b> <button class="lien" data-nren="${i}">Renommer</button></summary><ul class="liste">${n.q.map((q,j)=>`<li><span>${esc(q)}</span><button class="lien" data-qmod="${i}_${j}">Modifier</button><button class="lien rouge" data-qret="${i}_${j}">Retirer</button></li>`).join("")}</ul><div class="ajout"><input type="text" data-qin="${i}" placeholder="Ajouter une question…"><button class="btn mini" data-qaj="${i}">＋</button></div></details>`).join("")}
-$("#perso").addEventListener("click",e=>{const t=e.target,d=t.dataset;let ch=false;
+$("#perso").addEventListener("click",async e=>{const t=e.target,d=t.dataset;let ch=false;
  if(d.tog){const i=reg.etapesOff.indexOf(d.tog);if(i<0){if(reg.etapesOff.length>=ETAPES.length-1){toast("Gardez au moins une étape");return}reg.etapesOff.push(d.tog)}else reg.etapesOff.splice(i,1);ch=true}
  if(d.cret){reg.corps.splice(+d.cret,1);ch=true}
- if(d.cmod){const c=reg.corps[+d.cmod];const n=prompt("Modifier l'exercice :",c.t);if(n&&n.trim()){c.t=n.trim();delete c.v;ch=true}}
+ if(d.cmod){const c=reg.corps[+d.cmod];const n=await demande("Modifier l'exercice :",c.t);if(n&&n.trim()){c.t=n.trim();delete c.v;ch=true}}
  if(d.aj==="corps"){const v=$("#ajCorps").value.trim();if(v){reg.corps.push({t:v});$("#ajCorps").value="";ch=true}}
- if(d.nren){e.preventDefault();const n=prompt("Nouveau nom du niveau :",reg.niv[+d.nren].n);if(n&&n.trim()){reg.niv[+d.nren].n=n.trim();ch=true}}
+ if(d.nren){e.preventDefault();const n=await demande("Nouveau nom du niveau :",reg.niv[+d.nren].n);if(n&&n.trim()){reg.niv[+d.nren].n=n.trim();ch=true}}
  if(d.qret){const[i,j]=d.qret.split("_");reg.niv[i].q.splice(j,1);ch=true}
- if(d.qmod){const[i,j]=d.qmod.split("_");const n=prompt("Modifier la question :",reg.niv[i].q[j]);if(n&&n.trim()){reg.niv[i].q[j]=n.trim();ch=true}}
+ if(d.qmod){const[i,j]=d.qmod.split("_");const n=await demande("Modifier la question :",reg.niv[i].q[j]);if(n&&n.trim()){reg.niv[i].q[j]=n.trim();ch=true}}
  if(d.qaj){const inp=$(`[data-qin="${d.qaj}"]`);const v=inp.value.trim();if(v){reg.niv[+d.qaj].q.push(v);ch=true}}
  if(d.qaj||d.qret||d.qmod){if(ch){sauve();const o=+(d.qaj||(d.qret||d.qmod).split("_")[0]);perso();$("#persoNiv").querySelectorAll("details")[o].open=true;toast("Enregistré ✓")}return}
- if(t.id==="reinit"){if(confirm("Remettre les étapes, questions et exercices d'origine ? (Vos situations sont gardées.)")){reg=JSON.parse(JSON.stringify(DEF));ch=true}}
+ if(t.id==="reinit"){if(await confirme("Remettre les étapes, questions et exercices d'origine ? (Vos situations sont gardées.)")){reg=JSON.parse(JSON.stringify(DEF));ch=true}}
  if(ch){sauve();perso();toast("Enregistré ✓")}});
 
 // installation : ouvrir la bonne rubrique, cacher si déjà installée
