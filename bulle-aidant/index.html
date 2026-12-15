@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma bulle d'aidant</title>
+<meta name="description" content="Une appli totalement gratuite pour les proches aidants : un mot gentil chaque jour, la météo de votre stress, des portails d'aide, un carnet pour poser vos mots ou vos vocaux, des pauses obligatoires. Par Juliette Rigaut, psychomotricienne.">
+<meta name="claude:search" content="Appli gratuite pour les proches aidants : mot du jour, thermomètre du stress et bilan de la semaine, portails d'aide avec numéros, carnet de mots et de vocaux, pauses guidées, valorisation, science du corps. Tons bleu canard, turquoise et rose pâle.">
+<meta name="theme-color" content="#1f6f78">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bulle d'aidant">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--canard:#1f6f78;--canard2:#155259;--turq:#e3f4f3;--turq2:#c5e8e5;--rose:#f9dfe3;--rose2:#e9a9b4;--corail:#e8735a;--soleil:#f6c445;--ink:#1f3d41;--gris:#5f7476;--vert:#3c9a6b;--orange:#e7962f;--rouge:#d2554a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:18px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eef9f8 0,#fff6f7 100%);min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:auto;padding:12px 14px 30px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.15;color:var(--canard2)}
+h1{font-size:clamp(32px,8.5vw,46px);margin:6px 0 0;text-align:center}
+h2{font-size:clamp(24px,6.4vw,30px);margin:4px 0 8px}
+h3{font-size:20px;margin:4px 0}
+p{margin:6px 0}
+.sous{text-align:center;color:var(--gris);margin:0 0 12px;font-weight:700}
+.carte{background:#fff;border-radius:22px;padding:16px;box-shadow:0 3px 14px #1f6f781c;margin:12px 0}
+.carte.rose{background:var(--rose)}.carte.turq{background:var(--turq)}
+.btn{border:0;border-radius:999px;padding:12px 18px;font:800 17px Nunito,sans-serif;cursor:pointer;background:var(--canard);color:#fff;box-shadow:0 3px 0 var(--canard2);text-decoration:none;display:inline-block;text-align:center}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.clair{background:var(--turq);color:var(--canard2);box-shadow:0 3px 0 var(--turq2)}
+.btn.rose{background:var(--rose);color:#8a3442;box-shadow:0 3px 0 var(--rose2)}
+.btn.corail{background:var(--corail);box-shadow:0 3px 0 #b8513d}
+.btn.mini{padding:7px 12px;font-size:15px}
+.btn.large{display:block;width:100%;margin:8px 0}
+.lien{background:none;border:0;color:var(--canard);font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+.lien.rouge{color:#b8513d}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.retour{position:sticky;top:0;z-index:5;background:#eef9f8ee;backdrop-filter:blur(6px);padding:8px 0;margin:0 0 4px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tuile{border:0;border-radius:22px;padding:16px 10px;background:#fff;box-shadow:0 3px 12px #1f6f781f;cursor:pointer;font:800 17px Nunito,sans-serif;color:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tuile .e{font-size:38px;line-height:1}
+.tuile small{font-weight:700;color:var(--gris);font-size:13.5px}
+.tuile.urg{background:var(--rose)}
+.mot{font:700 clamp(20px,5.4vw,24px)/1.4 Nunito,sans-serif;color:var(--canard2);margin:6px 0 10px}
+.ecoute{display:inline-flex;align-items:center;gap:8px;background:var(--turq);border:0;border-radius:999px;padding:8px 14px;font:800 15px Nunito,sans-serif;color:var(--canard2);cursor:pointer}
+.ecoute.on{background:var(--soleil)}
+.thermo{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:10px 0}
+.thermo button{border:0;border-radius:12px;padding:12px 0;font:800 17px Nunito,sans-serif;color:#fff;cursor:pointer;opacity:.75}
+.thermo button.sel{opacity:1;outline:4px solid var(--ink);outline-offset:1px}
+.zone{border-radius:16px;padding:12px 14px;font-weight:700;margin:8px 0}
+.zone.vert{background:#dcf2e6}.zone.orange{background:#fdebd2}.zone.rouge{background:#fbdcd8}
+.q{margin:12px 0}.q p{font-weight:700}
+.choix{display:flex;gap:6px;flex-wrap:wrap}
+.choix button,.puce{border:2px solid var(--turq2);background:#fff;border-radius:999px;padding:8px 12px;font:700 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.choix button.sel,.puce.sel{background:var(--canard);border-color:var(--canard);color:#fff}
+.res{border-top:1px solid #e3eeee;padding:10px 0}
+.res:first-child{border-top:0}
+.res b{display:block}
+.res .info{color:var(--gris);font-size:15.5px}
+.tel{display:inline-block;margin:6px 6px 0 0;background:var(--corail);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;text-decoration:none}
+.site{display:inline-block;margin:6px 6px 0 0;background:var(--turq);color:var(--canard2);border-radius:999px;padding:8px 14px;font-weight:800;text-decoration:none}
+textarea,input[type=text],input[type=tel],input[type=time],select{width:100%;font:17px Nunito,sans-serif;border:2px solid var(--turq2);border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.entree{background:var(--turq);border-radius:16px;padding:12px;margin:10px 0}
+.entree .date{font-size:14px;color:var(--gris);font-weight:800}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e3eeee;padding:8px 0}
+.item:last-child{border-bottom:0}
+.item .t{flex:1}
+.item.off .t{text-decoration:line-through;color:#9aa}
+.outils{display:flex;gap:2px;flex-shrink:0}
+.outils button{border:0;background:var(--turq);border-radius:10px;padding:6px 8px;font-size:15px;cursor:pointer}
+.coche{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer;font-weight:700}
+.coche input{width:26px;height:26px;accent-color:var(--canard)}
+.compteur{font:800 44px "Baloo 2",sans-serif;color:var(--corail);text-align:center;line-height:1}
+.prog{height:16px;background:var(--turq);border-radius:999px;overflow:hidden;margin:8px 0}
+.prog div{height:100%;background:linear-gradient(90deg,var(--canard),#4fb3a9);border-radius:999px;transition:width .4s}
+.etape{font:700 clamp(19px,5vw,22px)/1.5 Nunito,sans-serif;min-height:120px;margin:10px 0}
+.pastilles{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.pastilles i{width:10px;height:10px;border-radius:50%;background:var(--turq2)}.pastilles i.on{background:var(--canard)}
+.rec{width:84px;height:84px;border-radius:50%;border:0;background:var(--corail);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 4px 0 #b8513d}
+.rec.on{animation:pulse 1.2s infinite;background:var(--rouge)}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:18px;width:max-content;font-weight:700;z-index:50;max-width:90vw;text-align:center}
+.sig{background:#fff;border-left:6px solid var(--canard);border-radius:14px;padding:12px 14px;margin:22px 0 8px;font-size:15.5px}
+.sig b{color:var(--canard2)}
+.petit{font-size:14.5px;color:var(--gris)}
+details{background:#fff;border-radius:16px;padding:10px 14px;margin:8px 0}
+summary{font-weight:800;cursor:pointer;color:var(--canard2)}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.modal .boite{background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:760px;max-height:90vh;overflow:auto}
+svg text{font-family:Nunito,sans-serif}
+.cache{display:none!important}
+</style></head>
+<body>
+<div class="wrap" id="app"></div>
+<audio id="lecteur" preload="none"></audio>
+<script src="voix.js"></script>
+<script>window.APP={"url": "https://mirabelleget.github.io/jardin-des-mots/bulle-aidant/", "accueil": {"k": "accueil", "t": "Bienvenue dans votre bulle d'aidant. Ici, c'est un endroit rien que pour vous. Vous prenez soin de quelqu'un tous les jours. Cette appli est là pour que quelqu'un prenne soin de vous aussi."}, "profils": [{"id": "age", "e": "👵", "l": "Un parent âgé ou un grand-parent"}, {"id": "conjoint", "e": "💞", "l": "Mon conjoint (maladie d'Alzheimer précoce, Parkinson, sclérose en plaques…)"}, {"id": "grave", "e": "🎗️", "l": "Un proche atteint d'un cancer ou d'une maladie grave"}, {"id": "enfant", "e": "🧒", "l": "Mon enfant en situation de handicap, de polyhandicap ou malade"}, {"id": "handi", "e": "♿", "l": "Un adulte en situation de handicap ou de polyhandicap"}, {"id": "ado", "e": "🧑", "l": "Mon adolescent en difficulté"}, {"id": "psy", "e": "🌧️", "l": "Un proche avec un trouble psychique ou une addiction"}, {"id": "autre", "e": "🤝", "l": "Une autre personne (ami, voisin, frère, sœur…)"}], "mots": [{"k": "mot.0", "t": "Vous faites un travail immense, et souvent invisible. Aujourd'hui, quelqu'un le voit : vous êtes formidable."}, {"k": "mot.1", "t": "Prendre soin de vous n'est pas un luxe. C'est ce qui vous permet de continuer. Vous comptez autant que la personne que vous aidez."}, {"k": "mot.2", "t": "Vous avez le droit d'être fatigué. Vous avez le droit d'être en colère. Vous avez le droit de dire : aujourd'hui, c'est trop."}, {"k": "mot.3", "t": "Chaque geste que vous faites pour votre proche est un geste d'amour. Pensez à en garder un pour vous aujourd'hui."}, {"k": "mot.4", "t": "Vous n'avez pas besoin d'être parfait. Vous êtes là, et c'est déjà énorme."}, {"k": "mot.5", "t": "Respirez. Vous avez déjà traversé tant de journées difficiles. Vous êtes bien plus fort que vous ne le croyez."}, {"k": "mot.6", "t": "Demander de l'aide n'est pas un échec. C'est une preuve de sagesse et de courage."}, {"k": "mot.7", "t": "Aujourd'hui, offrez-vous un petit plaisir, même minuscule. Vous le méritez vraiment."}, {"k": "mot.8", "t": "Ce que vous faites a de la valeur, même quand personne ne dit merci. Alors aujourd'hui, c'est moi qui vous le dis : merci."}, {"k": "mot.9", "t": "Votre santé compte. Votre sommeil compte. Vos envies comptent. Vous comptez."}, {"k": "mot.10", "t": "Vous êtes bien plus qu'un aidant. Vous êtes aussi une personne, avec ses rêves, ses goûts et ses projets."}, {"k": "mot.11", "t": "Ce n'est pas égoïste de penser à vous. C'est indispensable."}, {"k": "mot.12", "t": "Votre patience, votre douceur, votre courage : ce sont de vraies forces. Soyez fier de vous."}, {"k": "mot.13", "t": "Les jours sans énergie font partie du chemin. Demain sera peut-être plus doux."}, {"k": "mot.14", "t": "Vous avez le droit de rire, de sortir, de vous amuser, même quand votre proche va mal. Votre joie le nourrit aussi."}, {"k": "mot.15", "t": "Posez vos épaules. Desserrez la mâchoire. Respirez longuement. Voilà, vous venez de prendre soin de vous."}, {"k": "mot.16", "t": "Vous ne pouvez pas tout porter seul. Qui pourrait vous soulager un tout petit peu cette semaine ?"}, {"k": "mot.17", "t": "Vous apprenez chaque jour des choses que personne ne vous a jamais apprises. C'est remarquable."}, {"k": "mot.18", "t": "Un aidant qui se repose est un aidant qui tient dans le temps. Votre pause d'aujourd'hui est importante."}, {"k": "mot.19", "t": "Votre cœur est grand. N'oubliez pas de vous y faire une place."}, {"k": "mot.20", "t": "Vous faites de votre mieux, avec ce que vous avez, là où vous êtes. Et c'est suffisant."}, {"k": "mot.21", "t": "La culpabilité n'est pas une preuve que vous faites mal. Elle montre seulement à quel point vous tenez à votre proche."}, {"k": "mot.22", "t": "Aujourd'hui, notez une chose dont vous êtes fier. Il y en a sûrement plus que vous ne pensez."}, {"k": "mot.23", "t": "Votre corps porte beaucoup. Remerciez-le, étirez-le, offrez-lui un moment de douceur."}, {"k": "mot.24", "t": "Vous êtes un pilier. Et même les piliers ont besoin qu'on prenne soin d'eux."}, {"k": "mot.25", "t": "Il n'y a pas de bonne façon d'être aidant. Il y a votre façon, et elle est pleine d'amour."}, {"k": "mot.26", "t": "Vous pouvez dire non à certaines choses. Dire non aux autres, c'est parfois dire oui à vous."}, {"k": "mot.27", "t": "Prenez une minute pour regarder le ciel. Il est là pour vous aussi."}, {"k": "mot.28", "t": "Votre proche a de la chance de vous avoir. Et vous, vous méritez aussi d'être entouré."}, {"k": "mot.29", "t": "Les petites victoires comptent : un repas partagé, un sourire, une bonne nuit. Savourez-les."}, {"k": "mot.30", "t": "Vous n'êtes pas seul. Des milliers de personnes vivent ce que vous vivez, et des professionnels sont là pour vous épauler."}, {"k": "mot.31", "t": "Être aidant, ce n'est pas s'oublier. C'est aimer l'autre, sans cesser de s'aimer soi-même."}, {"k": "mot.32", "t": "Aujourd'hui, soyez aussi gentil avec vous que vous l'êtes avec votre proche."}, {"k": "mot.33", "t": "Vos émotions sont légitimes, toutes. Les poser en mots, c'est déjà les alléger."}, {"k": "mot.34", "t": "Vous avez le droit de vouloir une vie à vous. Ce n'est pas trahir votre proche."}, {"k": "mot.35", "t": "Vous êtes courageux. Pas parce que vous n'avez jamais peur, mais parce que vous continuez malgré la peur."}, {"k": "mot.36", "t": "Accordez-vous le droit de ne pas tout réussir aujourd'hui. Demain est un autre jour."}, {"k": "mot.37", "t": "Votre bien-être est contagieux. Quand vous allez mieux, tout autour de vous respire mieux."}, {"k": "mot.38", "t": "Rappelez-vous ce que vous aimiez faire avant. Une petite part de cela peut revenir dans votre semaine."}, {"k": "mot.39", "t": "Vous méritez du repos, de la douceur et de la reconnaissance. Aujourd'hui et tous les jours."}, {"k": "mot.40", "t": "Chaque jour où vous êtes là compte. Chaque jour où vous prenez soin de vous compte aussi."}, {"k": "mot.41", "t": "Faites-vous un câlin. Oui, vraiment : croisez les bras sur votre poitrine et serrez doucement. Vous le méritez."}, {"k": "mot.42", "t": "Le monde a besoin de personnes comme vous. Et vous avez besoin de vous, en forme."}, {"k": "mot.43", "t": "Votre fatigue n'est pas une faiblesse. C'est le signe de tout ce que vous donnez."}, {"k": "mot.44", "t": "Vous pouvez être fier du chemin parcouru depuis le début. Regardez tout ce que vous avez appris."}, {"k": "mot.45", "t": "Aujourd'hui, pensez à boire, à manger, à marcher un peu. Les bases, ce sont aussi pour vous."}, {"k": "mot.46", "t": "Une conversation avec un ami, un fou rire, une chanson : ce sont de vrais médicaments pour l'aidant."}, {"k": "mot.47", "t": "Vous avez le droit d'avoir besoin des autres. C'est humain, profondément humain."}, {"k": "mot.48", "t": "Le plus beau cadeau que vous puissiez faire à votre proche, c'est un aidant qui va bien."}, {"k": "mot.49", "t": "Vous êtes formidable. Pas seulement pour ce que vous faites, mais pour qui vous êtes."}, {"k": "mot.50", "t": "Prenez trois respirations lentes avant de continuer votre journée. Voilà, votre bulle est là."}, {"k": "mot.51", "t": "Vous êtes aussi important, et parfois même plus important, que tout le reste. Ne l'oubliez jamais."}, {"k": "mot.52", "t": "Il y a de la beauté dans ce que vous faites, même dans les jours gris."}, {"k": "mot.53", "t": "Vos limites sont précieuses. Les respecter, c'est vous protéger, et protéger votre proche aussi."}, {"k": "mot.54", "t": "Aujourd'hui, laissez quelqu'un prendre soin de vous, ne serait-ce qu'un peu."}, {"k": "mot.55", "t": "Vous savez faire tellement de choses. Prenez une seconde pour le reconnaître."}, {"k": "mot.56", "t": "Ce que vous vivez est difficile. Ce que vous êtes est précieux."}, {"k": "mot.57", "t": "Un pas après l'autre, une journée après l'autre. Vous avancez, et c'est déjà beaucoup."}, {"k": "mot.58", "t": "Le sourire que vous offrez aux autres, offrez-le-vous aussi devant le miroir ce matin."}, {"k": "mot.59", "t": "Merci d'exister. Merci pour tout ce que vous faites. Prenez soin de vous, vous êtes formidable."}], "thermo": [{"min": 0, "max": 3, "c": "vert", "a": {"k": "thermo.vert", "t": "Vous semblez plutôt serein aujourd'hui. Profitez-en, et notez ce qui vous fait du bien pour le retrouver les jours plus durs."}}, {"min": 4, "max": 6, "c": "orange", "a": {"k": "thermo.orange", "t": "La pression monte. C'est le moment de prendre une vraie pause aujourd'hui, même courte, et de penser à vous."}}, {"min": 7, "max": 10, "c": "rouge", "a": {"k": "thermo.rouge", "t": "Vous portez beaucoup trop en ce moment. Vous n'avez pas à tenir seul : regardez les portails d'aide, et parlez-en à quelqu'un aujourd'hui."}}], "bilan": [{"k": "bilan.0", "t": "Ces derniers jours, je me suis senti épuisé, même après une nuit de sommeil."}, {"k": "bilan.1", "t": "J'ai eu l'impression de ne plus avoir de temps pour moi."}, {"k": "bilan.2", "t": "Je me suis senti seul face à la situation."}, {"k": "bilan.3", "t": "J'ai ressenti de la culpabilité, l'impression de ne jamais en faire assez."}, {"k": "bilan.4", "t": "Mon corps m'a envoyé des signaux : dos, épaules, ventre, maux de tête, sommeil."}, {"k": "bilan.5", "t": "Je me suis senti irritable, à bout, ou j'ai pleuré plus que d'habitude."}, {"k": "bilan.6", "t": "J'ai eu peur de ne plus y arriver."}], "bilanRep": ["Jamais", "Parfois", "Souvent", "Presque toujours"], "bilanRes": [{"min": 0, "max": 7, "c": "vert", "a": {"k": "bilanres.vert", "t": "Vous tenez bon, et c'est une belle chose. Continuez à protéger vos pauses : ce sont elles qui vous gardent en forme."}}, {"min": 8, "max": 14, "c": "orange", "a": {"k": "bilanres.orange", "t": "Votre charge est lourde en ce moment. Ce serait bien de vous faire relayer quelques heures, et d'en parler à quelqu'un de confiance, ou à un professionnel."}}, {"min": 15, "max": 21, "c": "rouge", "a": {"k": "bilanres.rouge", "t": "Vous êtes en train de vous épuiser, et ce n'est pas de votre faute. Il est important d'être aidé maintenant : votre médecin, une plateforme de répit, une ligne d'écoute. Les portails d'aide sont juste là."}}], "portails": [{"id": "urgence", "e": "🚨", "titre": "Urgence", "sous": "Danger immédiat pour moi ou mon proche", "intro": {"k": "port.urgence", "t": "En cas de danger immédiat, n'attendez pas : appelez."}, "res": [{"nom": "SAMU, urgence médicale", "tel": "15", "info": "24 h sur 24", "site": "", "pour": "tous"}, {"nom": "Numéro d'urgence européen", "tel": "112", "info": "24 h sur 24, depuis n'importe quel téléphone", "site": "", "pour": "tous"}, {"nom": "Urgences pour les personnes sourdes ou malentendantes (SMS, tchat)", "tel": "114", "info": "24 h sur 24", "site": "", "pour": "tous"}, {"nom": "Pensées suicidaires, pour vous ou votre proche", "tel": "3114", "info": "Gratuit, 24 h sur 24, 7 jours sur 7", "site": "https://3114.fr", "pour": "tous"}]}, {"id": "bout", "e": "🫂", "titre": "Je suis à bout", "sous": "Parler à quelqu'un, tout de suite", "intro": {"k": "port.bout", "t": "Vous n'avez pas à tenir seul. Des personnes sont là pour vous écouter, sans jugement."}, "res": [{"nom": "Avec nos proches, ligne d'écoute des aidants", "tel": "01 84 72 94 72", "info": "Tous les jours, de 8 h à 22 h (prix d'un appel local)", "site": "https://avecnosproches.com", "pour": "tous"}, {"nom": "SOS Amitié", "tel": "09 72 39 40 50", "info": "24 h sur 24, 7 jours sur 7", "site": "https://www.sos-amitie.com", "pour": "tous"}, {"nom": "3114, prévention du suicide", "tel": "3114", "info": "Gratuit, 24 h sur 24", "site": "https://3114.fr", "pour": "tous"}, {"nom": "Unafam, écoute famille (proche avec trouble psychique)", "tel": "01 42 63 03 03", "info": "Du lundi au vendredi, en journée", "site": "https://www.unafam.org", "pour": "psy"}, {"nom": "Ligue contre le cancer, écoute et soutien (malades et proches)", "tel": "0 800 940 939", "info": "Gratuit, du lundi au vendredi", "site": "https://www.ligue-cancer.net", "pour": "grave"}, {"nom": "Votre médecin traitant", "tel": "", "info": "Parlez-lui de votre fatigue : la santé de l'aidant fait partie de son travail.", "site": "", "pour": "tous"}]}, {"id": "repit", "e": "🌿", "titre": "Je veux du répit", "sous": "Me faire relayer quelques heures ou quelques jours", "intro": {"k": "port.repit", "t": "Le répit, c'est un droit. Des solutions existent : quelqu'un prend le relais pendant que vous soufflez."}, "res": [{"nom": "Ma Boussole Aidants : toutes les aides près de chez vous", "tel": "", "info": "Site officiel, gratuit", "site": "https://www.maboussoleaidants.fr", "pour": "tous"}, {"nom": "Plateformes d'accompagnement et de répit (annuaire officiel)", "tel": "", "info": "Relais à domicile, groupes de parole, sorties", "site": "https://www.pour-les-personnes-agees.gouv.fr", "pour": "age conjoint grave autre"}, {"nom": "Accueil de jour et hébergement temporaire", "tel": "", "info": "Quelques heures ou quelques jours pour votre proche âgé ou malade", "site": "https://www.pour-les-personnes-agees.gouv.fr", "pour": "age conjoint"}, {"nom": "Mon parcours handicap : répit pour les parents et les proches", "tel": "", "info": "Site officiel", "site": "https://www.monparcourshandicap.gouv.fr", "pour": "enfant handi ado psy"}, {"nom": "CCAS de votre mairie", "tel": "", "info": "Aides à domicile, portage de repas, informations locales", "site": "", "pour": "tous"}]}, {"id": "droits", "e": "📜", "titre": "Mes droits et aides", "sous": "Congé, argent, démarches", "intro": {"k": "port.droits", "t": "Vous avez des droits en tant qu'aidant. Voici les principaux, à vérifier selon votre situation."}, "res": [{"nom": "Congé de proche aidant (auprès de votre employeur)", "tel": "", "info": "Jusqu'à 3 mois renouvelable, 1 an maximum sur toute la carrière", "site": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16920", "pour": "tous"}, {"nom": "Allocation journalière du proche aidant (AJPA), à demander à la CAF", "tel": "", "info": "Environ 66 € par jour de congé pris", "site": "https://www.caf.fr", "pour": "tous"}, {"nom": "MDPH de votre département", "tel": "", "info": "Reconnaissance du handicap, aides (AEEH, PCH…), y compris avant 60 ans", "site": "https://www.monparcourshandicap.gouv.fr", "pour": "enfant handi ado conjoint psy grave"}, {"nom": "APA et aides pour une personne âgée", "tel": "", "info": "Conseil départemental, point d'information local", "site": "https://www.pour-les-personnes-agees.gouv.fr", "pour": "age"}, {"nom": "France Services : aide gratuite pour les démarches", "tel": "", "info": "Près de chez vous", "site": "https://www.france-services.gouv.fr", "pour": "tous"}]}, {"id": "maladie", "e": "🧭", "titre": "Comprendre la maladie", "sous": "Associations et informations fiables", "intro": {"k": "port.maladie", "t": "Comprendre ce que vit votre proche aide à mieux vivre ensemble. Ces associations accompagnent aussi les familles."}, "res": [{"nom": "France Alzheimer et maladies apparentées (y compris les malades jeunes)", "tel": "", "info": "Groupes de parole, formation des aidants", "site": "https://www.francealzheimer.org", "pour": "age conjoint"}, {"nom": "France Parkinson", "tel": "", "info": "Informations et soutien aux proches", "site": "https://www.franceparkinson.fr", "pour": "age conjoint"}, {"nom": "Ligue contre le cancer", "tel": "0 800 940 939", "info": "Gratuit, du lundi au vendredi", "site": "https://www.ligue-cancer.net", "pour": "grave"}, {"nom": "Unafam (troubles psychiques)", "tel": "01 42 63 03 03", "info": "Écoute, formations pour les familles", "site": "https://www.unafam.org", "pour": "psy ado"}, {"nom": "Psycom : santé mentale, informations fiables", "tel": "", "info": "", "site": "https://www.psycom.org", "pour": "psy ado"}, {"nom": "Mon parcours handicap", "tel": "", "info": "Informations officielles, toutes les démarches", "site": "https://www.monparcourshandicap.gouv.fr", "pour": "enfant handi ado"}]}, {"id": "maltraitance", "e": "🛡️", "titre": "Ça déborde", "sous": "Peur de mal faire, violence, maltraitance", "intro": {"k": "port.maltraitance", "t": "Quand l'épuisement est trop fort, il arrive que les gestes ou les mots dérapent, d'un côté ou de l'autre. En parler, c'est protéger tout le monde, vous compris."}, "res": [{"nom": "3133, maltraitance envers un adulte vulnérable (âgé ou handicapé)", "tel": "3133", "info": "Gratuit, 7 jours sur 7, de 9 h à 20 h. Victime, témoin ou aidant épuisé : vous pouvez appeler.", "site": "https://solidarites.gouv.fr/3133-maltraitances", "pour": "tous"}, {"nom": "119, enfance en danger", "tel": "119", "info": "Gratuit, 24 h sur 24", "site": "https://www.allo119.gouv.fr", "pour": "enfant ado"}, {"nom": "Avec nos proches, ligne d'écoute des aidants", "tel": "01 84 72 94 72", "info": "Tous les jours, de 8 h à 22 h", "site": "https://avecnosproches.com", "pour": "tous"}]}], "pauses": [{"id": "axe", "emoji": "🌳", "titre": "Je me redresse", "min": 2, "etapes": [{"k": "pause.axe.0", "t": "Debout ou assis, posez bien les pieds à plat. Sentez le sol sous vous."}, {"k": "pause.axe.1", "t": "Imaginez un fil qui tire doucement le sommet de votre tête vers le ciel. Votre dos s'allonge, vos épaules se posent, votre regard se lève."}, {"k": "pause.axe.2", "t": "Restez ainsi quelques respirations. Vous portez beaucoup, mais vous êtes solide. Vous retrouvez votre place, à votre juste hauteur."}]}, {"id": "souffle", "emoji": "🌬️", "titre": "Le grand souffle", "min": 2, "etapes": [{"k": "pause.souffle.0", "t": "Posez une main sur votre ventre. Inspirez doucement par le nez, en gonflant le ventre comme un ballon."}, {"k": "pause.souffle.1", "t": "Soufflez très lentement par la bouche, plus longtemps que l'inspiration, comme pour faire danser la flamme d'une bougie sans l'éteindre."}, {"k": "pause.souffle.2", "t": "Recommencez cinq fois. À chaque souffle, laissez partir un peu de la charge de la journée."}]}, {"id": "epaules", "emoji": "💆", "titre": "Libérer le dos et les épaules", "min": 3, "etapes": [{"k": "pause.epaules.0", "t": "Montez les épaules vers les oreilles en inspirant, et laissez-les retomber d'un coup en soufflant. Trois fois."}, {"k": "pause.epaules.1", "t": "Faites rouler les épaules vers l'arrière, lentement, cinq fois. Puis penchez doucement la tête d'un côté, puis de l'autre."}, {"k": "pause.epaules.2", "t": "Croisez les mains devant vous et poussez-les loin, en arrondissant le dos. Puis ouvrez grand les bras et la poitrine. Votre dos, qui porte tant, vous dit merci."}]}, {"id": "machoire", "emoji": "😌", "titre": "Desserrer la mâchoire", "min": 1, "etapes": [{"k": "pause.machoire.0", "t": "Posez le bout des doigts sur vos joues, juste devant les oreilles. Massez en petits cercles, doucement."}, {"k": "pause.machoire.1", "t": "Laissez la bouche s'entrouvrir, la langue se poser, les dents se décoller. Bâillez si ça vient : c'est très bon signe."}, {"k": "pause.machoire.2", "t": "Souriez un tout petit peu. Votre visage se détend, et votre cerveau reçoit le message que tout va bien, là, maintenant."}]}, {"id": "marche", "emoji": "🚶", "titre": "Dix minutes de marche pour moi", "min": 10, "etapes": [{"k": "pause.marche.0", "t": "Sortez marcher dix minutes, seul, sans rien à faire d'autre. Juste pour vous."}, {"k": "pause.marche.1", "t": "Sentez vos pieds qui se posent, l'air sur votre visage, les bruits autour de vous. Balancez les bras."}, {"k": "pause.marche.2", "t": "Marcher, c'est un des meilleurs remèdes contre le stress. Ces dix minutes sont à vous, et vous les méritez."}]}, {"id": "detente", "emoji": "🛋️", "titre": "La détente du corps", "min": 5, "etapes": [{"k": "pause.detente.0", "t": "Installez-vous confortablement, assis ou allongé. Fermez les yeux si vous le voulez."}, {"k": "pause.detente.1", "t": "Serrez fort les poings pendant cinq secondes, puis relâchez. Sentez la différence. Faites de même avec les épaules, puis les pieds."}, {"k": "pause.detente.2", "t": "Votre corps devient lourd et chaud. Laissez le sol ou le fauteuil vous porter entièrement. Pour une fois, c'est vous qu'on porte."}, {"k": "pause.detente.3", "t": "Restez là encore un moment, à respirer tranquillement. Puis étirez-vous doucement avant de revenir."}]}, {"id": "ailleurs", "emoji": "🏝️", "titre": "M'évader en pensée", "min": 4, "etapes": [{"k": "pause.ailleurs.0", "t": "Fermez les yeux, et imaginez un endroit où vous vous sentez parfaitement bien : une plage, une forêt, une maison de votre enfance."}, {"k": "pause.ailleurs.1", "t": "Regardez les couleurs. Écoutez les sons. Sentez la température, les odeurs, ce que touchent vos mains."}, {"k": "pause.ailleurs.2", "t": "Vous êtes en sécurité, détendu, libre. Cet endroit est à vous : vous pouvez y revenir quand vous voulez, même trente secondes."}, {"k": "pause.ailleurs.3", "t": "Prenez une grande inspiration, bougez les doigts, et revenez doucement, en gardant un peu de cette douceur avec vous."}]}, {"id": "calin", "emoji": "🤗", "titre": "Le câlin à soi-même", "min": 1, "etapes": [{"k": "pause.calin.0", "t": "Croisez les bras sur votre poitrine, les mains sur les épaules. Serrez doucement."}, {"k": "pause.calin.1", "t": "Balancez-vous un tout petit peu, de droite à gauche, en respirant lentement."}, {"k": "pause.calin.2", "t": "Dites-vous en pensée : je fais de mon mieux, et je mérite de la douceur, moi aussi."}]}, {"id": "rire", "emoji": "😄", "titre": "Un petit moment de rire", "min": 3, "etapes": [{"k": "pause.rire.0", "t": "Pensez à un souvenir qui vous a fait beaucoup rire. Revoyez la scène, les visages."}, {"k": "pause.rire.1", "t": "Ou regardez une vidéo, une photo, quelque chose qui vous fait sourire. Laissez le rire venir, même un peu forcé au début : le corps finit par suivre."}, {"k": "pause.rire.2", "t": "Le rire masse le ventre, détend les muscles et apaise le stress. C'est une vraie pause, pas une futilité."}]}], "idees": [{"t": "☕ Un café en terrasse, seul ou avec une amie"}, {"t": "🚶 Une marche dans la nature"}, {"t": "📞 Appeler quelqu'un que j'aime, pour parler d'autre chose"}, {"t": "🛁 Un bain, une douche longue, une crème"}, {"t": "📖 Lire, écouter de la musique, un podcast"}, {"t": "🎨 Une activité que j'aime (dessin, jardin, couture, sport…)"}, {"t": "😴 Une sieste, sans culpabilité"}, {"t": "🎬 Un film, un spectacle, une sortie"}], "taches": [{"t": "💊 J'ai géré les médicaments"}, {"t": "📅 J'ai organisé des rendez-vous"}, {"t": "🍲 J'ai préparé des repas"}, {"t": "🚗 J'ai accompagné en voiture"}, {"t": "🧺 J'ai fait le ménage, le linge"}, {"t": "🛁 J'ai aidé pour la toilette, l'habillage"}, {"t": "📄 J'ai fait des papiers, des démarches"}, {"t": "📞 J'ai appelé des soignants, la famille"}, {"t": "🫶 J'ai rassuré, écouté, consolé"}, {"t": "🌙 Je me suis levé la nuit"}, {"t": "😊 J'ai fait sourire mon proche"}, {"t": "💪 J'ai gardé mon calme dans un moment difficile"}], "appris": [{"t": "La patience"}, {"t": "L'organisation"}, {"t": "Parler aux médecins"}, {"t": "Rassurer quelqu'un"}, {"t": "Garder mon calme"}, {"t": "Connaître mes droits"}, {"t": "Demander de l'aide"}, {"t": "Accepter ce que je ne peux pas changer"}], "emotions": [{"t": "😔 Triste"}, {"t": "😠 En colère"}, {"t": "😰 Inquiet"}, {"t": "😩 Épuisé"}, {"t": "😶 Seul"}, {"t": "😣 Coupable"}, {"t": "😌 Apaisé"}, {"t": "🥰 Touché"}, {"t": "😊 Fier"}, {"t": "🙏 Reconnaissant"}], "corps": {"intro": {"k": "corps.intro", "t": "Votre corps porte beaucoup. Voici un peu de science pour comprendre ce qui se passe en vous, et pourquoi prendre soin de vous n'est pas un luxe."}, "science": [{"titre": "Qui sont les aidants ?", "t": "En France, environ 9 millions de personnes aident régulièrement un proche malade, âgé ou en situation de handicap (DREES, 2023). La plupart ne se reconnaissent même pas comme « aidants » : ils disent simplement qu'ils font ce qu'il faut.", "kt": "corps.t0", "k": "corps.0"}, {"titre": "Le stress chronique", "t": "Face à une menace, le corps libère de l'adrénaline puis du cortisol : c'est utile quelques minutes. Mais quand l'alerte dure des mois, le cortisol reste élevé. Résultat : sommeil plus léger, muscles tendus, digestion perturbée, défenses immunitaires moins efficaces et fatigue qui ne passe plus.", "kt": "corps.t1", "k": "corps.1"}, {"titre": "Où le corps le montre", "t": "Le stress se loge souvent dans les épaules qui montent, la mâchoire qui se serre, le dos qui se voûte, le ventre noué, la respiration courte et haute. Les gestes répétés (soulever, aider à se lever, porter) ajoutent une charge physique réelle.", "kt": "corps.t2", "k": "corps.2"}, {"titre": "Le regard psychomoteur", "t": "En psychomotricité, on considère que le corps, les émotions, les pensées et l'environnement forment un tout. Un aidant épuisé perd souvent le contact avec ses propres sensations : il ne sent plus sa fatigue, ses besoins, ses limites. Revenir au corps (se redresser, respirer, bouger, se détendre) permet de retrouver de l'espace pour soi, puis de remettre des mots et des projets.", "kt": "corps.t3", "k": "corps.3"}, {"titre": "Pourquoi les pauses sont obligatoires", "t": "Les recommandations officielles sur le soutien des aidants (HAS) insistent sur le repérage précoce de l'épuisement et sur le répit. Une pause régulière, même courte, permet au système nerveux de redescendre. Ce n'est pas un abandon de votre proche : c'est ce qui vous permet de tenir dans la durée.", "kt": "corps.t4", "k": "corps.4"}, {"titre": "Ce que votre proche apprend de vous", "t": "Un proche, et encore plus un enfant, apprend beaucoup par l'imitation. Quand il vous voit prendre soin de vous, se reposer, rire, demander de l'aide, il comprend que c'est permis. Vous êtes aussi important que lui.", "kt": "corps.t5", "k": "corps.5"}]}, "intros": {"stress": {"k": "intro.stress", "t": "Comment allez-vous aujourd'hui ? Touchez le chiffre qui vous ressemble, de zéro, tout va bien, à dix, je n'en peux plus."}, "bilan": {"k": "intro.bilan", "t": "Une fois par semaine, prenez deux minutes pour faire le point. Répondez simplement, il n'y a pas de bonne ou de mauvaise réponse."}, "aide": {"k": "intro.aide", "t": "Une situation difficile ? Choisissez une porte. Derrière chacune, vous trouverez des personnes et des services prêts à vous aider."}, "mots": {"k": "intro.mots", "t": "Ici, vous pouvez poser vos mots, ou votre voix. Écrivez ou enregistrez ce que vous ressentez. Tout reste sur votre téléphone, personne d'autre ne le lit."}, "pauses": {"k": "intro.pauses", "t": "Vos pauses ne sont pas négociables. Choisissez au moins trois moments pour vous cette semaine, et tenez-les comme un rendez-vous important. Parce que c'en est un."}, "valo": {"k": "intro.valo", "t": "Tout ce que vous faites mérite d'être vu. Cochez ce que vous avez fait aujourd'hui, et regardez tout ce que vous accomplissez."}}, "finPause": {"k": "finpause", "t": "Bravo. Vous venez de prendre un vrai moment pour vous. Votre corps et votre esprit vous disent merci."}};</script>
+<script>
+"use strict";
+const A=window.APP, V=window.VOIX||{};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CLE="bulle-aidant-v1";
+let S=JSON.parse(localStorage.getItem(CLE)||"null")||{};
+function def(k,v){if(S[k]===undefined)S[k]=v}
+def("prenom","");def("profils",null);def("thermo",{});def("bilans",[]);def("journal",[]);
+def("plan",[{jour:3,heure:"14:00",quoi:"☕ Un café en terrasse, seul ou avec une amie"},{jour:6,heure:"10:00",quoi:"🚶 Une marche dans la nature"},{jour:1,heure:"20:30",quoi:"🛁 Un bain, une douche longue, une crème"}]);
+def("objectif",3);def("faites",{});def("tachesJour",{});def("fiertes",[]);def("apprisCoches",[]);def("contacts",[]);
+def("listes",{});def("portPerso",{});def("portCaches",{});def("pausesPerso",[]);def("pausesCachees",[]);def("rappelMot","08:30");
+function save(){localStorage.setItem(CLE,JSON.stringify(S))}
+const auj=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fDate=iso=>new Date(iso).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+function semaine(d=new Date()){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+
+/* ---------- voix ---------- */
+const lecteur=$("#lecteur");let file=[],btnOn=null;
+function stop(){lecteur.pause();file=[];if(btnOn){btnOn.classList.remove("on");btnOn.innerHTML="🔊 Écouter";btnOn=null}}
+function joue(cles,btn){const meme=btn&&btn===btnOn;stop();if(meme)return;file=cles.filter(k=>V[k]);if(!file.length){toast("Ce texte personnalisé n'a pas de voix enregistrée");return}
+ if(btn){btnOn=btn;btn.classList.add("on");btn.innerHTML="⏸ Arrêter"}suivant()}
+function suivant(){if(!file.length){if(btnOn){btnOn.classList.remove("on");btnOn.innerHTML="🔊 Écouter";btnOn=null}return}lecteur.src=V[file.shift()];lecteur.play().catch(()=>{})}
+lecteur.onended=()=>setTimeout(suivant,350);
+const btnEcoute=cles=>`<button class="ecoute" data-voix="${cles.join(" ")}">🔊 Écouter</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-voix]");if(b)joue(b.dataset.voix.split(" "),b)});
+
+/* ---------- listes modifiables (＋ Ajouter, ✏ Modifier, − Retirer, Remettre) ---------- */
+// liste de base [{k?,t}] -> état : {ajouts:[t], modifs:{i:t}, retires:[i]}
+function etatListe(nom){return S.listes[nom]||(S.listes[nom]={ajouts:[],modifs:{},retires:[]})}
+function listeActive(nom,base){const st=etatListe(nom);const out=[];
+ base.forEach((it,i)=>{if(st.retires.includes(i))return;const m=st.modifs[i];out.push(m!=null?{t:m,perso:1}:{k:it.k,t:it.t})});
+ st.ajouts.forEach(t=>out.push({t,perso:1}));return out}
+function editeurListe(nom,base,titre,apres){const st=etatListe(nom);
+ let h=`<h3>${esc(titre)}</h3>`;
+ base.forEach((it,i)=>{const off=st.retires.includes(i),txt=st.modifs[i]??it.t;
+  h+=`<div class="item ${off?"off":""}"><span class="t">${esc(txt)}</span><span class="outils">${off?`<button data-l="remettre" data-i="${i}">↩ Remettre</button>`:`<button data-l="modif" data-i="${i}" aria-label="Modifier">✏</button><button data-l="retire" data-i="${i}" aria-label="Retirer">−</button>`}</span></div>`});
+ st.ajouts.forEach((t,j)=>{h+=`<div class="item"><span class="t">${esc(t)}</span><span class="outils"><button data-l="modifA" data-i="${j}" aria-label="Modifier">✏</button><button data-l="retireA" data-i="${j}" aria-label="Retirer">−</button></span></div>`});
+ h+=`<button class="btn clair mini" data-l="ajout" style="margin-top:8px">＋ Ajouter</button>`;
+ modal(h,boite=>{boite.onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const i=+b.dataset.i,a=b.dataset.l;
+  const fin=()=>{save();fermeModal();editeurListe(nom,base,titre,apres);apres&&apres()};
+  if(a==="ajout")return demande("Ajouter",""," ",t=>{st.ajouts.push(t);fin()});
+  if(a==="modif")return demande("Modifier",st.modifs[i]??base[i].t,"",t=>{st.modifs[i]=t;fin()});
+  if(a==="retire")st.retires.push(i);
+  if(a==="remettre"){st.retires=st.retires.filter(x=>x!==i);delete st.modifs[i]}
+  if(a==="modifA")return demande("Modifier",st.ajouts[i],"",t=>{st.ajouts[i]=t;fin()});
+  if(a==="retireA")return confirme("Retirer ce texte ?",()=>{st.ajouts.splice(i,1);fin()});
+  fin()}})}
+/* petites fenêtres maison (prompt/confirm ne marchent pas partout) */
+function couche(html,init){const c=document.createElement("div");c.className="modal";c.style.zIndex=60;c.style.alignItems="center";c.innerHTML=`<div class="boite" style="border-radius:22px;margin:12px">${html}</div>`;document.body.appendChild(c);init(c.querySelector(".boite"),()=>c.remove());c.onclick=e=>{if(e.target===c)c.remove()}}
+function demande(titre,val,_,ok){couche(`<h3>${esc(titre)}</h3><textarea id="dv" style="min-height:90px">${esc(val)}</textarea><div class="ligne" style="margin-top:10px"><button class="btn" id="dok">Enregistrer</button><button class="btn clair" id="dno">Annuler</button></div>`,(b,ferme)=>{const t=b.querySelector("#dv");t.focus();
+ b.querySelector("#dno").onclick=ferme;b.querySelector("#dok").onclick=()=>{const v=t.value.trim();if(!v){toast("Écrivez un texte");return}ferme();ok(v)}})}
+function confirme(txt,ok){couche(`<p style="font-weight:800;font-size:19px">${esc(txt)}</p><div class="ligne"><button class="btn corail" id="dok">Oui</button><button class="btn clair" id="dno">Non</button></div>`,(b,ferme)=>{b.querySelector("#dno").onclick=ferme;b.querySelector("#dok").onclick=()=>{ferme();ok()}})}
+window.confirme=confirme;
+let modalEl=null;
+function modal(html,init){fermeModal();modalEl=document.createElement("div");modalEl.className="modal";modalEl.innerHTML=`<div class="boite">${html}<button class="btn large" data-fermer>Fermer</button></div>`;
+ modalEl.onclick=e=>{if(e.target===modalEl||e.target.closest("[data-fermer]"))fermeModal()};document.body.appendChild(modalEl);init&&init(modalEl.querySelector(".boite"))}
+function fermeModal(){if(modalEl){modalEl.remove();modalEl=null}}
+
+/* ---------- navigation ---------- */
+const ECRANS={accueil,stress,aide,mots,pauses,valoriser,corps,reglages,installer};
+let ecran="accueil",param=null;
+function va(e,p){stop();ecran=e;param=p;location.hash=e==="accueil"?"":e;rendu();window.scrollTo(0,0)}
+window.onhashchange=()=>{const h=location.hash.slice(1)||"accueil";if(h!==ecran&&ECRANS[h]){ecran=h;param=null;stop();rendu()}};
+function rendu(){if(S.profils===null&&ecran==="accueil")return bienvenue();$("#app").innerHTML=(ecran!=="accueil"?`<div class="retour"><button class="btn clair mini" onclick="va('accueil')">← Ma bulle</button></div>`:"")+ECRANS[ecran]()+signature();apresRendu[ecran]&&apresRendu[ecran]()}
+const apresRendu={};
+function signature(){return `<div class="sig"><b>Juliette Rigaut, psychomotricienne</b><br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>Tél. <a href="tel:0662166925">06 62 16 69 25</a><br><span class="petit">Appli gratuite. Vos réponses, vos mots et vos vocaux restent uniquement sur votre appareil. Cette appli ne remplace pas un avis médical : en cas d'urgence, appelez le 15 ou le 112.</span></div>`}
+
+/* ---------- bienvenue ---------- */
+function bienvenue(){const sel=new Set();
+ $("#app").innerHTML=`<h1>Ma bulle d'aidant</h1><p class="sous">Prendre soin de vous aussi</p>
+ <div class="carte"><p class="mot">${esc(A.accueil.t)}</p>${btnEcoute([A.accueil.k])}</div>
+ <div class="carte"><h3>Votre prénom (si vous voulez)</h3><input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name">
+ <h3 style="margin-top:14px">Vous aidez…</h3><p class="petit">Plusieurs choix possibles. Cela permet de vous montrer les aides qui vous concernent.</p>
+ <div class="choix" id="profils" style="flex-direction:column;align-items:stretch">${A.profils.map(p=>`<button data-p="${p.id}" style="text-align:left">${p.e} ${esc(p.l)}</button>`).join("")}</div>
+ <button class="btn large" id="go" style="margin-top:14px">Entrer dans ma bulle 🫧</button></div>`+signature();
+ $("#profils").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);b.classList.toggle("sel")};
+ $("#go").onclick=()=>{S.prenom=$("#prenom").value.trim();S.profils=[...sel];save();rendu()}}
+
+/* ---------- accueil ---------- */
+function motDuJour(){const l=listeActive("mots",A.mots);const n=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5);return l[n%l.length]}
+function accueil(){const m=motDuJour(),t=S.thermo[auj()],sem=semaine(),nb=(S.faites[sem]||[]).length,obj=S.objectif;
+ const z=t!=null?A.thermo.find(x=>t>=x.min&&t<=x.max):null;
+ return `<h1>Ma bulle d'aidant</h1><p class="sous">${S.prenom?"Bonjour "+esc(S.prenom)+" 🌷":"Prendre soin de vous aussi"}</p>
+ <div class="carte rose"><h3>💌 Le mot du jour</h3><p class="mot">${esc(m.t)}</p><div class="ligne">${m.k?btnEcoute([m.k]):""}<button class="lien" onclick="editeurListe('mots',A.mots,'Les mots du jour',()=>rendu())">✏ Modifier, ajouter ou retirer des mots</button></div></div>
+ <div class="carte"><div class="ligne" style="justify-content:space-between"><h3>🌡️ Ma météo du jour</h3>${t!=null?`<b style="font-size:22px">${t}/10</b>`:""}</div>
+ ${t==null?`<p>Comment allez-vous aujourd'hui ?</p><button class="btn" onclick="va('stress')">Je fais le point</button>`:`<div class="zone ${z.c}">${esc(z.a.t)}</div>${z.c==="rouge"?`<button class="btn corail" onclick="va('aide')">🚪 Ouvrir les portails d'aide</button>`:""}`}</div>
+ <div class="carte turq"><h3>🌿 Mes pauses de la semaine : ${nb} / ${obj}</h3><div class="prog"><div style="width:${Math.min(100,nb/obj*100)}%"></div></div><p class="petit">${nb>=obj?"Bravo, objectif atteint ! Vous avez pris soin de vous cette semaine.":"Vos pauses ne sont pas négociables : il vous en reste "+(obj-nb)+" cette semaine."}</p></div>
+ <div class="grille">
+  <button class="tuile urg" onclick="va('aide')"><span class="e">🚪</span>J'ai besoin d'aide<small>les portails</small></button>
+  <button class="tuile" onclick="va('stress')"><span class="e">🌡️</span>Ma météo du stress<small>où j'en suis</small></button>
+  <button class="tuile" onclick="va('mots')"><span class="e">📝</span>Poser mes mots<small>écrire ou enregistrer</small></button>
+  <button class="tuile" onclick="va('pauses')"><span class="e">🌿</span>Mes pauses<small>obligatoires</small></button>
+  <button class="tuile" onclick="va('valoriser')"><span class="e">🏅</span>Je me valorise<small>tout ce que je fais</small></button>
+  <button class="tuile" onclick="va('corps')"><span class="e">🫀</span>Mon corps d'aidant<small>comprendre</small></button>
+  <button class="tuile" onclick="va('reglages')"><span class="e">⚙️</span>Personnaliser<small>profil, rappels</small></button>
+  <button class="tuile" onclick="va('installer')"><span class="e">📲</span>Installer l'appli<small>téléphone, tablette, ordi</small></button>
+ </div>`}
+
+/* ---------- stress ---------- */
+const couleur=v=>v<=3?"var(--vert)":v<=6?"var(--orange)":"var(--rouge)";
+function stress(){const t=S.thermo[auj()];const z=t!=null?A.thermo.find(x=>t>=x.min&&t<=x.max):null;
+ const dernier=S.bilans[S.bilans.length-1];
+ return `<h2>🌡️ Ma météo du stress</h2>
+ <div class="carte"><p>${esc(A.intros.stress.t)}</p>${btnEcoute([A.intros.stress.k])}
+ <div class="thermo">${[...Array(11)].map((_,i)=>`<button style="background:${couleur(i)}" class="${t===i?"sel":""}" onclick="noteThermo(${i})">${i}</button>`).join("")}</div>
+ <div class="ligne petit" style="justify-content:space-between"><span>😌 tout va bien</span><span>je n'en peux plus 😣</span></div>
+ ${z?`<div class="zone ${z.c}">${esc(z.a.t)}</div><div class="ligne">${btnEcoute([z.a.k])}${z.c!=="vert"?`<button class="btn mini corail" onclick="va('aide')">🚪 Portails d'aide</button><button class="btn mini" onclick="va('pauses')">🌿 Une pause maintenant</button>`:""}</div>`:""}</div>
+ <div class="carte"><h3>📈 Mes 14 derniers jours</h3>${courbe()}</div>
+ <div class="carte turq"><h3>🗓️ Mon bilan de la semaine</h3><p>${esc(A.intros.bilan.t)}</p>
+ ${dernier?`<p class="petit">Dernier bilan : ${fDate(dernier.date)}, ${dernier.score}/21.</p>`:""}
+ <button class="btn" onclick="bilan()">Faire mon bilan (2 minutes)</button>
+ ${S.bilans.length>1?`<p class="petit" style="margin-top:10px">Mes bilans : ${S.bilans.slice(-6).map(b=>`<b style="color:${b.score<=7?"var(--vert)":b.score<=14?"var(--orange)":"var(--rouge)"}">${b.score}</b>`).join(" → ")}</p>`:""}
+ <p class="petit">Ces questions reprennent les grands signes d'épuisement des aidants. Ce n'est pas un test médical : si vous êtes inquiet, parlez-en à votre médecin.</p></div>`}
+window.noteThermo=v=>{S.thermo[auj()]=v;save();rendu();const z=A.thermo.find(x=>v>=x.min&&v<=x.max);joue([z.a.k])};
+function courbe(){const W=320,H=130,j=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");j.push({d,v:S.thermo[k]})}
+ if(!j.some(x=>x.v!=null))return `<p class="petit">Votre courbe apparaîtra ici dès votre première météo.</p>`;
+ const x=i=>18+i*(W-30)/13,y=v=>H-22-v*(H-34)/10;let pts=j.map((p,i)=>p.v!=null?[x(i),y(p.v),p.v]:null).filter(Boolean);
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Courbe du stress">
+ <rect x="14" y="${y(10)}" width="${W-22}" height="${y(7)-y(10)+ (y(6)-y(7))/2}" fill="#fbdcd8"/><rect x="14" y="${y(6.5)}" width="${W-22}" height="${y(3.5)-y(6.5)}" fill="#fdebd2"/><rect x="14" y="${y(3.5)}" width="${W-22}" height="${y(0)-y(3.5)}" fill="#dcf2e6"/>
+ <polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="var(--canard)" stroke-width="3" stroke-linejoin="round"/>
+ ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${couleur(p[2])}" stroke="#fff" stroke-width="2"/>`).join("")}
+ ${j.map((p,i)=>i%2===0?`<text x="${x(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#5f7476">${p.d.getDate()}/${p.d.getMonth()+1}</text>`:"").join("")}</svg>`}
+window.bilan=()=>{const rep=[];
+ modal(`<h2>🗓️ Mon bilan</h2>${A.bilan.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q.t)}</p><div class="choix" data-q="${i}">${A.bilanRep.map((r,v)=>`<button data-v="${v}">${r}</button>`).join("")}</div></div>`).join("")}<div id="resBilan"></div><button class="btn large" id="valBilan">Voir mon résultat</button>`,b=>{
+  b.querySelectorAll("[data-q]").forEach(c=>c.onclick=e=>{const x=e.target.closest("[data-v]");if(!x)return;c.querySelectorAll("button").forEach(y=>y.classList.remove("sel"));x.classList.add("sel");rep[+c.dataset.q]=+x.dataset.v});
+  b.querySelector("#valBilan").onclick=()=>{if(rep.filter(v=>v!=null).length<A.bilan.length){toast("Répondez à toutes les questions");return}
+   const sc=rep.reduce((a,v)=>a+v,0),r=A.bilanRes.find(x=>sc>=x.min&&sc<=x.max);S.bilans.push({date:new Date().toISOString(),score:sc});save();
+   b.querySelector("#resBilan").innerHTML=`<div class="zone ${r.c}"><b>${sc} / 21</b><br>${esc(r.a.t)}</div>${btnEcoute([r.a.k])} ${r.c!=="vert"?`<button class="btn mini corail" onclick="fermeModal();va('aide')">🚪 Portails d'aide</button>`:""}`;
+   b.querySelector("#valBilan").remove();joue([r.a.k]);apresRendu.stress=null;rendu()}})};
+
+/* ---------- portails d'aide ---------- */
+function concerne(cible){if(cible==="tous"||!S.profils||!S.profils.length)return true;return cible.split(" ").some(c=>S.profils.includes(c))}
+function aide(){if(param)return portail(param);
+ return `<h2>🚪 J'ai besoin d'aide</h2><div class="carte"><p>${esc(A.intros.aide.t)}</p>${btnEcoute([A.intros.aide.k])}</div>
+ <div class="grille">${A.portails.map(p=>`<button class="tuile ${p.id==="urgence"?"urg":""}" onclick="va('aide','${p.id}')"><span class="e">${p.e}</span>${esc(p.titre)}<small>${esc(p.sous)}</small></button>`).join("")}
+ <button class="tuile" onclick="va('aide','perso')"><span class="e">📇</span>Mes personnes ressources<small>mes proches, mon médecin…</small></button></div>`}
+function portail(id){if(id==="perso")return contacts();const p=A.portails.find(x=>x.id===id),cach=S.portCaches[id]||[],perso=S.portPerso[id]||[];
+ const vis=p.res.map((r,i)=>({...r,i})).filter(r=>concerne(r.pour));
+ return `<button class="btn clair mini" onclick="va('aide')">← Toutes les portes</button><h2>${p.e} ${esc(p.titre)}</h2>
+ <div class="carte"><p>${esc(p.intro.t)}</p>${btnEcoute([p.intro.k])}</div><div class="carte">
+ ${vis.filter(r=>!cach.includes(r.i)).map(r=>ressource(r,`<button class="lien rouge" onclick="cacheRes('${id}',${r.i})">− Retirer</button>`)).join("")}
+ ${perso.map((r,j)=>ressource(r,`<button class="lien" onclick="modifPerso('${id}',${j})">✏ Modifier</button><button class="lien rouge" onclick="retirePerso('${id}',${j})">− Retirer</button>`)).join("")}
+ <button class="btn clair mini" style="margin-top:10px" onclick="ajoutPerso('${id}')">＋ Ajouter une aide</button>
+ ${cach.length?`<p class="petit" style="margin-top:10px">${cach.length} aide(s) retirée(s). <button class="lien" onclick="S.portCaches['${id}']=[];save();rendu()">↩ Tout remettre</button></p>`:""}</div>
+ <p class="petit">Numéros et sites vérifiés en décembre 2026. ${S.profils&&S.profils.length?`Aides affichées selon votre profil (<button class="lien" onclick="va('reglages')">changer</button>).`:""}</p>`}
+function ressource(r,outils){const tel=r.tel?r.tel.replace(/\s/g,""):"";
+ return `<div class="res"><b>${esc(r.nom)}</b>${r.info?`<span class="info">${esc(r.info)}</span><br>`:""}${r.tel?`<a class="tel" href="tel:${tel}">📞 ${esc(r.tel)}</a>`:""}${r.site?`<a class="site" href="${esc(r.site)}" target="_blank" rel="noopener">🌐 Site</a>`:""}<div>${outils}</div></div>`}
+window.cacheRes=(id,i)=>{(S.portCaches[id]=S.portCaches[id]||[]).push(i);save();rendu()};
+function formRes(r,ok){modal(`<h3>Une aide</h3><p>Nom</p><input type="text" id="fn" value="${esc(r.nom||"")}"><p>Téléphone (facultatif)</p><input type="tel" id="ft" value="${esc(r.tel||"")}"><p>Informations (horaires, adresse…)</p><input type="text" id="fi" value="${esc(r.info||"")}"><p>Site internet (facultatif)</p><input type="text" id="fs" value="${esc(r.site||"")}" placeholder="https://"><button class="btn large" id="fok">Enregistrer</button>`,b=>{
+ b.querySelector("#fok").onclick=()=>{const n=b.querySelector("#fn").value.trim();if(!n){toast("Indiquez un nom");return}let s=b.querySelector("#fs").value.trim();if(s&&!/^https?:\/\//.test(s))s="https://"+s;ok({nom:n,tel:b.querySelector("#ft").value.trim(),info:b.querySelector("#fi").value.trim(),site:s});save();fermeModal();rendu()}})}
+window.ajoutPerso=id=>formRes({},r=>(S.portPerso[id]=S.portPerso[id]||[]).push(r));
+window.modifPerso=(id,j)=>formRes(S.portPerso[id][j],r=>S.portPerso[id][j]=r);
+window.retirePerso=(id,j)=>confirme("Retirer cette aide ?",()=>{S.portPerso[id].splice(j,1);save();rendu()});
+function contacts(){return `<button class="btn clair mini" onclick="va('aide')">← Toutes les portes</button><h2>📇 Mes personnes ressources</h2>
+ <div class="carte"><p>Notez ici les personnes sur qui vous pouvez compter : un ami, un voisin, un frère, votre médecin, l'infirmière, l'assistante sociale… Les jours difficiles, vous n'aurez plus à chercher.</p>
+ ${S.contacts.map((r,j)=>ressource(r,`<button class="lien" onclick="formRes(S.contacts[${j}],r=>S.contacts[${j}]=r)">✏ Modifier</button><button class="lien rouge" onclick="confirme('Retirer cette personne ?',()=>{S.contacts.splice(${j},1);save();rendu()})">− Retirer</button>`)).join("")||`<p class="petit">Aucune personne pour l'instant.</p>`}
+ <button class="btn clair mini" style="margin-top:10px" onclick="formRes({},r=>S.contacts.push(r))">＋ Ajouter une personne</button></div>`}
+window.formRes=formRes;
+
+/* ---------- poser mes mots (texte + vocaux) ---------- */
+let db=null;
+function idb(){return db?Promise.resolve(db):new Promise((ok,ko)=>{const r=indexedDB.open("bulle-aidant",1);r.onupgradeneeded=()=>r.result.createObjectStore("vocaux");r.onsuccess=()=>{db=r.result;ok(db)};r.onerror=ko})}
+async function vocalSet(id,blob){const d=await idb();return new Promise(ok=>{const t=d.transaction("vocaux","readwrite");t.objectStore("vocaux").put(blob,id);t.oncomplete=ok})}
+async function vocalGet(id){const d=await idb();return new Promise(ok=>{const r=d.transaction("vocaux").objectStore("vocaux").get(id);r.onsuccess=()=>ok(r.result)})}
+async function vocalDel(id){const d=await idb();d.transaction("vocaux","readwrite").objectStore("vocaux").delete(id)}
+let rec=null,morceaux=[],blobEnCours=null,emoSel=new Set(),editId=null;
+function mots(){const emos=listeActive("emotions",A.emotions);
+ return `<h2>📝 Poser mes mots</h2><div class="carte"><p>${esc(A.intros.mots.t)}</p>${btnEcoute([A.intros.mots.k])}</div>
+ <div class="carte"><h3>${editId?"✏ Modifier ma page":"Aujourd'hui, je ressens…"}</h3><div class="choix" id="emos">${emos.map(e=>`<button class="${emoSel.has(e.t)?"sel":""}">${esc(e.t)}</button>`).join("")}</div>
+ <button class="lien" onclick="editeurListe('emotions',A.emotions,'Mes émotions',()=>rendu())">✏ Modifier la liste des émotions</button>
+ <textarea id="txt" placeholder="Écrivez librement : ce qui s'est passé, ce que vous ressentez, ce dont vous auriez besoin…"></textarea>
+ <div class="ligne" style="margin:12px 0;justify-content:center;flex-direction:column"><button class="rec" id="rec" aria-label="Enregistrer un vocal">🎙️</button><span class="petit" id="recInfo">Touchez le micro pour enregistrer un vocal</span><audio id="ecouteRec" controls class="cache" style="width:100%"></audio><label class="lien" style="text-align:center">📎 ou joindre un vocal déjà enregistré<input type="file" accept="audio/*" id="fichierVocal" class="cache"></label></div>
+ <button class="btn large" id="garder">💾 Garder dans mon carnet</button>${editId?`<button class="lien" onclick="editId=null;emoSel=new Set();blobEnCours=null;rendu()">Annuler</button>`:""}</div>
+ <div class="carte"><h3>📖 Mon carnet (${S.journal.length})</h3><div id="carnet">${S.journal.slice().reverse().map(j=>`<div class="entree"><div class="date">${fDate(j.date)}</div>${j.emo.length?`<div>${j.emo.map(esc).join(" · ")}</div>`:""}${j.txt?`<p>${esc(j.txt).replace(/\n/g,"<br>")}</p>`:""}${j.vocal?`<button class="btn mini clair" onclick="ecouteVocal('${j.id}',this)">▶ Écouter mon vocal</button>`:""}
+  <div><button class="lien" onclick="modifEntree('${j.id}')">✏ Modifier</button><button class="lien rouge" onclick="retireEntree('${j.id}')">− Retirer</button></div></div>`).join("")||`<p class="petit">Votre carnet est vide pour l'instant.</p>`}</div></div>`}
+apresRendu.mots=()=>{const e=editId&&S.journal.find(x=>x.id===editId);if(e)$("#txt").value=e.txt;
+ $("#emos").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const t=b.textContent;emoSel.has(t)?emoSel.delete(t):emoSel.add(t);b.classList.toggle("sel")};
+ $("#rec").onclick=enregistre;$("#fichierVocal").onchange=e=>{const f=e.target.files[0];if(!f)return;blobEnCours=f;const a=$("#ecouteRec");a.src=URL.createObjectURL(f);a.classList.remove("cache");$("#recInfo").textContent="Vocal joint. Gardez-le dans votre carnet."};$("#garder").onclick=garder;
+ if(blobEnCours){const a=$("#ecouteRec");a.src=URL.createObjectURL(blobEnCours);a.classList.remove("cache");$("#recInfo").textContent="Vocal prêt. Touchez le micro pour le refaire."}};
+async function enregistre(){const b=$("#rec");
+ if(rec&&rec.state==="recording"){rec.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast("L'enregistrement n'est pas possible sur ce navigateur");return}
+ try{const flux=await navigator.mediaDevices.getUserMedia({audio:true});morceaux=[];rec=new MediaRecorder(flux);
+  rec.ondataavailable=e=>e.data.size&&morceaux.push(e.data);
+  rec.onstop=()=>{flux.getTracks().forEach(t=>t.stop());blobEnCours=new Blob(morceaux,{type:rec.mimeType||"audio/mp4"});b.classList.remove("on");b.textContent="🎙️";const a=$("#ecouteRec");a.src=URL.createObjectURL(blobEnCours);a.classList.remove("cache");$("#recInfo").textContent="Vocal prêt. Touchez le micro pour le refaire."};
+  rec.start();b.classList.add("on");b.textContent="⏹";$("#recInfo").textContent="J'écoute… touchez pour arrêter"}
+ catch(e){toast("Micro non autorisé ici : autorisez-le, ou joignez un vocal déjà enregistré")}}
+async function garder(){const txt=$("#txt").value.trim();if(!txt&&!blobEnCours&&!emoSel.size){toast("Écrivez, enregistrez ou choisissez une émotion");return}
+ let e=editId&&S.journal.find(x=>x.id===editId);
+ if(!e){e={id:"j"+Date.now(),date:new Date().toISOString(),vocal:false};S.journal.push(e)}
+ e.txt=txt;e.emo=[...emoSel];if(blobEnCours){await vocalSet(e.id,blobEnCours);e.vocal=true}
+ save();editId=null;emoSel=new Set();blobEnCours=null;rendu();toast("C'est gardé dans votre carnet 💛")}
+window.modifEntree=id=>{const e=S.journal.find(x=>x.id===id);editId=id;emoSel=new Set(e.emo);blobEnCours=null;rendu();window.scrollTo(0,0)};
+window.retireEntree=id=>confirme("Retirer cette page du carnet ?",()=>{const e=S.journal.find(x=>x.id===id);if(e.vocal)vocalDel(id);S.journal=S.journal.filter(x=>x.id!==id);save();rendu()});
+window.ecouteVocal=async(id,b)=>{const bl=await vocalGet(id);if(!bl){toast("Vocal introuvable");return}stop();lecteur.src=URL.createObjectURL(bl);lecteur.play()};
+
+/* ---------- pauses ---------- */
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function toutesPauses(){return A.pauses.filter(p=>!S.pausesCachees.includes(p.id)).concat(S.pausesPerso)}
+function pauses(){if(param)return pauseGuidee(param);const sem=semaine(),f=S.faites[sem]||[],obj=S.objectif;
+ return `<h2>🌿 Mes pauses obligatoires</h2><div class="carte rose"><p>${esc(A.intros.pauses.t)}</p>${btnEcoute([A.intros.pauses.k])}</div>
+ <div class="carte"><h3>Cette semaine : ${f.length} / ${obj}</h3><div class="prog"><div style="width:${Math.min(100,f.length/obj*100)}%"></div></div>
+ ${f.map((x,i)=>`<div class="item"><span class="t">✅ ${esc(x.quoi)} <span class="petit">(${fDate(x.date)})</span></span><span class="outils"><button onclick="S.faites['${sem}'].splice(${i},1);save();rendu()" aria-label="Retirer">−</button></span></div>`).join("")}
+ <button class="btn" style="margin-top:8px" onclick="pauseFaite()">✅ J'ai pris une pause</button>
+ <div class="ligne" style="margin-top:10px"><span>Mon objectif :</span><button class="btn clair mini" onclick="S.objectif=Math.max(3,S.objectif-1);save();rendu()">−</button><b>${obj} pauses</b><button class="btn clair mini" onclick="S.objectif++;save();rendu()">＋</button></div><p class="petit">Au moins 3 pauses par semaine : c'est le minimum pour souffler vraiment.</p></div>
+ <div class="carte"><h3>🗓️ Mes rendez-vous avec moi</h3>
+ ${S.plan.map((p,i)=>`<div class="item"><span class="t"><b>${JOURS[p.jour]} ${esc(p.heure)}</b> · ${esc(p.quoi)}</span><span class="outils"><button onclick="formPlan(${i})" aria-label="Modifier">✏</button><button onclick="confirme('Retirer ce rendez-vous ?',()=>{S.plan.splice(${i},1);save();rendu()})" aria-label="Retirer">−</button></span></div>`).join("")}
+ <div class="ligne" style="margin-top:10px"><button class="btn clair mini" onclick="formPlan(-1)">＋ Ajouter un rendez-vous</button><button class="btn mini" onclick="icsPauses()">📅 Mettre dans mon agenda</button></div>
+ <p class="petit">« Mettre dans mon agenda » crée des rappels chaque semaine dans le calendrier de votre téléphone ou ordinateur.</p></div>
+ <div class="carte turq"><h3>🧘 Une pause guidée, maintenant</h3><p class="petit">Le corps d'abord : se redresser, respirer, détendre, puis s'évader.</p>
+ <div class="grille">${toutesPauses().map(p=>`<button class="tuile" onclick="va('pauses','${p.id}')"><span class="e">${p.emoji}</span>${esc(p.titre)}<small>${p.min?p.min+" min":"ma pause"}</small></button>`).join("")}</div>
+ <div class="ligne" style="margin-top:10px"><button class="btn clair mini" onclick="formPause()">＋ Ajouter une pause</button><button class="lien" onclick="gererPauses()">✏ Modifier ou retirer des pauses</button></div></div>`}
+window.formPlan=i=>{const p=i>=0?S.plan[i]:{jour:3,heure:"14:00",quoi:""};const idees=listeActive("idees",A.idees);
+ modal(`<h3>Un rendez-vous avec moi</h3><p>Jour</p><select id="pj">${JOURS.map((j,k)=>`<option value="${k}" ${k==p.jour?"selected":""}>${j}</option>`).join("")}</select><p>Heure</p><input type="time" id="ph" value="${p.heure}"><p>Ce que je m'offre</p><input type="text" id="pq" value="${esc(p.quoi)}"><p class="petit">Des idées :</p><div class="choix" id="pidees">${idees.map(x=>`<button>${esc(x.t)}</button>`).join("")}</div><button class="lien" onclick="editeurListe('idees',A.idees,'Mes idées de pauses')">✏ Modifier les idées</button><button class="btn large" id="pok">Enregistrer</button>`,b=>{
+  b.querySelector("#pidees").onclick=e=>{const x=e.target.closest("button");if(x)b.querySelector("#pq").value=x.textContent};
+  b.querySelector("#pok").onclick=()=>{const q=b.querySelector("#pq").value.trim();if(!q){toast("Écrivez ce que vous vous offrez");return}const n={jour:+b.querySelector("#pj").value,heure:b.querySelector("#ph").value||"14:00",quoi:q};i>=0?S.plan[i]=n:S.plan.push(n);save();fermeModal();rendu()}})};
+window.pauseFaite=(quoi)=>{const choix=[...S.plan.map(p=>p.quoi),...toutesPauses().map(p=>p.emoji+" "+p.titre)];
+ const fin=q=>{const sem=semaine();(S.faites[sem]=S.faites[sem]||[]).push({date:new Date().toISOString(),quoi:q});save();fermeModal();rendu();toast("Bravo, vous avez pris soin de vous 🌿")};
+ if(quoi)return fin(quoi);
+ modal(`<h3>Quelle pause avez-vous prise ?</h3><div class="choix" id="pc" style="flex-direction:column;align-items:stretch">${[...new Set(choix)].map(c=>`<button style="text-align:left">${esc(c)}</button>`).join("")}</div><p>Autre :</p><input type="text" id="pa" placeholder="Ma pause…"><button class="btn large" id="pv">Valider</button>`,b=>{
+  b.querySelector("#pc").onclick=e=>{const x=e.target.closest("button");if(x)fin(x.textContent)};b.querySelector("#pv").onclick=()=>{const v=b.querySelector("#pa").value.trim();if(v)fin(v);else toast("Choisissez ou écrivez votre pause")}})};
+function icsTexte(lignes){return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ma bulle d'aidant//FR","CALSCALE:GREGORIAN",...lignes,"END:VCALENDAR"].join("\r\n")}
+const icsEsc=t=>String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+let dl=null;try{window.claude&&window.claude.use&&window.claude.use("downloads").then(d=>dl=d).catch(()=>{})}catch(e){}
+function telecharge(txt,nom){if(dl){dl.save({filename:nom,data:txt}).then(()=>toast("Ouvrez le fichier pour l'ajouter à votre agenda")).catch(()=>toast("Téléchargement annulé"));return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download=nom;document.body.appendChild(a);a.click();a.remove();toast("Ouvrez le fichier pour l'ajouter à votre agenda")}
+function prochaine(jour,heure){const d=new Date();const [h,m]=heure.split(":").map(Number);d.setHours(h,m,0,0);let k=(jour-d.getDay()+7)%7;if(k===0&&d<new Date())k=7;d.setDate(d.getDate()+k);return d}
+const icsDate=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
+const BYDAY=["SU","MO","TU","WE","TH","FR","SA"];
+window.icsPauses=()=>{if(!S.plan.length){toast("Ajoutez d'abord un rendez-vous");return}const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ telecharge(icsTexte(S.plan.flatMap((p,i)=>["BEGIN:VEVENT","UID:pause-"+i+"-"+Date.now()+"@bulle-aidant","DTSTAMP:"+st,"DTSTART;TZID=Europe/Paris:"+icsDate(prochaine(p.jour,p.heure)),"DURATION:PT30M","RRULE:FREQ=WEEKLY;BYDAY="+BYDAY[p.jour],"SUMMARY:"+icsEsc("🌿 Ma pause : "+p.quoi),"DESCRIPTION:"+icsEsc("Rendez-vous avec moi, non négociable. Ma bulle d'aidant."),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Ma pause : "+p.quoi),"TRIGGER:-PT10M","END:VALARM","END:VEVENT"])),"mes-pauses-aidant.ics")};
+window.icsMot=()=>{const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";const d=new Date();const [h,m]=S.rappelMot.split(":").map(Number);d.setDate(d.getDate()+1);d.setHours(h,m,0,0);
+ telecharge(icsTexte(["BEGIN:VEVENT","UID:mot-"+Date.now()+"@bulle-aidant","DTSTAMP:"+st,"DTSTART;TZID=Europe/Paris:"+icsDate(d),"DURATION:PT5M","RRULE:FREQ=DAILY","SUMMARY:"+icsEsc("💌 Mon mot gentil du jour"),"DESCRIPTION:"+icsEsc("Ouvrez Ma bulle d'aidant : un mot vous attend. Vous êtes formidable."+(A.url?"\n"+A.url:"")),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Un mot gentil vous attend"),"TRIGGER:PT0M","END:VALARM","END:VEVENT"]),"mot-du-jour-aidant.ics")};
+function pauseGuidee(id){const p=toutesPauses().find(x=>x.id===id)||A.pauses[0];
+ return `<button class="btn clair mini" onclick="va('pauses')">← Mes pauses</button><h2>${p.emoji} ${esc(p.titre)}</h2>
+ <div class="carte turq"><div class="pastilles">${p.etapes.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div><p class="etape" id="etape">${esc(p.etapes[0].t)}</p>
+ <div class="ligne" style="justify-content:space-between"><button class="btn clair" id="prec">←</button>${p.etapes[0].k?`<button class="ecoute" id="lireE">🔊 Écouter</button>`:""}<button class="btn" id="suiv">Suivant →</button></div>
+ ${p.etapes.some(e=>e.k)?`<button class="lien" id="tout">▶ Écouter toute la pause</button>`:""}</div>`}
+apresRendu.pauses=()=>{if(!param)return;const p=toutesPauses().find(x=>x.id===param)||A.pauses[0];let i=0;
+ const maj=()=>{$("#etape").textContent=p.etapes[i].t;document.querySelectorAll(".pastilles i").forEach((x,k)=>x.classList.toggle("on",k<=i));$("#suiv").textContent=i===p.etapes.length-1?"✅ Terminé":"Suivant →"};
+ $("#prec").onclick=()=>{if(i>0){i--;stop();maj()}};
+ $("#suiv").onclick=()=>{stop();if(i<p.etapes.length-1){i++;maj();if(p.etapes[i].k)joue([p.etapes[i].k],$("#lireE"))}else{modal(`<p class="mot">${esc(A.finPause.t)}</p>${btnEcoute([A.finPause.k])}<button class="btn large" onclick="pauseFaite('${(p.emoji+" "+p.titre).replace(/'/g,"\\'")}')">✅ Compter cette pause dans ma semaine</button>`);joue([A.finPause.k])}};
+ if($("#lireE"))$("#lireE").onclick=e=>{e.stopPropagation();joue([p.etapes[i].k],$("#lireE"))};
+ if($("#tout"))$("#tout").onclick=()=>joue(p.etapes.map(e=>e.k).filter(Boolean),$("#lireE"))};
+window.formPause=(j)=>{const p=j!=null?S.pausesPerso[j]:{emoji:"🌸",titre:"",etapes:[]};
+ modal(`<h3>Ma pause à moi</h3><p>Nom de la pause</p><input type="text" id="ft" value="${esc(p.titre)}"><p>Émoji</p><input type="text" id="fe" value="${esc(p.emoji)}" maxlength="4"><p>Les étapes (une par ligne)</p><textarea id="fx">${esc(p.etapes.map(e=>e.t).join("\n"))}</textarea><p class="petit">Les pauses que vous écrivez s'affichent sans voix.</p><button class="btn large" id="fok">Enregistrer</button>`,b=>{
+ b.querySelector("#fok").onclick=()=>{const t=b.querySelector("#ft").value.trim(),et=b.querySelector("#fx").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!t||!et.length){toast("Donnez un nom et au moins une étape");return}
+  const n={id:p.id||"perso"+Date.now(),emoji:b.querySelector("#fe").value.trim()||"🌸",titre:t,min:0,etapes:et.map(x=>({t:x}))};j!=null?S.pausesPerso[j]=n:S.pausesPerso.push(n);save();fermeModal();rendu()}})};
+window.gererPauses=()=>{modal(`<h3>Mes pauses guidées</h3>${A.pauses.map(p=>{const off=S.pausesCachees.includes(p.id);return `<div class="item ${off?"off":""}"><span class="t">${p.emoji} ${esc(p.titre)}</span><span class="outils">${off?`<button data-r="${p.id}">↩ Remettre</button>`:`<button data-m="${p.id}" aria-label="Modifier">✏</button><button data-c="${p.id}" aria-label="Retirer">−</button>`}</span></div>`}).join("")}
+ ${S.pausesPerso.map((p,j)=>`<div class="item"><span class="t">${esc(p.emoji)} ${esc(p.titre)}</span><span class="outils"><button data-pm="${j}" aria-label="Modifier">✏</button><button data-pc="${j}" aria-label="Retirer">−</button></span></div>`).join("")}
+ <button class="btn clair mini" data-aj="1" style="margin-top:8px">＋ Ajouter une pause</button>`,b=>{b.onclick=e=>{const x=e.target;
+  if(x.dataset.r){S.pausesCachees=S.pausesCachees.filter(i=>i!==x.dataset.r);save();gererPauses();rendu()}
+  if(x.dataset.c){S.pausesCachees.push(x.dataset.c);save();gererPauses();rendu()}
+  if(x.dataset.m){const p=A.pauses.find(q=>q.id===x.dataset.m);S.pausesPerso.push({id:"perso"+Date.now(),emoji:p.emoji,titre:p.titre+" (ma version)",min:p.min,etapes:p.etapes.map(e=>({t:e.t}))});S.pausesCachees.push(p.id);save();formPause(S.pausesPerso.length-1);rendu()}
+  if(x.dataset.pm)formPause(+x.dataset.pm);
+  if(x.dataset.pc)confirme("Retirer cette pause ?",()=>{S.pausesPerso.splice(+x.dataset.pc,1);save();gererPauses();rendu()})
+  if(x.dataset.aj)formPause()}})};
+
+/* ---------- je me valorise ---------- */
+function valoriser(){const tj=S.tachesJour[auj()]||[],taches=listeActive("taches",A.taches);let total=0;Object.values(S.tachesJour).forEach(l=>total+=l.length);
+ const appris=listeActive("appris",A.appris);
+ return `<h2>🏅 Je me valorise</h2><div class="carte"><p>${esc(A.intros.valo.t)}</p>${btnEcoute([A.intros.valo.k])}</div>
+ <div class="carte"><h3>Aujourd'hui, j'ai…</h3>${taches.map((t,i)=>`<label class="coche"><input type="checkbox" ${tj.includes(t.t)?"checked":""} onchange="coche(this.checked,${i})">${esc(t.t)}</label>`).join("")}
+ <button class="lien" onclick="editeurListe('taches',A.taches,'Ce que je fais',()=>rendu())">✏ Modifier, ajouter ou retirer des tâches</button>
+ <div class="compteur" style="margin-top:12px">${tj.length}</div><p style="text-align:center;font-weight:800">${tj.length?`choses accomplies aujourd'hui. Vous êtes formidable.`:"Cochez ce que vous avez fait : vous verrez tout ce que vous portez."}</p>
+ ${total>tj.length?`<p class="petit" style="text-align:center">Depuis le début : ${total} choses faites pour votre proche. Bravo.</p>`:""}</div>
+ <div class="carte rose"><h3>⭐ Mon carnet de fierté</h3><p class="petit">Une chose dont je suis fier aujourd'hui, même toute petite.</p><input type="text" id="fiert" placeholder="Aujourd'hui, je suis fier de…"><button class="btn mini" style="margin-top:8px" onclick="ajFierte()">＋ Ajouter</button>
+ ${S.fiertes.slice().reverse().map((f,k)=>{const j=S.fiertes.length-1-k;return `<div class="item"><span class="t">⭐ ${esc(f.txt)} <span class="petit">(${new Date(f.date).toLocaleDateString("fr-FR")})</span></span><span class="outils"><button onclick="modFierte(${j})" aria-label="Modifier">✏</button><button onclick="confirme('Retirer ?',()=>{S.fiertes.splice(${j},1);save();rendu()})" aria-label="Retirer">−</button></span></div>`}).join("")}</div>
+ <div class="carte turq"><h3>🎓 Ce que j'ai appris en étant aidant</h3><p class="petit">Ce sont de vraies compétences. Cochez les vôtres.</p>
+ ${appris.map((t,i)=>`<label class="coche"><input type="checkbox" ${S.apprisCoches.includes(t.t)?"checked":""} onchange="cocheAppris(this.checked,${i})">${esc(t.t)}</label>`).join("")}
+ <button class="lien" onclick="editeurListe('appris',A.appris,'Ce que j\\'ai appris',()=>rendu())">✏ Modifier, ajouter ou retirer</button></div>`}
+window.coche=(on,i)=>{const t=listeActive("taches",A.taches)[i].t;const l=S.tachesJour[auj()]=S.tachesJour[auj()]||[];on?l.includes(t)||l.push(t):l.splice(l.indexOf(t),1);save();rendu()};
+window.cocheAppris=(on,i)=>{const t=listeActive("appris",A.appris)[i].t;on?S.apprisCoches.push(t):S.apprisCoches=S.apprisCoches.filter(x=>x!==t);save()};
+window.ajFierte=()=>{const v=$("#fiert").value.trim();if(!v){toast("Écrivez votre fierté du jour");return}S.fiertes.push({date:new Date().toISOString(),txt:v});save();rendu();toast("Bravo ⭐")};
+window.modFierte=j=>demande("Modifier",S.fiertes[j].txt,"",t=>{S.fiertes[j].txt=t;save();rendu()});
+
+/* ---------- mon corps d'aidant ---------- */
+function corps(){return `<h2>🫀 Mon corps d'aidant</h2><div class="carte rose"><p>${esc(A.corps.intro.t)}</p>${btnEcoute([A.corps.intro.k,...A.corps.science.flatMap(s=>[s.kt,s.k])])}</div>
+ ${A.corps.science.map(s=>`<div class="carte"><h3>${esc(s.titre)}</h3><p>${esc(s.t)}</p>${btnEcoute([s.kt,s.k])}</div>`).join("")}
+ <div class="carte turq"><h3>Et maintenant ?</h3><p>Prenez soin de ce corps qui porte tant.</p><div class="ligne"><button class="btn" onclick="va('pauses','epaules')">💆 Libérer mon dos et mes épaules</button><button class="btn clair" onclick="va('pauses','souffle')">🌬️ Le grand souffle</button></div>
+ <p style="margin-top:12px">Au cabinet, j'accompagne aussi les aidants : détente, relaxation, travail sur la posture et les tensions, et un espace pour déposer ce qui pèse. Vous pouvez m'appeler au <a href="tel:0662166925">06 62 16 69 25</a>.</p></div>
+ <p class="petit">Sources : DREES, « 9,3 millions de personnes déclarent apporter une aide régulière à un proche » (Études et résultats, 2023) ; HAS, « Le soutien des aidants non professionnels », recommandations de bonnes pratiques.</p>`}
+
+/* ---------- personnaliser ---------- */
+function reglages(){return `<h2>⚙️ Personnaliser</h2>
+ <div class="carte"><h3>Mon prénom</h3><input type="text" id="rp" value="${esc(S.prenom)}" onchange="S.prenom=this.value.trim();save()"></div>
+ <div class="carte"><h3>Je suis aidant de…</h3><div class="choix" style="flex-direction:column;align-items:stretch">${A.profils.map(p=>`<button style="text-align:left" class="${(S.profils||[]).includes(p.id)?"sel":""}" onclick="tgProfil('${p.id}')">${p.e} ${esc(p.l)}</button>`).join("")}</div></div>
+ <div class="carte"><h3>💌 Rappel du mot gentil chaque jour</h3><p class="petit">Choisissez l'heure, puis ajoutez le rappel à votre agenda.</p><input type="time" value="${S.rappelMot}" onchange="S.rappelMot=this.value||'08:30';save()"><button class="btn mini" style="margin-top:8px" onclick="icsMot()">📅 Ajouter le rappel quotidien</button></div>
+ <div class="carte"><h3>✏ Mes listes</h3><div class="ligne">
+ <button class="btn clair mini" onclick="editeurListe('mots',A.mots,'Les mots du jour')">💌 Mots du jour</button>
+ <button class="btn clair mini" onclick="editeurListe('taches',A.taches,'Ce que je fais')">🏅 Tâches</button>
+ <button class="btn clair mini" onclick="editeurListe('appris',A.appris,'Ce que j\\'ai appris')">🎓 Ce que j'ai appris</button>
+ <button class="btn clair mini" onclick="editeurListe('emotions',A.emotions,'Mes émotions')">📝 Émotions</button>
+ <button class="btn clair mini" onclick="editeurListe('idees',A.idees,'Mes idées de pauses')">🌿 Idées de pauses</button>
+ <button class="btn clair mini" onclick="gererPauses()">🧘 Pauses guidées</button></div></div>
+ <div class="carte"><h3>🗑️ Tout effacer</h3><p class="petit">Efface toutes vos réponses, vos mots et vos vocaux de cet appareil.</p><button class="btn corail mini" onclick="toutEffacer()">Tout effacer</button></div>`}
+window.tgProfil=id=>{S.profils=S.profils||[];S.profils.includes(id)?S.profils=S.profils.filter(x=>x!==id):S.profils.push(id);save();rendu()};
+window.toutEffacer=()=>confirme("Tout effacer ? Vos mots et vocaux seront perdus.",()=>{localStorage.removeItem(CLE);indexedDB.deleteDatabase("bulle-aidant");location.hash="";location.reload()});
+
+/* ---------- installer ---------- */
+function installer(){return `<h2>📲 Installer l'appli</h2><div class="carte"><p>L'appli est gratuite. Ajoutez-la à votre écran d'accueil pour l'ouvrir d'un geste, comme une vraie appli.</p>
+ <details open><summary>📱 iPhone ou iPad</summary><p>Ouvrez le lien dans <b>Safari</b>, touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut), puis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</p></details>
+ <details><summary>🤖 Téléphone ou tablette Android</summary><p>Ouvrez le lien dans <b>Chrome</b>, touchez <b>⋮</b> en haut à droite, puis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.</p></details>
+ <details><summary>💻 Ordinateur</summary><p>Dans Chrome ou Edge, cliquez sur l'icône <b>Installer</b> à droite de la barre d'adresse. Sinon, ajoutez simplement la page à vos favoris.</p></details>
+ <details><summary>📸 Depuis Instagram ou Facebook</summary><p>Touchez <b>⋯</b> en haut à droite, puis <b>Ouvrir dans le navigateur</b>, puis suivez les étapes ci-dessus.</p></details>
+ ${A.url?`<p style="margin-top:12px">Le lien à partager : <b>${esc(A.url)}</b></p><button class="btn mini" onclick="partager()">📤 Partager l'appli à un autre aidant</button>`:""}</div>`}
+window.partager=()=>{const d={title:"Ma bulle d'aidant",text:"Une appli gratuite pour les aidants, pour prendre soin de soi aussi.",url:A.url};if(navigator.share)navigator.share(d).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(A.url);toast("Lien copié")}};
+
+window.va=va;window.editeurListe=editeurListe;window.fermeModal=fermeModal;window.A=A;window.S=S;window.save=save;window.rendu=rendu;window.gererPauses=gererPauses;
+const h0=location.hash.slice(1);if(ECRANS[h0])ecran=h0;rendu();
+</script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+</body></html>
