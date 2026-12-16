@@ -196,13 +196,16 @@ function signature(){return `<div class="ligne" style="justify-content:center;ma
 function bienvenue(){const sel=new Set();
  $("#app").innerHTML=`<h1>Ma bulle d'aidant</h1><p class="sous">Prendre soin de vous aussi</p>
  <div class="carte"><p class="mot">${esc(msg(A.accueil).t)}</p>${ecouteMsg(A.accueil)}</div>
- <div class="carte"><h3>Votre prénom (si vous voulez)</h3><input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name">
- <h3 style="margin-top:14px">Vous aidez…</h3><p class="petit">Plusieurs choix possibles. Cela permet de vous montrer les aides qui vous concernent.</p>
+ <div class="carte" style="background:#fff7e6;border-left:6px solid #f0b429"><p><b>Rien n'est obligatoire.</b> Vous pouvez remplir cette page, ou ne rien remplir du tout : descendez tout en bas et touchez « Entrer dans ma bulle 🫧 » pour avoir accès à toute l'appli. Vous pourrez compléter plus tard dans Personnaliser.</p>
+ <button class="btn" id="go0" style="margin-top:8px">Entrer tout de suite dans ma bulle 🫧</button></div>
+ <div class="carte"><h3>Votre prénom (facultatif)</h3><input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name">
+ <h3 style="margin-top:14px">Vous aidez… (facultatif)</h3><p class="petit">Plusieurs choix possibles. Cela permet de vous montrer les aides qui vous concernent.</p>
  <div class="choix" id="profils" style="flex-direction:column;align-items:stretch">${profilsTous().map(p=>`<button data-p="${p.id}" style="text-align:left">${esc(p.e)} ${esc(p.l)}</button>`).join("")}</div>
  <button class="lien" onclick="gererProfils()">✏ Ajouter, modifier ou retirer un choix</button>
  <h3 style="margin-top:14px">Ma situation</h3><p class="petit">Facultatif : l'appli adapte ses conseils, ses textes et vos tâches. Vous pourrez tout changer dans Personnaliser.</p>${situHTML()}
  <button class="btn large" id="go" style="margin-top:14px">Entrer dans ma bulle 🫧</button></div>`+signature();situInit($("#app"));
  $("#profils").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);b.classList.toggle("sel")};
+ $("#go0").onclick=()=>{S.profils=[];save();rendu()};
  $("#go").onclick=()=>{S.prenom=$("#prenom").value.trim();S.profils=[...sel];S.situ.autre=($("#situAutre")||{}).value||S.situ.autre;save();rendu()}}
 
 /* ---------- vigilance : stress très haut plusieurs jours ---------- */
