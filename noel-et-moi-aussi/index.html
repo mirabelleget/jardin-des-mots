@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noël, et moi aussi">
+<meta name="theme-color" content="#1f6b52">
+<title>Noël, et moi aussi</title>
+<meta name="claude:search" content="Petite application de bien-être avec exercices guidés, voix, rappels à ajouter à l'agenda du téléphone, bulle de lumière à inventer et carnet du soir. On choisit un moment, on suit les étapes, on note ce qui nous a émerveillés. Style doux, gros texte, vert sapin, or et rose.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Appli grand public : gros texte, grosses cibles, peu d'éléments par écran. */
+:root{
+  --bg:#fbf6ee; --surface:#ffffff; --surface2:#f4ede1; --ink:#2b2a2f; --muted:#5f5b58; --line:#e6dccb;
+  --green:#1f6b52; --green-soft:#e1f0e8; --gold:#8a5f12; --gold-soft:#f6e7c6; --rose:#f5dcd6; --rose-ink:#9a3f3a; --on-green:#ffffff;
+  --display:"Fraunces",Georgia,serif; --body:"Nunito","Segoe UI",system-ui,sans-serif; --fs:20px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1d1b; --surface:#262825; --surface2:#2e312c; --ink:#f1ece3; --muted:#c3bcb0; --line:#3d413a;
+  --green:#8fd3b5; --green-soft:#21392f; --gold:#e8c06b; --gold-soft:#3d3423; --rose:#4a2e2b; --rose-ink:#f2b3aa; --on-green:#0f241b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1d1b; --surface:#262825; --surface2:#2e312c; --ink:#f1ece3; --muted:#c3bcb0; --line:#3d413a;
+  --green:#8fd3b5; --green-soft:#21392f; --gold:#e8c06b; --gold-soft:#3d3423; --rose:#4a2e2b; --rose-ink:#f2b3aa; --on-green:#0f241b; color-scheme:dark}
+:root.big{--fs:23px}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--body);overflow-x:hidden;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:620px;margin:0 auto}
+h1{font:700 1.9rem/1.1 var(--display);color:var(--green);margin:.3rem 0 .3rem;text-wrap:balance}
+h2{font:700 1.45rem/1.2 var(--display);color:var(--green);margin:.2rem 0 .5rem;text-wrap:balance}
+h3{font:800 1.05rem/1.3 var(--body);margin:0 0 .4rem}
+p{margin:0 0 .7rem}
+a{color:var(--green);font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:.6rem}
+.top .sp{flex:1}
+.ib{min-width:54px;height:54px;border-radius:16px;background:var(--surface);border:2px solid var(--line);font-size:1.05rem;font-weight:800;padding:0 10px}
+.hero{text-align:center;margin:.2rem 0 .8rem}
+.hero .deco{font-size:2.4rem;letter-spacing:.3rem}
+.lede{color:var(--muted);text-align:center;margin-bottom:1rem}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px 18px 16px;margin:0 0 14px}
+.tip{background:var(--gold-soft);border-color:transparent}
+.tip .lab{font-weight:800;color:var(--gold);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.tip .t{font:700 1.15rem/1.35 var(--display);margin:.2rem 0 .4rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:12px 20px;border-radius:18px;font-weight:800;background:var(--green);color:var(--on-green);text-decoration:none;text-align:center}
+.btn.soft{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.btn.gold{background:var(--gold-soft);color:var(--ink)}
+.btn.wide{width:100%}
+.btn.small{min-height:50px;padding:8px 14px;font-size:.9rem}
+.moments{display:grid;gap:12px;margin-bottom:14px}
+.mbtn{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:96px;padding:14px 16px;border-radius:22px;background:var(--surface);border:2px solid var(--line)}
+.mbtn .e{font-size:2.3rem;width:56px;text-align:center;flex:none}
+.mbtn b{display:block;font:700 1.2rem/1.2 var(--display);color:var(--ink)}
+.mbtn small{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.mbtn.m-matin,.mbtn.m-soir{background:var(--green-soft);border-color:transparent}
+.mbtn.m-pause{background:var(--gold-soft);border-color:transparent}
+.mbtn.m-blessure,.mbtn.m-manque{background:var(--rose);border-color:transparent}
+.mbtn.m-trop,.mbtn.m-ventre{background:var(--surface2);border-color:transparent}
+.mbtn.off{opacity:.5}
+.welcome{background:linear-gradient(135deg,var(--green-soft),var(--gold-soft));border:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg .btn[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:2px}
+.sub{color:var(--muted);font-size:.9rem}
+.tel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm{background:var(--rose)!important;color:var(--rose-ink)!important}
+.mbtn.suggest{outline:3px solid var(--gold);outline-offset:2px}
+.links{display:grid;gap:10px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:.3rem 0 .8rem}
+.chip{min-width:54px;height:54px;border-radius:999px;background:var(--surface);border:2px solid var(--line);font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center}
+.chip[aria-current]{border-color:var(--green);background:var(--green-soft)}
+.chip.done{opacity:.55}
+.kicker{font-weight:800;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.big-emoji{font-size:3.4rem;text-align:center;margin:.2rem 0}
+.say{font:600 1.3rem/1.5 var(--display);margin:.4rem 0 1rem}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:.4rem}
+.nav .btn{min-height:64px}
+.minor{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.breath{display:flex;flex-direction:column;align-items:center;margin:.6rem 0 1rem}
+.circle{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff7e0,var(--gold-soft) 45%,var(--green-soft));border:3px solid var(--green);transform:scale(.5);display:flex;align-items:center;justify-content:center}
+.circle span{font:700 1.2rem var(--display);color:#1f6b52}
+.bcount{color:var(--muted);margin-top:.6rem;font-weight:700;text-align:center}
+.jauge{display:grid;gap:10px;margin:.4rem 0 1rem}
+.jbtn{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 16px;border-radius:18px;background:var(--surface);border:2px solid var(--line);text-align:left;font-weight:800;font-size:1.05rem;width:100%}
+.jbtn .e{font-size:2rem}
+.jbtn[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.answer{background:var(--green-soft);border-radius:18px;padding:14px 16px;font-weight:700;margin-bottom:1rem}
+.alert{background:var(--rose);color:var(--ink);border-radius:18px;padding:14px 16px;margin:0 0 12px}
+.alert b{color:var(--rose-ink)}
+.exos{display:grid;gap:8px;margin-top:8px}
+.ex{display:flex;align-items:center;gap:12px;min-height:60px;width:100%;padding:8px 14px;border-radius:16px;background:var(--surface2);text-align:left;font-weight:700}
+.ex .e{font-size:1.6rem;width:36px;text-align:center}
+fieldset{border:0;padding:0;margin:0 0 1rem;min-width:0}
+legend{font:700 1.15rem var(--display);color:var(--green);margin-bottom:.5rem;padding:0}
+.opt{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--surface);border:2px solid var(--line);margin-bottom:8px;font-weight:700;flex-wrap:wrap}
+.opt input[type=radio],.opt input[type=checkbox]{width:28px;height:28px;accent-color:var(--green);flex:none;margin:0}
+.opt .grow{flex:1;min-width:8em}
+.opt small{color:var(--muted);font-weight:600}
+input[type=time],input[type=date]{font:inherit;font-weight:800;min-height:52px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);max-width:100%}
+.howto{background:var(--surface2);border-radius:18px;padding:14px 16px;margin:0 0 12px}
+.howto ol{margin:.3rem 0 0;padding-left:1.3rem}
+.howto li{margin-bottom:.3rem}
+.ok{color:var(--green);font-weight:800}
+.sig{margin-top:26px;background:var(--surface);border-left:5px solid var(--green);border-radius:12px;padding:12px 16px;font-size:.9rem;line-height:1.45}
+.edit-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.eb{min-height:48px;padding:6px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-weight:800;font-size:.9rem}
+.eb.del{color:var(--rose-ink)}
+.item{background:var(--surface2);border-radius:16px;padding:10px 14px;margin-bottom:8px}
+.item b{display:block}
+.form label{display:block;font-weight:800;margin:.6rem 0 .3rem}
+.form input[type=text],.form textarea,.form select,.opt select,.opt input[type=text]{font:inherit;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface2);color:var(--ink)}
+.form textarea{min-height:96px;resize:vertical}
+.stepedit{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.stepedit textarea{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.3rem 0 .4rem}
+.chipbtn{min-height:44px;padding:6px 12px;border-radius:999px;background:var(--surface2);border:2px solid var(--line);font-weight:700;font-size:.9rem}
+.armure-card{background:linear-gradient(135deg,var(--green-soft),var(--gold-soft));border-radius:18px;padding:14px 16px;margin:0 0 1rem}
+.armure-card li{margin-bottom:.2rem}
+.mot p{font:600 1.15rem/1.55 var(--display)}
+.daynav{display:flex;align-items:center;gap:10px;margin-bottom:.8rem}
+.daynav b{flex:1;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;width:max-content;max-width:min(90vw,520px);text-align:center;z-index:9}
+@media (prefers-reduced-motion:reduce){.circle{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>window.APP={"cats": [{"id": "corps", "titre": "Mon corps solide", "emoji": "🌳", "sous": "Se redresser, s'ancrer, bouger un peu", "exos": [{"id": "axe", "titre": "Je me redresse", "emoji": "🌳", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "corps.axe.0", "t": "Debout, les pieds bien à plat, écartés de la largeur du bassin. Sentez le sol sous vos pieds."}, {"k": "corps.axe.1", "t": "Imaginez un fil doré accroché au sommet de votre tête, qui vous tire doucement vers le ciel. Le dos s'allonge, les épaules se posent, le menton reste droit."}, {"k": "corps.axe.2", "t": "Vous êtes debout, solide, à votre juste hauteur. C'est la posture d'une personne adulte, qui a toute sa place à cette table."}]}, {"id": "racines", "titre": "Mes racines", "emoji": "🌱", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "corps.racines.0", "t": "Appuyez doucement les talons dans le sol, puis les orteils, puis tout le pied."}, {"k": "corps.racines.1", "t": "Imaginez des racines qui partent de vos pieds et s'enfoncent profondément dans la terre."}, {"k": "corps.racines.2", "t": "Le vent peut souffler, les branches peuvent bouger : vos racines tiennent bon. Rien ne peut vous déraciner."}]}, {"id": "gym", "titre": "La petite gym du matin", "emoji": "🤸", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "corps.gym.0", "t": "Faites rouler vos épaules vers l'arrière, cinq fois, lentement."}, {"k": "corps.gym.1", "t": "Levez les bras vers le ciel en inspirant, et redescendez-les en soufflant. Trois fois."}, {"k": "corps.gym.2", "t": "Montez sur la pointe des pieds, puis redescendez doucement sur les talons. Dix fois, le dos bien droit."}, {"k": "corps.gym.3", "t": "Pour finir, secouez doucement les mains, puis les bras, puis les jambes. Le corps est réveillé et plein d'énergie."}]}, {"id": "posture", "titre": "La posture de force", "emoji": "💪", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "corps.posture.0", "t": "Écartez un peu les pieds, posez les mains sur les hanches, et ouvrez la poitrine."}, {"k": "corps.posture.1", "t": "Restez ainsi une minute, en respirant tranquillement. Sentez la force qui monte dans votre corps."}, {"k": "corps.posture.2", "t": "Votre corps le sait : vous êtes capable, vous êtes solide, vous avez le droit d'être là."}]}, {"id": "dehors", "titre": "Prendre l'air", "emoji": "🧣", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "corps.dehors.0", "t": "Prenez votre manteau et sortez quelques minutes, même juste devant la porte."}, {"k": "corps.dehors.1", "t": "Sentez l'air frais sur votre visage. Regardez le ciel, les arbres, les lumières. Marchez lentement, en sentant chaque pas."}, {"k": "corps.dehors.2", "t": "Le corps bouge, l'esprit respire. Vous pouvez revenir quand vous le souhaitez, plus [léger|légère] dans la tête."}]}, {"id": "chat", "titre": "S'étirer comme un chat", "emoji": "🐈", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "corps.chat.0", "t": "Entrelacez les doigts et poussez les paumes vers le ciel. Étirez-vous le plus haut possible, en baillant si ça vient."}, {"k": "corps.chat.1", "t": "Penchez-vous doucement d'un côté, puis de l'autre, comme un arbre dans le vent."}, {"k": "corps.chat.2", "t": "Puis laissez tout retomber, et secouez les épaules. Un chat sait s'étirer sans se demander ce qu'on en pense : faites comme lui."}]}]}, {"id": "ressentir", "titre": "Sentir et ressentir", "emoji": "🫶", "sous": "Écouter mon corps et mes émotions", "exos": [{"id": "meteo", "titre": "Ma météo intérieure", "emoji": "🌤️", "souffle": null, "perso": false, "panneau": false, "jauge": true, "etapes": [{"k": "ressentir.meteo.0", "t": "Fermez les yeux un instant, et demandez-vous : comment je me sens, là, maintenant ? Puis touchez la réponse qui vous ressemble."}]}, {"id": "scan", "titre": "Le voyage dans mon corps", "emoji": "🧘", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ressentir.scan.0", "t": "Portez votre attention sur vos pieds. Comment sont-ils ? Chauds, froids, lourds, légers ? Simplement remarquer."}, {"k": "ressentir.scan.1", "t": "Remontez vers les jambes, le ventre, la poitrine. Y a-t-il une tension quelque part ? Envoyez-y votre souffle."}, {"k": "ressentir.scan.2", "t": "Puis les épaules, la mâchoire, le front. Relâchez ce qui peut se relâcher."}, {"k": "ressentir.scan.3", "t": "Vous savez maintenant comment va votre corps. C'est précieux : votre corps vous parle, et vous l'écoutez."}]}, {"id": "nommer", "titre": "Je nomme ce que je ressens", "emoji": "💬", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ressentir.nommer.0", "t": "Qu'est-ce que je ressens, là ? De la joie, de la fatigue, de la tristesse, de l'agacement, de la tendresse ? Il peut y en avoir plusieurs."}, {"k": "ressentir.nommer.1", "t": "Dites-vous simplement : je ressens de la… et c'est normal. Une émotion, c'est comme une vague : elle monte, puis elle redescend."}, {"k": "ressentir.nommer.2", "t": "Vous n'êtes pas votre émotion. Vous êtes la personne qui la regarde passer, tranquillement."}]}, {"id": "besoin", "titre": "De quoi ai-je besoin ?", "emoji": "🎁", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ressentir.besoin.0", "t": "Posez une main sur votre cœur, et demandez-vous : de quoi ai-je besoin, là, maintenant ?"}, {"k": "ressentir.besoin.1", "t": "Un moment au calme ? Un verre d'eau ? Un câlin ? Quelques pas dehors ? Un peu de silence ?"}, {"k": "ressentir.besoin.2", "t": "Vous avez le droit de vous l'offrir. Prendre soin de vous, ce n'est pas égoïste : vous comptez autant que les autres."}]}]}, {"id": "present", "titre": "Respirer, ici et maintenant", "emoji": "🌬️", "sous": "Revenir au moment présent", "exos": [{"id": "souffle", "titre": "Le souffle qui pose", "emoji": "🌬️", "souffle": [4, 6, 5], "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "present.souffle.0", "t": "Inspirez par le nez en suivant le cercle qui grandit, puis soufflez par la bouche, lentement, pendant qu'il rapetisse."}, {"k": "present.souffle.1", "t": "Un souffle long dit à tout le corps : je suis là, je suis en sécurité, tout va bien."}]}, {"id": "vagues", "titre": "Respirer avec les vagues", "emoji": "🌊", "souffle": [4, 6, 5], "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "present.vagues.0", "t": "Imaginez la mer. La vague monte quand vous inspirez, elle se retire quand vous soufflez."}, {"k": "present.vagues.1", "t": "Ce qui est lourd repart avec la vague. Il ne reste que le calme."}]}, {"id": "bougie", "titre": "Souffler la bougie", "emoji": "🕯️", "souffle": [3, 7, 5], "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "present.bougie.0", "t": "Imaginez une bougie devant vous. Inspirez profondément par le nez, comme pour sentir une fleur."}, {"k": "present.bougie.1", "t": "Puis soufflez très doucement sur la flamme, si doucement qu'elle vacille sans jamais s'éteindre. Plus le souffle est long, plus le corps se détend."}]}, {"id": "cinq-sens", "titre": "Mes cinq sens", "emoji": "🖐️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "present.cinq-sens.0", "t": "Regardez autour de vous et nommez cinq choses que vous voyez."}, {"k": "present.cinq-sens.1", "t": "Puis quatre choses que vous pouvez toucher. Trois sons que vous entendez. Deux odeurs. Et une saveur dans votre bouche."}, {"k": "present.cinq-sens.2", "t": "Vous voici ici, maintenant. Le passé est derrière, l'avenir viendra plus tard. Il y a juste ce moment."}]}, {"id": "tasse", "titre": "Ma tasse chaude", "emoji": "☕", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "present.tasse.0", "t": "Prenez une tasse chaude entre vos mains. Sentez la chaleur dans vos paumes."}, {"k": "present.tasse.1", "t": "Respirez son parfum. Buvez une petite gorgée, lentement, en la savourant."}, {"k": "present.tasse.2", "t": "Rien d'autre ne compte pendant cette minute. Juste vous, et ce moment doux."}]}]}, {"id": "bulle", "titre": "Ma bulle de lumière", "emoji": "🫧", "sous": "Me protéger et rester adulte", "exos": [{"id": "revetir", "titre": "J'entre dans ma bulle", "emoji": "🫧", "souffle": null, "perso": true, "panneau": false, "jauge": false, "etapes": [{"k": "bulle.revetir.0", "t": "Debout ou [assis|assise], le dos bien droit, les pieds dans le sol. Respirez lentement."}, {"k": "bulle.revetir.1", "t": "Imaginez autour de vous une grande bulle de lumière, celle que vous avez inventée. Voyez ses couleurs, sa matière, sa douceur."}, {"k": "bulle.revetir.2", "t": "Elle laisse passer tout ce qui est doux : l'amour, les rires, les câlins. Et elle arrête les mots qui piquent : ils glissent dessus et tombent par terre."}, {"k": "bulle.revetir.3", "t": "Vous êtes [protégé|protégée] de l'intérieur. Vous pouvez aller vers les autres, la tête haute."}]}, {"id": "glisse", "titre": "Les mots qui glissent", "emoji": "⛔", "souffle": null, "perso": false, "panneau": true, "jauge": false, "etapes": [{"k": "bulle.glisse.0", "t": "Imaginez, juste devant votre cœur, un grand panneau sens interdit, rouge et blanc. Les mots qui piquent n'ont pas le droit d'entrer."}, {"k": "bulle.glisse.1", "t": "Quand une parole vous pique, imaginez qu'elle arrive sur votre bulle… et qu'elle glisse, comme une goutte de pluie sur une vitre."}, {"k": "bulle.glisse.2", "t": "Ce mot parle de la personne qui l'a dit, pas de vous."}, {"k": "bulle.glisse.3", "t": "Soufflez longuement, et laissez-le tomber par terre. Vous restez [entier|entière], de la tête aux pieds."}]}, {"id": "adulte", "titre": "Je prends l'enfant en moi par la main", "emoji": "🤝", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "bulle.adulte.0", "t": "En famille, une parole peut réveiller l'enfant qui est en nous. On se sent tout petit, comme autrefois à cette même table."}, {"k": "bulle.adulte.1", "t": "Ce n'est plus l'enfant qui est aux commandes. Aujourd'hui, c'est vous, l'adulte, qui le prenez par la main."}, {"k": "bulle.adulte.2", "t": "Dites-lui : je suis là, je m'occupe de toi, tu es en sécurité. Puis redressez-vous : c'est l'adulte qui avance."}]}, {"id": "allie", "titre": "Un signe avec une personne de confiance", "emoji": "🤞", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "bulle.allie.0", "t": "Choisissez une personne de confiance : un conjoint, un frère, une sœur, un enfant devenu grand, un ami."}, {"k": "bulle.allie.1", "t": "Avant la fête, convenez ensemble d'un petit signe discret : un clin d'œil, une main posée sur l'épaule, un mot code. Il voudra dire : j'ai besoin de toi."}, {"k": "bulle.allie.2", "t": "Quand vous faites ce signe, cette personne peut venir près de vous, changer de sujet, ou vous proposer d'aller prendre l'air. Vous n'êtes pas [seul|seule] face au groupe."}]}, {"id": "droit", "titre": "J'ai le droit de dire non", "emoji": "🚪", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "bulle.droit.0", "t": "Vous avez le droit de refuser une deuxième part, une question trop intime, une discussion qui fâche, ou une soirée trop longue."}, {"k": "bulle.droit.1", "t": "Un non dit gentiment reste un non. Par exemple : « Merci, ça me fait plaisir que tu proposes, mais non. »"}, {"k": "bulle.droit.2", "t": "Pas besoin de vous justifier longuement. Respecter vos limites, c'est aussi respecter les autres."}]}, {"id": "culpa", "titre": "Je pose la culpabilité", "emoji": "🎒", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "bulle.culpa.0", "t": "Vous n'êtes pas responsable de l'humeur des autres, ni de la façon dont ils se comportent."}, {"k": "bulle.culpa.1", "t": "Imaginez que cette culpabilité est un sac trop lourd sur votre dos. Posez-le par terre, doucement."}, {"k": "bulle.culpa.2", "t": "Soufflez longuement, et sentez combien vous êtes plus [léger|légère] dans votre corps. Vous avez le droit d'être en paix."}]}]}, {"id": "parle", "titre": "Pendant une conversation difficile", "emoji": "🐚", "sous": "Occuper mes mains, respirer, répondre court", "exos": [{"id": "tresor", "titre": "Un trésor dans ma main", "emoji": "🐚", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "parle.tresor.0", "t": "Gardez dans votre poche un petit trésor : un galet, un coquillage, une perle, une petite pierre douce."}, {"k": "parle.tresor.1", "t": "Pendant qu'on vous parle, tenez-le dans votre main. Sentez sa forme, sa douceur, sa température. Faites-le rouler doucement entre vos doigts."}, {"k": "parle.tresor.2", "t": "Ce petit trésor vous relie à vous-même. Les mots passent, et vous, vous restez [ancré|ancrée] dans votre corps."}]}, {"id": "mains", "titre": "Mes mains occupées", "emoji": "✏️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "parle.mains.0", "t": "Gardez un petit carnet et un crayon près de vous, ou pliez doucement votre serviette."}, {"k": "parle.mains.1", "t": "Pendant que la conversation devient pesante, griffonnez des spirales, des étoiles, des petites formes. Les mains sont occupées, l'esprit respire."}, {"k": "parle.mains.2", "t": "Vous pouvez écouter à moitié. Ce que font vos mains est plus important que ce qui se dit."}]}, {"id": "souffle-discret", "titre": "Le souffle discret", "emoji": "🌬️", "souffle": [4, 6, 4], "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "parle.souffle-discret.0", "t": "Personne ne le verra : respirez doucement par le ventre, et laissez l'air sortir très lentement par le nez."}, {"k": "parle.souffle-discret.1", "t": "À chaque souffle qui sort, les épaules descendent un peu. Vous restez calme, à l'intérieur."}]}, {"id": "evasion", "titre": "Je m'évade en pensée", "emoji": "🎈", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "parle.evasion.0", "t": "Pendant qu'on vous parle, laissez une partie de vous partir ailleurs."}, {"k": "parle.evasion.1", "t": "Imaginez votre endroit préféré : une plage, une forêt, un fauteuil près du feu. Entendez ses bruits, sentez son odeur."}, {"k": "parle.evasion.2", "t": "Les paroles deviennent comme un bruit de fond, une radio lointaine. Vous êtes ailleurs, bien tranquille."}]}, {"id": "reponse-courte", "titre": "Une réponse courte, et je change de sujet", "emoji": "🗝️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "parle.reponse-courte.0", "t": "Vous n'êtes pas [obligé|obligée] de vous justifier, ni de vous défendre. Une réponse courte suffit."}, {"k": "parle.reponse-courte.1", "t": "Par exemple : « Ah bon. » « C'est ton avis. » « On n'est pas d'accord, et ce n'est pas grave. » Puis changez de sujet, ou allez aider en cuisine."}, {"k": "parle.reponse-courte.2", "t": "Vous gardez votre énergie pour ce qui compte : les gens que vous aimez."}]}, {"id": "politique", "titre": "Quand ça parle politique", "emoji": "🗳️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "parle.politique.0", "t": "Les avis politiques échauffent vite les esprits, surtout en famille. Personne ne fera changer d'avis personne autour d'une bûche."}, {"k": "parle.politique.1", "t": "Vous pouvez dire, avec le sourire : « Ce soir, je fais une trêve de Noël. » Puis proposez autre chose : un souvenir drôle, un jeu, une question aux plus jeunes."}, {"k": "parle.politique.2", "t": "Choisir la paix ce soir, ce n'est pas renoncer à vos idées. C'est choisir ce qui compte maintenant."}]}]}, {"id": "trop", "titre": "Trop de bruit, trop de monde", "emoji": "🎧", "sous": "Quand tout devient trop", "exos": [{"id": "isoler", "titre": "Cinq minutes au calme", "emoji": "🚪", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "trop.isoler.0", "t": "Quand il y a trop de bruit, trop de voix, trop de lumière, le corps se met en alerte. C'est normal."}, {"k": "trop.isoler.1", "t": "Allez dans une pièce calme, la salle de bain, la chambre, ou dehors. Fermez la porte, et restez là quelques minutes."}, {"k": "trop.isoler.2", "t": "Personne n'a besoin d'explication. Une petite pause aujourd'hui, c'est ce qui vous permet de rester jusqu'au dessert."}]}, {"id": "un-son", "titre": "Un seul son à la fois", "emoji": "🎧", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "trop.un-son.0", "t": "Fermez les yeux un instant. Parmi tous les bruits, choisissez-en un seul : une voix douce, le tic-tac d'une horloge, le crépitement du feu."}, {"k": "trop.un-son.1", "t": "Écoutez seulement celui-là, comme si vous tourniez le bouton d'une radio. Les autres bruits passent au loin."}, {"k": "trop.un-son.2", "t": "Si le bruit vous fatigue souvent, de petits bouchons d'oreilles discrets peuvent beaucoup aider."}]}, {"id": "regard", "titre": "Poser le regard", "emoji": "✨", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "trop.regard.0", "t": "Choisissez un point fixe et doux : la flamme d'une bougie, une boule du sapin, une fenêtre."}, {"k": "trop.regard.1", "t": "Posez votre regard dessus, sans bouger, pendant trois respirations lentes. Les yeux se reposent, et le cerveau aussi."}]}, {"id": "eau", "titre": "L'eau fraîche sur les poignets", "emoji": "💧", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "trop.eau.0", "t": "Passez de l'eau fraîche sur vos poignets, puis sur votre nuque."}, {"k": "trop.eau.1", "t": "Sentez la fraîcheur, et respirez lentement. Ce petit choc doux aide le corps à redescendre quand tout s'emballe."}]}, {"id": "mission", "titre": "Une mission utile", "emoji": "🧺", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "trop.mission.0", "t": "Quand le groupe devient trop bruyant, donnez-vous une petite mission : remplir les carafes, faire un peu de vaisselle, jouer avec les enfants, sortir le chien."}, {"k": "trop.mission.1", "t": "Vos mains travaillent, votre corps bouge, et vous avez une bonne raison de vous éloigner un peu. Tout le monde y gagne."}]}]}, {"id": "ventre", "titre": "Mon ventre et moi", "emoji": "🍽️", "sous": "Manger avec plaisir, digérer en douceur", "exos": [{"id": "faim", "titre": "Ma jauge de faim", "emoji": "🎚️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ventre.faim.0", "t": "Avant de vous resservir, posez votre fourchette et une main sur votre ventre."}, {"k": "ventre.faim.1", "t": "Demandez-vous : sur une échelle de un à cinq, où en est ma faim ? Un, j'ai très faim. Trois, ça va. Cinq, je n'en peux plus."}, {"k": "ventre.faim.2", "t": "Si vous êtes à quatre, vous pouvez attendre le plat suivant. Le dessert sera encore meilleur."}]}, {"id": "savourer", "titre": "Savourer lentement", "emoji": "🍫", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ventre.savourer.0", "t": "Prenez une bouchée, et posez vos couverts. Regardez, sentez, puis goûtez vraiment."}, {"k": "ventre.savourer.1", "t": "Mâchez lentement, en cherchant toutes les saveurs. Le ventre a besoin d'une vingtaine de minutes pour dire au cerveau qu'il est rassasié."}, {"k": "ventre.savourer.2", "t": "Manger lentement, c'est savourer davantage, avec moins de lourdeur ensuite."}]}, {"id": "main-ventre", "titre": "Les mains sur le ventre", "emoji": "🤲", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ventre.main-ventre.0", "t": "Frottez vos mains l'une contre l'autre pour les réchauffer, puis posez-les sur votre ventre."}, {"k": "ventre.main-ventre.1", "t": "Faites de grands cercles très doux, dans le sens des aiguilles d'une montre, en suivant le chemin de la digestion."}, {"k": "ventre.main-ventre.2", "t": "Respirez lentement dans vos mains. La chaleur et le mouvement aident le ventre à se détendre."}]}, {"id": "marche-repas", "titre": "La petite marche après le repas", "emoji": "🚶", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ventre.marche-repas.0", "t": "Après un grand repas, proposez une petite promenade, même dix minutes."}, {"k": "ventre.marche-repas.1", "t": "Marcher doucement aide la digestion et éclaircit les idées. C'est aussi un bon moment pour discuter en tête à tête."}]}, {"id": "sans-culpa", "titre": "Zéro culpabilité", "emoji": "🎄", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "ventre.sans-culpa.0", "t": "C'est la fête : manger un peu plus, c'est normal et c'est légitime. Un repas ne change rien à votre santé."}, {"k": "ventre.sans-culpa.1", "t": "Demain, le corps saura retrouver son équilibre : de l'eau, des légumes, une marche. Ce soir, on savoure sans se juger."}]}]}, {"id": "manque", "titre": "Ceux qui manquent", "emoji": "🕯️", "sous": "Une place pour la tendresse", "exos": [{"id": "bougie-pensee", "titre": "Une bougie pour une pensée tendre", "emoji": "🕯️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "manque.bougie-pensee.0", "t": "Les fêtes réveillent l'absence de ceux qui nous manquent. C'est normal d'être triste, même au milieu de la joie."}, {"k": "manque.bougie-pensee.1", "t": "Si vous le souhaitez, allumez une bougie, ou regardez une photo. Dites leur prénom, à voix haute ou dans votre cœur."}, {"k": "manque.bougie-pensee.2", "t": "L'amour ne s'arrête pas. Ils font encore partie de la fête, à leur manière."}]}, {"id": "souvenir", "titre": "Un souvenir heureux", "emoji": "📸", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "manque.souvenir.0", "t": "Fermez les yeux et retrouvez un souvenir heureux avec cette personne : un Noël, un rire, un plat qu'elle préparait."}, {"k": "manque.souvenir.1", "t": "Retrouvez les couleurs, les odeurs, les sons. Laissez la chaleur de ce souvenir remplir votre poitrine."}, {"k": "manque.souvenir.2", "t": "Vous pouvez partager ce souvenir à table. Souvent, cela fait du bien à tout le monde."}]}, {"id": "lettre", "titre": "Quelques mots pour quelqu'un", "emoji": "✉️", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "manque.lettre.0", "t": "Prenez un papier, ou votre téléphone, et écrivez quelques mots à quelqu'un qui vous manque : une personne disparue, ou une personne loin de vous."}, {"k": "manque.lettre.1", "t": "Ce que vous aimeriez lui dire, ce que vous lui souhaitez, ce qu'elle vous a appris. Pas besoin de belles phrases."}, {"k": "manque.lettre.2", "t": "Gardez ces mots, envoyez-les, ou rangez-les dans votre carnet. Ils sont précieux."}]}, {"id": "petit-comite", "titre": "Si je fête Noël en petit comité", "emoji": "🏡", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "manque.petit-comite.0", "t": "Si vous passez les fêtes avec peu de monde, ou [seul|seule], vous avez le droit d'en faire un vrai moment pour vous."}, {"k": "manque.petit-comite.1", "t": "Préparez-vous un repas que vous aimez, mettez une jolie nappe, une musique, une bougie. Appelez quelqu'un, ou sortez marcher dans les lumières."}, {"k": "manque.petit-comite.2", "t": "Si la solitude pèse trop, des lignes d'écoute répondent pendant les fêtes : leurs numéros sont dans « Pourquoi ça aide »."}]}]}, {"id": "emerveil", "titre": "M'émerveiller", "emoji": "✨", "sous": "Voir le beau autour de moi", "exos": [{"id": "enfants", "titre": "Les yeux des enfants", "emoji": "🧸", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "emerveil.enfants.0", "t": "Regardez un enfant un instant : un sourire, un geste, un émerveillement devant un paquet ou une guirlande."}, {"k": "emerveil.enfants.1", "t": "Gardez ce moment dans votre cœur, comme une photo. Ce soir, vous pourrez l'écrire dans vos émerveillements."}]}, {"id": "ceux", "titre": "Ceux que j'aime", "emoji": "💛", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "emerveil.ceux.0", "t": "Regardez les personnes que vous aimez autour de vous. Qu'est-ce qui vous touche chez elles, aujourd'hui ?"}, {"k": "emerveil.ceux.1", "t": "Un rire, une attention, une ressemblance, une gentillesse. Laissez-vous émerveiller par elles."}]}, {"id": "lumieres", "titre": "Les lumières de Noël", "emoji": "🎄", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "emerveil.lumieres.0", "t": "Regardez les lumières : celles du sapin, des bougies, des rues. Leurs couleurs, leurs reflets, leur clignotement."}, {"k": "emerveil.lumieres.1", "t": "Laissez vos yeux se poser sur elles, comme lorsque vous étiez enfant. La magie est toujours là, quand on prend le temps de la regarder."}]}, {"id": "trois", "titre": "Trois belles choses", "emoji": "🌟", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "emerveil.trois.0", "t": "Trouvez trois belles choses, là, maintenant : une que vous voyez, une que vous entendez, une que vous ressentez."}, {"k": "emerveil.trois.1", "t": "Ce sont vos petits trésors du jour. Personne ne peut vous les prendre."}]}, {"id": "merci", "titre": "Un merci", "emoji": "🙏", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "emerveil.merci.0", "t": "Pensez à une personne qui a fait quelque chose pour vous aujourd'hui : cuisiner, accueillir, sourire, écouter."}, {"k": "emerveil.merci.1", "t": "Allez lui dire merci, simplement. Un merci donne de la joie à celui qui le reçoit, et à celui qui le dit."}]}]}, {"id": "creer", "titre": "Rire, jouer, créer", "emoji": "🎨", "sous": "Le plaisir, ça se partage", "exos": [{"id": "rire", "titre": "Rire ensemble", "emoji": "😄", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "creer.rire.0", "t": "Racontez un souvenir drôle de famille, ou demandez aux autres le leur. Les fous rires d'autrefois reviennent vite."}, {"k": "creer.rire.1", "t": "Rire détend les muscles, fait respirer plus profondément, et rapproche les gens. C'est un vrai massage intérieur."}]}, {"id": "jeu", "titre": "Proposer un jeu", "emoji": "🎲", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "creer.jeu.0", "t": "Quand l'ambiance se tend, proposez un jeu : un jeu de cartes, un blind test de chansons de Noël, un mime, un quiz sur la famille."}, {"k": "creer.jeu.1", "t": "Le jeu change l'énergie du groupe : on rit, on bouge, on joue ensemble, petits et grands."}]}, {"id": "couleur", "titre": "La couleur de mon moment", "emoji": "🎨", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "creer.couleur.0", "t": "Si ce moment était une couleur, laquelle serait-il ? Et si vous vouliez qu'il change, quelle couleur choisiriez-vous ?"}, {"k": "creer.couleur.1", "t": "Imaginez cette nouvelle couleur qui se répand doucement autour de vous, comme de l'aquarelle sur du papier mouillé."}]}, {"id": "carnet", "titre": "Mon carnet des fêtes", "emoji": "📒", "souffle": null, "perso": false, "panneau": false, "jauge": false, "etapes": [{"k": "creer.carnet.0", "t": "Gardez un petit carnet pendant les fêtes. Collez-y ce que vous trouvez : un ruban, un ticket, un bout de papier cadeau."}, {"k": "creer.carnet.1", "t": "Ajoutez un mot, une couleur, un petit dessin. À la fin des fêtes, vous aurez un trésor plein de beaux souvenirs."}]}]}], "moments": [{"id": "matin", "titre": "Je me prépare pour la journée", "emoji": "🌅", "sous": "5 minutes : mon corps, ma bulle", "suite": [["corps", ["axe", "racines", "gym", "posture", "chat"]], ["bulle", ["revetir"]], ["bulle", ["allie", "droit", "adulte"]]], "intro": [{"k": "mo.matin.i0", "t": "Bonjour. Une nouvelle journée de fête commence. On se prépare ensemble, en commençant par le corps."}, {"k": "mo.matin.i1", "t": "Bonjour. Avant de rejoindre les autres, prenons quelques minutes rien que pour vous. D'abord, le corps."}, {"k": "mo.matin.i2", "t": "Bonjour. Aujourd'hui, il y aura de beaux moments. On s'y prépare tranquillement : d'abord, le corps."}], "fin": [{"k": "mo.matin.f0", "t": "Tout est en place : vos racines, votre bulle, votre souffle. Belle journée ! Ouvrez grand les yeux, il y aura de quoi s'émerveiller."}, {"k": "mo.matin.f1", "t": "Votre bulle de lumière est là, vos pieds sont dans le sol. Allez vers les autres la tête haute. Belle journée !"}, {"k": "mo.matin.f2", "t": "Vous avez pris soin de vous avant les autres, et c'est très bien ainsi. Profitez de chaque moment. Belle journée !"}]}, {"id": "pause", "titre": "Une pause pour moi", "emoji": "🫶", "sous": "2 minutes : sentir, respirer, être là", "suite": [["ressentir", ["meteo", "scan", "nommer", "besoin"]], ["present", ["cinq-sens", "tasse", "souffle", "vagues", "bougie"]], ["emerveil", ["lumieres", "trois", "ceux", "enfants"]]], "intro": [{"k": "mo.pause.i0", "t": "Une petite pause rien que pour vous. Comment allez-vous, là, maintenant ?"}, {"k": "mo.pause.i1", "t": "Prenons deux minutes pour revenir à vous, au moment présent."}, {"k": "mo.pause.i2", "t": "Petite pause. On écoute le corps, on respire, et on regarde le beau."}], "fin": [{"k": "mo.pause.f0", "t": "Merci de vous être [écouté|écoutée]. Vous pouvez retourner vers les autres, bien là, dans le moment présent."}, {"k": "mo.pause.f1", "t": "Très bien. Vous êtes ici, maintenant, et c'est un beau moment."}, {"k": "mo.pause.f2", "t": "Bravo. Prendre soin de vous, c'est aussi un cadeau pour ceux que vous aimez."}]}, {"id": "blessure", "titre": "Une parole m'a fait mal", "emoji": "🫧", "sous": "Me protéger et me redresser", "suite": [["corps", ["racines", "axe", "posture"]], ["parle", ["souffle-discret", "tresor"]], ["bulle", ["glisse", "adulte", "revetir"]], ["bulle", ["culpa", "allie", "droit"]]], "intro": [{"k": "mo.blessure.i0", "t": "Une parole vient de vous piquer. Ce n'est pas la vérité sur vous. On se protège ensemble, en commençant par le corps."}, {"k": "mo.blessure.i1", "t": "Ça fait mal, et c'est normal d'être [touché|touchée]. D'abord, on pose bien le corps."}, {"k": "mo.blessure.i2", "t": "Si vous le pouvez, éloignez-vous quelques minutes : une autre pièce, la salle de bain, ou dehors. Puis on commence par le corps."}], "fin": [{"k": "mo.blessure.f0", "t": "Vous voici debout, [entier|entière], dans votre bulle de lumière. Ce qui a été dit ne vous définit pas."}, {"k": "mo.blessure.f1", "t": "L'enfant en vous est rassuré : l'adulte est là. Cherchez un regard ami, et retournez profiter de ceux que vous aimez."}, {"k": "mo.blessure.f2", "t": "Bravo. Vous avez pris soin de vous. Vous avez le droit de vous éloigner, de ne pas répondre, et de choisir ce qui vous fait du bien."}]}, {"id": "trop", "titre": "Trop de bruit, trop de monde", "emoji": "🎧", "sous": "Redescendre quand tout devient trop", "suite": [["trop", ["isoler", "eau"]], ["present", ["souffle", "bougie"]], ["trop", ["un-son", "regard", "mission"]]], "intro": [{"k": "mo.trop.i0", "t": "Trop de bruit, trop de voix, trop de tout : votre corps vous le dit. On l'écoute, et on redescend ensemble."}, {"k": "mo.trop.i1", "t": "Quand tout devient trop, ce n'est pas un défaut : c'est le corps qui sature. On commence par s'éloigner un peu."}, {"k": "mo.trop.i2", "t": "Le corps a besoin d'une pause. Quelques minutes suffisent pour retrouver votre calme."}], "fin": [{"k": "mo.trop.f0", "t": "Le calme revient. Vous pouvez retourner vers les autres quand vous le souhaitez, et repartir en pause dès que nécessaire."}, {"k": "mo.trop.f1", "t": "Bravo. Écouter vos limites, c'est ce qui vous permet de profiter de la fête plus longtemps."}, {"k": "mo.trop.f2", "t": "Voilà. Le bruit est toujours là, mais vous, vous êtes plus tranquille à l'intérieur."}]}, {"id": "ventre", "titre": "J'ai trop mangé", "emoji": "🍽️", "sous": "Aider mon ventre, sans culpabilité", "suite": [["ventre", ["main-ventre"]], ["present", ["souffle", "vagues"]], ["ventre", ["marche-repas", "sans-culpa"]]], "intro": [{"k": "mo.ventre.i0", "t": "Le ventre est bien rempli : c'est la fête ! On va l'aider en douceur, avec les mains et le souffle."}, {"k": "mo.ventre.i1", "t": "Un repas de fête, c'est fait pour se régaler. Maintenant, on aide le ventre à digérer tranquillement."}, {"k": "mo.ventre.i2", "t": "Pas de culpabilité : on prend simplement soin de votre ventre."}], "fin": [{"k": "mo.ventre.f0", "t": "Votre ventre vous remercie. Si une douleur forte ou inhabituelle apparaît, n'hésitez pas à appeler un médecin."}, {"k": "mo.ventre.f1", "t": "Bravo. Un peu d'eau, quelques pas, et le corps fera le reste."}, {"k": "mo.ventre.f2", "t": "Le ventre se détend. Ce soir, on savoure le souvenir du repas, sans se juger."}]}, {"id": "manque", "titre": "Quelqu'un me manque", "emoji": "🕯️", "sous": "Une pensée tendre pour un absent", "suite": [["present", ["souffle", "vagues"]], ["manque", ["bougie-pensee", "souvenir", "lettre"]], ["ressentir", ["besoin"]]], "intro": [{"k": "mo.manque.i0", "t": "Quelqu'un vous manque. C'est normal d'être triste, même au milieu de la fête. On prend un moment pour cette pensée."}, {"k": "mo.manque.i1", "t": "Les fêtes réveillent les absences. On fait une place à la tendresse, tranquillement."}, {"k": "mo.manque.i2", "t": "Votre peine a le droit d'exister. On commence par respirer doucement."}], "fin": [{"k": "mo.manque.f0", "t": "Prenez soin de vous. Si vous en avez envie, parlez de cette personne à quelqu'un qui l'a connue."}, {"k": "mo.manque.f1", "t": "L'amour reste. Quand vous le souhaitez, retournez vers ceux qui sont là."}, {"k": "mo.manque.f2", "t": "Merci pour ce moment de tendresse. Votre peine et votre joie peuvent vivre côte à côte."}]}, {"id": "soir", "titre": "Mes émerveillements du soir", "emoji": "🌙", "sous": "Ce qui m'a fait du bien aujourd'hui", "suite": [["present", ["souffle", "vagues", "bougie"]], ["creer", ["couleur", "carnet"]]], "intro": [{"k": "mo.soir.i0", "t": "Bonsoir. La journée se termine. Avant de noter vos émerveillements, on se pose un instant."}, {"k": "mo.soir.i1", "t": "Bonsoir. C'est le moment de rassembler les beaux moments de la journée. D'abord, on respire."}, {"k": "mo.soir.i2", "t": "Bonsoir. Quelle journée ! On se pose, puis on cueille ses émerveillements."}], "fin": [{"k": "mo.soir.f0", "t": "Maintenant, notez ce qui vous a [émerveillé|émerveillée] aujourd'hui, chez chacun, et chez vous."}, {"k": "mo.soir.f1", "t": "Et maintenant, le plus beau : écrivez vos émerveillements du jour. Un petit mot pour chacun suffit."}, {"k": "mo.soir.f2", "t": "Pour finir, cueillez vos émerveillements : un sourire, un mot, un geste. Ils sont à vous."}]}], "url": "https://mirabelleget.github.io/jardin-des-mots/noel-et-moi-aussi/", "jauge": [{"id": "j0", "e": "☀️", "l": "Je me sens bien", "a": {"k": "jauge.0", "t": "Profitez-en pleinement. Gardez ce moment en mémoire, il fait partie de vos émerveillements."}, "mo": ""}, {"id": "j1", "e": "⛅", "l": "Un peu de fatigue", "a": {"k": "jauge.1", "t": "Offrez-vous une pause : quelques pas dehors, une tasse chaude, ou un moment au calme. Vous y avez droit."}, "mo": ""}, {"id": "j2", "e": "🌧️", "l": "Un peu de tristesse", "a": {"k": "jauge.2", "t": "Votre tristesse a le droit d'être là. Posez une main sur votre cœur, respirez, et cherchez un regard qui vous fait du bien."}, "mo": "manque"}, {"id": "j3", "e": "⚡", "l": "De l'agacement, une blessure", "a": {"k": "jauge.3", "t": "Une parole vous a [piqué|piquée]. Entrez dans votre bulle de lumière : touchez le bouton ci-dessous."}, "mo": "blessure"}, {"id": "j4", "e": "🌪️", "l": "C'est trop : trop de bruit, trop de monde", "a": {"k": "jauge.4", "t": "Le corps sature, c'est normal. Éloignez-vous quelques minutes : touchez le bouton ci-dessous."}, "mo": "trop"}, {"id": "j5", "e": "🍽️", "l": "Le ventre trop plein", "a": {"k": "jauge.5", "t": "C'est la fête, c'est normal. Les mains sur le ventre et quelques pas vont vous aider : touchez le bouton ci-dessous."}, "mo": "ventre"}], "conseils": [{"id": "c0", "m": "matin", "c": "🌳 Les pieds dans la terre, la tête au ciel", "l": {"k": "cons.0", "t": "Redressez-vous, sentez le sol : vous êtes solide, à votre juste hauteur."}}, {"id": "c1", "m": "matin", "c": "🫧 Votre bulle de lumière est prête ?", "l": {"k": "cons.1", "t": "Avant de rejoindre les autres, entrez dans votre bulle : l'amour passe, les mots qui piquent glissent."}}, {"id": "c2", "m": "matin", "c": "🤸 Trois minutes de petite gym", "l": {"k": "cons.2", "t": "Épaules qui roulent, bras vers le ciel, pointes de pieds : le corps se réveille."}}, {"id": "c3", "m": "matin", "c": "🤞 Un signe avec une personne de confiance", "l": {"k": "cons.3", "t": "Un clin d'œil, une main sur l'épaule : convenez-en avant la fête."}}, {"id": "c4", "m": "matin", "c": "🚪 Mes limites du jour", "l": {"k": "cons.4", "t": "Jusqu'à quelle heure je reste ? Quels sujets j'évite ? Décidez-le avant, c'est plus facile."}}, {"id": "c5", "m": "pause", "c": "🫶 Comment je me sens, là, maintenant ?", "l": {"k": "cons.5", "t": "Une main sur le cœur : quelle est votre météo intérieure ? Simplement la remarquer."}}, {"id": "c6", "m": "pause", "c": "🖐️ Cinq choses que je vois", "l": {"k": "cons.6", "t": "Cinq choses que vous voyez, quatre que vous touchez, trois sons : vous voici dans le présent."}}, {"id": "c7", "m": "pause", "c": "🌬️ Trois souffles longs", "l": {"k": "cons.7", "t": "Inspirez par le nez, soufflez longuement par la bouche. Trois fois. Le corps se pose."}}, {"id": "c8", "m": "pause", "c": "🎁 De quoi ai-je besoin ?", "l": {"k": "cons.8", "t": "Une pause, de l'eau, quelques pas, un câlin ? Offrez-le-vous, vous comptez autant que les autres."}}, {"id": "c9", "m": "pause", "c": "🧣 Quelques pas dehors", "l": {"k": "cons.9", "t": "Une petite marche, même cinq minutes : le corps bouge, l'esprit respire."}}, {"id": "c10", "m": "pause", "c": "💧 Un grand verre d'eau", "l": {"k": "cons.10", "t": "Entre deux verres de fête, un verre d'eau : le corps vous remerciera demain."}}, {"id": "c11", "m": "pause", "c": "🎄 Regardez les lumières", "l": {"k": "cons.11", "t": "Une guirlande, une bougie, un reflet : laissez vos yeux s'émerveiller une minute."}}, {"id": "c12", "m": "pause", "c": "🐈 Étirez-vous comme un chat", "l": {"k": "cons.12", "t": "Bras vers le ciel, un bâillement, les épaules qui tombent : ça fait du bien."}}, {"id": "c13", "m": "blessure", "c": "⛔ Les mots qui piquent glissent sur ma bulle", "l": {"k": "cons.13", "t": "Ce mot parle de la personne qui l'a dit, pas de vous. Il n'a pas le droit d'entrer."}}, {"id": "c14", "m": "blessure", "c": "🤝 C'est l'adulte qui est aux commandes", "l": {"k": "cons.14", "t": "L'enfant en vous peut se sentir petit. Prenez-le par la main et redressez-vous."}}, {"id": "c15", "m": "blessure", "c": "🗝️ Une réponse courte suffit", "l": {"k": "cons.15", "t": "« Ah bon. » « C'est ton avis. » Puis changez de sujet. Pas besoin de vous justifier."}}, {"id": "c16", "m": "blessure", "c": "🐚 Un trésor dans ma main", "l": {"k": "cons.16", "t": "Un galet, un coquillage dans la poche : tenez-le pendant les conversations difficiles."}}, {"id": "c17", "m": "blessure", "c": "🎒 Je pose la culpabilité", "l": {"k": "cons.17", "t": "Vous n'êtes pas responsable de l'humeur des autres. Posez ce poids."}}, {"id": "c18", "m": "blessure", "c": "🗳️ Trêve de Noël", "l": {"k": "cons.18", "t": "Sur la politique, personne ne fera changer d'avis personne ce soir. Proposez un jeu ou un souvenir drôle."}}, {"id": "c19", "m": "trop", "c": "🚪 Cinq minutes au calme", "l": {"k": "cons.19", "t": "Une autre pièce, la salle de bain, dehors : une petite pause pour rester jusqu'au dessert."}}, {"id": "c20", "m": "trop", "c": "🎧 Un seul son à la fois", "l": {"k": "cons.20", "t": "Choisissez une voix douce ou le crépitement du feu, et laissez les autres bruits au loin."}}, {"id": "c21", "m": "trop", "c": "🧺 Une mission utile", "l": {"k": "cons.21", "t": "Remplir les carafes, jouer avec les enfants, sortir le chien : on bouge et on souffle."}}, {"id": "c22", "m": "ventre", "c": "🎚️ Ma jauge de faim", "l": {"k": "cons.22", "t": "Avant de vous resservir : où en est votre faim, de un à cinq ?"}}, {"id": "c23", "m": "ventre", "c": "🍫 Savourer lentement", "l": {"k": "cons.23", "t": "Posez vos couverts entre deux bouchées : plus de goût, moins de lourdeur."}}, {"id": "c24", "m": "ventre", "c": "🤲 Les mains sur le ventre", "l": {"k": "cons.24", "t": "De grands cercles doux, dans le sens des aiguilles d'une montre, en respirant."}}, {"id": "c25", "m": "ventre", "c": "🚶 La petite marche après le repas", "l": {"k": "cons.25", "t": "Dix minutes à pied aident la digestion, et on discute autrement."}}, {"id": "c26", "m": "manque", "c": "🕯️ Une pensée tendre", "l": {"k": "cons.26", "t": "Une bougie, une photo, un prénom dit tout bas : ceux qui manquent ont aussi leur place."}}, {"id": "c27", "m": "manque", "c": "📞 Un appel à quelqu'un de loin", "l": {"k": "cons.27", "t": "Une personne seule pendant les fêtes ? Un petit appel peut illuminer sa journée, et la vôtre."}}, {"id": "c28", "m": "soir", "c": "✨ Vos émerveillements du jour", "l": {"k": "cons.28", "t": "Qu'est-ce qui vous a [émerveillé|émerveillée] aujourd'hui ? Notez-le dans l'appli, un mot pour chacun."}}, {"id": "c29", "m": "soir", "c": "🙏 Un merci", "l": {"k": "cons.29", "t": "Qui a pris soin de vous aujourd'hui ? Dites-le-lui, peut-être demain matin."}}, {"id": "c30", "m": "soir", "c": "📒 Une page de votre carnet des fêtes", "l": {"k": "cons.30", "t": "Un ruban, un ticket, un mot, une couleur : gardez un souvenir de la journée."}}, {"id": "c31", "m": "tous", "c": "💛 Vous comptez autant que les autres", "l": {"k": "cons.31", "t": "Prendre soin de vous, ce n'est pas égoïste : c'est aussi un cadeau pour ceux que vous aimez."}}, {"id": "c32", "m": "tous", "c": "🌊 La vague monte, la vague redescend", "l": {"k": "cons.32", "t": "Une émotion passe comme une vague. Respirez avec elle, elle va repartir."}}, {"id": "c33", "m": "tous", "c": "😄 Un fou rire, ça se partage", "l": {"k": "cons.33", "t": "Racontez un souvenir drôle : rire détend le corps et rapproche les gens."}}, {"id": "c34", "m": "tous", "c": "🌟 La fête parfaite n'existe pas", "l": {"k": "cons.34", "t": "Les petits ratés font souvent les meilleurs souvenirs. Lâchez la perfection, gardez le plaisir."}}], "pourquoi": [{"id": "p0", "k": null, "t": "Les fêtes sont un moment de joie, mais aussi de fatigue et de tension : selon l'Association américaine de psychologie, en 2023, près de neuf adultes sur dix disaient ressentir du stress pendant les fêtes de fin d'année (repas, argent, famille, solitude)."}, {"id": "p1", "k": null, "t": "Être observé et jugé par un groupe est l'un des stress les plus forts pour l'organisme : c'est ce que montrent des centaines d'études sur le cortisol, l'hormone du stress. En famille, on se sent souvent jugé, et on redevient parfois l'enfant d'autrefois."}, {"id": "p2", "k": null, "t": "Le corps d'abord : se redresser, sentir ses appuis et bouger un peu rassure tout le système nerveux. On se sent plus solide, dans son corps comme dans sa tête. C'est le cœur de la psychomotricité : le corps, les émotions et la pensée sont liés."}, {"id": "p3", "k": null, "t": "Un souffle plus long que l'inspiration active le système nerveux parasympathique, celui du calme et de la digestion. Le cœur ralentit, les muscles se relâchent."}, {"id": "p4", "k": null, "t": "Nommer ce que l'on ressent aide à ne pas se laisser emporter : les études d'imagerie montrent que mettre des mots sur une émotion apaise l'alarme du cerveau. Revenir à ses cinq sens ramène dans le moment présent."}, {"id": "p5", "k": null, "t": "Chercher chaque soir ce qui nous a émerveillés entraîne le regard à voir le beau. Plusieurs études sur la gratitude montrent une amélioration de l'humeur et du sommeil. Et ces petits moments restent, bien après les fêtes."}], "urgences": [{"id": "n0", "l": "15 ou 112", "t": "Urgence médicale : douleur dans la poitrine, malaise, difficulté à respirer.", "tel": "15"}, {"id": "n1", "l": "3114", "t": "Numéro national de prévention du suicide, jour et nuit, gratuit.", "tel": "3114"}, {"id": "n2", "l": "SOS Amitié : 09 72 39 40 50", "t": "Écoute anonyme, jour et nuit, quand la solitude ou la tristesse pèsent.", "tel": "0972394050"}, {"id": "n3", "l": "Solitud'écoute : 0 800 47 47 88", "t": "Écoute gratuite des personnes de plus de 50 ans qui se sentent seules (Petits Frères des Pauvres).", "tel": "0800474788"}], "mot": [{"k": "mot.0", "t": "Les fêtes, c'est souvent beaucoup de joie… et parfois beaucoup de fatigue, de bruit et d'émotions. Tout cela est normal.", "id": "m0"}, {"k": "mot.1", "t": "Vous avez le droit de prendre soin de vous, même au milieu de la fête. Une pause de deux minutes, ce n'est pas de l'égoïsme : c'est ce qui vous permet de profiter du reste.", "id": "m1"}, {"k": "mot.2", "t": "Écoutez votre corps : redressez-vous, respirez, bougez un peu, et laissez-vous émerveiller par ce qui est beau autour de vous.", "id": "m2"}, {"k": "mot.3", "t": "Vous comptez autant que les autres, parfois même un peu plus. Je vous souhaite de belles fêtes, tout en douceur.", "id": "m3"}], "aide": {"k": "aide", "t": "Vous avez le droit de vous éloigner quelques minutes, de ne pas répondre, de sortir prendre l'air, ou de faire votre signe à une personne de confiance."}, "journalIntro": {"k": "journal", "t": "Ce soir, qu'est-ce qui vous a [émerveillé|émerveillée] ? Écrivez un petit mot pour chaque personne. Pas besoin de grandes phrases."}, "bulleIntro": {"k": "bulle", "t": "Inventez votre bulle de lumière. Choisissez ses couleurs, sa matière, sa douceur. Elle laisse passer l'amour, et elle arrête les mots qui piquent. Plus vous la décrivez, plus vous la verrez bien."}, "inspire": {"k": "inspire", "t": "Inspirez."}, "souffle": {"k": "souffle", "t": "Soufflez, tout doucement."}, "bfields": [{"id": "couleurs", "l": "Ses couleurs", "sug": ["or", "argent", "bleu nuit", "rose poudré", "vert sapin", "arc-en-ciel"]}, {"id": "matiere", "l": "Sa matière", "sug": ["lumière", "soie", "bulle de savon", "verre poli", "plumes", "neige douce"]}, {"id": "motifs", "l": "Ses motifs", "sug": ["étoiles", "flocons", "vagues", "fleurs", "spirales", "feuilles d'or"]}, {"id": "passe", "l": "Ce qu'elle laisse passer", "sug": ["l'amour", "les rires", "les câlins", "la gentillesse", "la lumière"]}, {"id": "arrete", "l": "Ce qu'elle arrête", "sug": ["les mots qui piquent", "les reproches", "la culpabilité", "les regards froids", "les disputes"]}, {"id": "mot", "l": "Le mot écrit sur mon cœur", "sug": ["Calme", "Liberté", "Douceur", "Je compte", "J'ai ma place"]}, {"id": "geste", "l": "Mon geste pour y entrer", "sug": ["main sur le cœur", "je me redresse", "je touche mon trésor", "trois souffles longs"]}], "people": [{"id": "enf", "e": "🧸", "l": "Un enfant"}, {"id": "aime", "e": "💛", "l": "Une personne que j'aime"}, {"id": "aines", "e": "👵", "l": "Les aînés de la famille"}, {"id": "ami", "e": "🤝", "l": "Un ami, un voisin"}, {"id": "cuisine", "e": "🍽️", "l": "La personne qui a cuisiné"}, {"id": "moi", "e": "🌟", "l": "Moi-même"}], "tree": {"root": {"l": "", "t": "Que voulez-vous faire maintenant ?", "o": ["A", "B"]}, "A": {"l": "Me protéger tout de suite", "t": "Comment voulez-vous vous protéger ?", "o": ["A1", "A2"]}, "A1": {"l": "Je m'éloigne un moment", "t": "Où voulez-vous aller ?", "o": ["A1a", "A1b"]}, "A1a": {"l": "Je sors prendre l'air", "t": "Prenez votre manteau et allez marcher quelques minutes. Vous avez le droit de vous éloigner, sans vous justifier.", "x": "corps/dehors", "o": []}, "A1b": {"l": "Je m'isole au calme et je respire", "t": "Une autre pièce, la salle de bain, la chambre : fermez la porte et respirez longuement.", "x": "trop/isoler", "o": []}, "A2": {"l": "Je reste, mais je me protège", "t": "Comment voulez-vous vous protéger en restant là ?", "o": ["A2a", "A2b"]}, "A2a": {"l": "J'entre dans ma bulle, sens interdit", "t": "Imaginez votre bulle et le panneau sens interdit devant votre cœur : les mots glissent et tombent par terre.", "x": "bulle/glisse", "o": []}, "A2b": {"l": "J'occupe mes mains", "t": "Un galet dans la main, un crayon, une serviette à plier : les mains occupées vous ancrent.", "x": "parle/tresor", "o": []}, "B": {"l": "Prendre du recul et répondre", "t": "De quoi avez-vous besoin ?", "o": ["B1", "B2"]}, "B1": {"l": "Je cherche du soutien ou je change l'ambiance", "t": "Que voulez-vous essayer ?", "o": ["B1a", "B1b"]}, "B1a": {"l": "Je fais mon signe à une personne de confiance", "t": "Un regard, une main sur le bras : cette personne sait. Vous êtes deux.", "x": "bulle/allie", "o": []}, "B1b": {"l": "Je propose un jeu ou une activité", "t": "Un jeu de cartes, un quiz, un blind test : le jeu change l'énergie du groupe.", "x": "creer/jeu", "o": []}, "B2": {"l": "Je pose les choses en moi", "t": "Que voulez-vous vous dire ?", "o": ["B2a", "B2b"]}, "B2a": {"l": "Ce n'est pas ma faute", "t": "Vous n'êtes pas responsable de l'humeur des autres. Posez ce poids.", "x": "bulle/culpa", "o": []}, "B2b": {"l": "Je réponds court et je change de sujet", "t": "« Ah bon. » « C'est ton avis. » Puis allez aider en cuisine ou rejoindre les enfants.", "x": "parle/reponse-courte", "o": []}}, "slots": [{"id": "ma", "lab": "Le matin : je me prépare", "h": "09:30", "m": "matin", "on": true}, {"id": "mi", "lab": "Avant le repas : une pause pour moi", "h": "12:00", "m": "pause", "on": true}, {"id": "ve", "lab": "Après le repas : mon ventre", "h": "14:30", "m": "ventre", "on": false}, {"id": "ap", "lab": "L'après-midi : je bouge, je respire", "h": "16:30", "m": "pause", "on": true}, {"id": "tr", "lab": "Pendant la soirée : est-ce trop ?", "h": "20:30", "m": "trop", "on": false}, {"id": "so", "lab": "Le soir : mes émerveillements", "h": "22:00", "m": "soir", "on": true}]};</script>
+<script src="voix.js"></script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+<script>
+(function(){
+const A=window.APP, V=window.VOIX||{};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const KEY='noel-et-moi-aussi-v1';
+let S={voix:true,big:false,fem:null,prenom:'',last:{},alertes:null,mod:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.mod=S.mod||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+document.documentElement.classList.toggle('big',!!S.big);
+/* féminin / masculin : les textes contiennent [masculin|féminin] */
+const g=t=>String(t==null?'':t).replace(/\[([^|\]]*)\|([^\]]*)\]/g,(m,a,b)=>S.fem===false?a:b);
+const T=o=>o?g(o.t!=null?o.t:o):'';
+/* pour varier : éviter de reprendre le dernier choix */
+function vary(key,list){let c=list.filter(x=>x!==S.last[key]);if(!c.length)c=list;const v=pick(c);S.last[key]=v;save();return v}
+function varyIdx(key,n){return vary(key,[...Array(n).keys()])}
+/* voix : chaque texte {k,t} ; un texte modifié n'a plus de voix (k=null) */
+const player=new Audio();let queue=[];
+function vk(o){if(!o||!o.k)return null;const f=o.k+'~f';return S.fem!==false&&V[f]?f:(V[o.k]?o.k:null)}
+function say(...objs){queue=objs.map(vk).filter(Boolean);player.pause();nextClip()}
+function nextClip(){if(!S.voix){queue=[];return}const k=queue.shift();if(!k)return;player.src=V[k];player.play().catch(()=>{})}
+player.addEventListener('ended',()=>setTimeout(nextClip,400));
+function stopVoice(){queue=[];player.pause()}
+function toast(t){const o=$('#toast');o.textContent=t;o.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>o.hidden=true,3500)}
+const SIG='<div class="sig"><b>Juliette Rigaut</b>, psychomotricienne<br>Adultes, seniors, enfants et adolescents<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>Tél. <a href="tel:+33662166925">06 62 16 69 25</a></div>';
+
+/* ---------- Tout est modifiable : chaque partie a sa copie sur ce téléphone (S.mod) ---------- */
+const DEF={cats:A.cats,moments:A.moments,jauge:A.jauge,conseils:A.conseils,pourquoi:A.pourquoi,urgences:A.urgences,mot:A.mot,bfields:A.bfields,people:A.people,tree:A.tree,slots:A.slots};
+function G(n){return S.mod[n]||DEF[n]}
+function W(n){if(!S.mod[n])S.mod[n]=clone(DEF[n]);return S.mod[n]}
+const on=l=>(l||[]).filter(x=>!x.off);
+const CATS=()=>on(G('cats'));
+const CAT=id=>G('cats').find(c=>c.id===id&&!c.off);
+const EXO=(cid,id)=>{const c=CAT(cid);return c&&c.exos.find(e=>e.id===id&&!e.off)};
+const MOMS=()=>on(G('moments'));
+const MOM=id=>G('moments').find(m=>m.id===id&&!m.off);
+const CONS=()=>on(G('conseils'));
+function momLab(){const o={};MOMS().forEach(m=>o[m.id]=m.titre);o.tous='À tout moment';return o}
+/* bouton à deux touches pour « tout remettre » (pas de fenêtre qui bloque) */
+let armed=null;
+function resetBtn(n,lab){return '<button class="btn small soft'+(armed===n?' confirm':'')+'" data-reset="'+n+'">'+(armed===n?'Touchez encore pour confirmer':'↩ '+(lab||'Tout remettre comme au début'))+'</button>'}
+
+function topbar(back){return '<div class="top">'+(back?'<button class="ib" data-go="home" aria-label="Retour à l\'accueil">🏠</button>':'')+'<div class="sp"></div>'+
+  '<button class="ib" data-go="reglages" aria-label="Mes réglages">⚙️</button>'+
+  '<button class="ib" data-act="taille" aria-label="Taille du texte">'+(S.big?'A−':'A+')+'</button>'+
+  '<button class="ib" data-act="voix" aria-label="'+(S.voix?'Couper la voix':'Remettre la voix')+'">'+(S.voix?'🔊':'🔇')+'</button></div>'}
+
+/* état */
+let view='home',M=null,X=null,tip=null,jsel=null,breathRun=0,editMode=false,ED=null,slotEdit=-1,DF={txt:'',path:[],node:null},diffEdit=false,dnEdit=null,jday=null,peopleEdit=-1,back='home';
+function go(v,arg){stopVoice();breathRun++;armed=null;if(v!==view)editMode=false;if(v!=='alertes')slotEdit=-1;view=v;jsel=null;
+  if(v==='moment')startMoment(arg);
+  if(v==='diff'){DF={txt:'',path:[],node:null};diffEdit=false}
+  if(v==='exo'){const [c,id]=arg.split('/');X={cid:c,exo:EXO(c,id),si:0,steps:mkSteps(EXO(c,id))}}
+  if(v==='journal')jday=dkey();
+  render();window.scrollTo(0,0);
+  if(v==='moment')playItem();
+  if(v==='mot')say(...on(G('mot')));
+  if(v==='bulle')say(A.bulleIntro);
+  if(v==='journal')say(A.journalIntro);
+  if(v==='exo')playStep();
+}
+function mkSteps(e){const s=e.etapes.map(x=>({t:'txt',x}));if(e.souffle)s.splice(1,0,{t:'breath',p:e.souffle});if(e.jauge&&s[0])s[0].jauge=true;if(e.perso)s.forEach(x=>{if(x.t==='txt')x.perso=true});if(e.panneau)s.forEach(x=>{if(x.t==='txt')x.panneau=true});return s}
+function startMoment(id){const m=MOM(id);
+  const items=[];const intros=on(m.intro);if(intros.length)items.push({t:'intro',x:intros[varyIdx('i'+id,intros.length)]});else items.push({t:'intro',x:{t:m.titre}});
+  (m.suite||[]).forEach(([c,ids],i)=>{if(!CAT(c))return;let ok=(ids||[]).filter(x=>EXO(c,x));if(!ok.length)ok=on(CAT(c).exos).filter(x=>!x.jauge).map(x=>x.id);if(!ok.length)return;const e=vary(id+i,ok);items.push({t:'exo',cid:c,id:e})});
+  const fins=on(m.fin);items.push({t:'fin',x:fins.length?fins[varyIdx('f'+id,fins.length)]:{t:'Bravo, vous avez pris soin de vous.'}});
+  M={id,m,items,ii:0,si:0,steps:null};prepItem()}
+function prepItem(){const it=M.items[M.ii];M.si=0;M.steps=it.t==='exo'?mkSteps(EXO(it.cid,it.id)):null}
+
+function render(){const el=$('#app');let h='';
+  const views={home,moment,biblio,exo:exoView,alertes,pourquoi,conseils:conseilsView,bulle:bulleView,journal:journalView,mot:motView,diff:diffView,edit:editView,reglages,installer,jauge:jaugeView};
+  h=(views[view]||home)();
+  el.innerHTML=h+SIG;bindAfter()}
+
+function greet(){const h=new Date().getHours();return h<5||h>=18?'Bonsoir':'Bonjour'}
+function suggested(){const d=new Date(),m=d.getHours()*60+d.getMinutes();
+  if(m>=360&&m<660)return 'matin';if(m>=1230||m<120)return 'soir';return ''}
+function welcome(){return '<div class="card welcome"><h2>Pour commencer</h2><p>Comment préférez-vous que l\'appli s\'adresse à vous ?</p>'+
+  '<div class="seg"><button class="btn soft" data-fem="1">Au féminin</button><button class="btn soft" data-fem="0">Au masculin</button></div>'+
+  '<p class="sub" style="margin:.6rem 0 0">Vous pourrez changer cela, et ajouter votre prénom, dans ⚙️ Mes réglages.</p></div>'}
+function home(){const cs=CONS();if(tip&&!cs.includes(tip))tip=null;if(!tip&&cs.length)tip=cs[varyIdx('tip',cs.length)];const sug=suggested();
+  let h=topbar(false)+
+  '<div class="hero"><div class="deco" aria-hidden="true">🎄✨🫶</div><h1>Noël, et moi aussi</h1></div>'+
+  '<p class="lede">'+greet()+(S.prenom?' '+esc(S.prenom):'')+' ! Des petites pauses pour s\'écouter, respirer et savourer les fêtes. Parce que vous comptez, vous aussi.</p>'+
+  (S.fem==null?welcome():'')+
+  (tip?'<div class="card tip"><div class="lab">Le petit conseil</div><div class="t">'+esc(g(tip.c))+'</div><p>'+esc(T(tip.l))+'</p>'+
+  '<div class="row">'+(vk(tip.l)?'<button class="btn small soft" data-act="tipsay">🔊 Écouter</button>':'')+'<button class="btn small soft" data-act="tipnext">Un autre conseil</button><button class="btn small soft" data-go="conseils">✏️ Mes conseils</button></div></div>':
+  '<div class="card tip"><button class="btn small soft" data-go="conseils">✏️ Mes conseils</button></div>')+
+  '<h2>Que voulez-vous faire ?</h2>'+
+  '<div class="row" style="margin-bottom:.8rem"><button class="btn small '+(editMode?'':'soft')+'" data-act="editmode">'+(editMode?'✓ J\'ai fini de modifier':'✏️ Modifier, retirer ou ajouter un moment')+'</button></div><div class="moments">';
+  if(editMode){h+=G('moments').filter(m=>!m.off).map((m,i)=>'<div class="item"><b>'+m.emoji+' '+esc(m.titre)+'</b><span class="sub">'+esc(m.sous)+'</span><div class="edit-row"><button class="eb" data-ed="moment:'+m.id+'">✏️ Modifier</button><button class="eb del" data-off="moments:'+m.id+'">🗑 Retirer</button><button class="eb" data-up="moments:'+m.id+'">⬆️ Monter</button></div></div>').join('')+
+    '<button class="btn soft wide" data-ed="moment:">＋ Ajouter un moment</button>'+offList('moments',x=>x.emoji+' '+x.titre)+resetBtn('moments','Moments d\'origine')}
+  else h+=MOMS().map(m=>'<button class="mbtn m-'+esc(m.id)+(sug===m.id?' suggest':'')+'" data-mo="'+esc(m.id)+'"><span class="e" aria-hidden="true">'+m.emoji+'</span><span><b>'+esc(g(m.titre))+'</b><small>'+esc(g(m.sous))+(sug===m.id?' · c\'est le moment !':'')+'</small></span></button>').join('');
+  h+='</div><div class="links">'+
+  '<button class="btn wide gold" data-go="diff">🧭 Une difficulté ? Je trouve une solution</button>'+
+  '<button class="btn wide soft" data-go="bulle">🫧 Ma bulle de lumière</button>'+
+  '<button class="btn wide soft" data-go="journal">✨ Mes émerveillements</button>'+
+  '<button class="btn wide gold" data-go="biblio">🌿 Choisir un exercice</button>'+
+  '<button class="btn wide" data-go="alertes">⏰ Mes rappels pour m\'écouter</button>'+
+  '<button class="btn wide soft" data-go="mot">💌 Le mot de Juliette</button>'+
+  '<button class="btn wide soft" data-go="pourquoi">💡 Pourquoi ça aide · numéros utiles</button>'+
+  '<button class="btn wide soft" data-go="installer">📲 Installer l\'appli sur mon téléphone</button></div>';
+  return h}
+/* liste des éléments retirés, avec « Remettre » */
+function offList(n,lab,filter){const l=G(n).filter(x=>x.off&&(!filter||filter(x)));if(!l.length)return '';
+  return '<div class="card" style="margin-top:12px"><h3>Retirés</h3>'+l.map(x=>'<div class="item"><b>'+esc(lab(x))+'</b><div class="edit-row"><button class="eb" data-back="'+n+':'+x.id+'">↩ Remettre</button></div></div>').join('')+'</div>'}
+
+/* lecteur commun : une étape = texte lu (+ jauge), ou cercle de respiration */
+const SENS='<svg viewBox="0 0 200 200" width="150" height="150" role="img" aria-label="Panneau sens interdit" style="display:block;margin:.4rem auto 1rem"><circle cx="100" cy="100" r="94" fill="#d42a2a" stroke="#fff" stroke-width="8"/><rect x="38" y="84" width="124" height="32" rx="6" fill="#fff"/></svg>';
+function stepHTML(step){
+  if(step.t==='txt'){let h='<p class="say">'+esc(T(step.x))+'</p>'+(step.perso?bulleCard(true):'');
+    if(step.panneau)h=SENS+h;
+    if(step.jauge){const J=on(G('jauge'));h+='<div class="jauge">'+J.map((j,i)=>'<button class="jbtn" data-j="'+i+'" aria-pressed="'+(jsel===i)+'"><span class="e" aria-hidden="true">'+j.e+'</span>'+esc(g(j.l))+'</button>').join('')+'</div>'+
+      (jsel!=null&&J[jsel]?'<div class="answer">'+esc(T(J[jsel].a))+'</div>'+(J[jsel].mo&&MOM(J[jsel].mo)?'<button class="btn wide" data-mo="'+esc(J[jsel].mo)+'" style="margin-bottom:1rem">'+MOM(J[jsel].mo).emoji+' '+esc(g(MOM(J[jsel].mo).titre))+'</button>':''):'')+
+      '<div class="row" style="margin-bottom:.8rem"><button class="btn small soft" data-go="jauge">✏️ Modifier, retirer ou ajouter des réponses</button></div>'}
+    return h}
+  return '<div class="breath"><div class="circle" id="circ"><span id="cword">On y va ?</span></div><div class="bcount" id="bcount">'+step.p[2]+' respirations</div></div>'+
+    '<div class="row" style="justify-content:center;margin-bottom:.6rem"><button class="btn small soft" data-act="breath">↻ Recommencer la respiration</button></div>'}
+function playStepObj(step){if(step.t==='txt')say(step.x);else setTimeout(()=>breathe(step.p),300)}
+function breathe(p){const run=++breathRun;const [ins,out,n]=p;let i=0;
+  const c=$('#circ'),w=$('#cword'),cnt=$('#bcount');if(!c)return;stopVoice();
+  function cycle(){if(run!==breathRun||!document.getElementById('circ'))return;
+    if(i>=n){w.textContent='Bravo';cnt.textContent='C\'est fini. Touchez « Suivant ».';return}
+    cnt.textContent='Respiration '+(i+1)+' sur '+n;
+    w.textContent='Inspirez';c.style.transition='transform '+ins+'s ease-in-out';c.style.transform='scale(1)';if(i<2)say(A.inspire);
+    setTimeout(()=>{if(run!==breathRun)return;w.textContent='Soufflez';c.style.transition='transform '+out+'s ease-in-out';c.style.transform='scale(.55)';if(i<2)say(A.souffle);
+      setTimeout(()=>{i++;cycle()},out*1000)},ins*1000)}
+  c.style.transition='none';c.style.transform='scale(.55)';setTimeout(cycle,700)}
+
+function moment(){const it=M.items[M.ii],m=M.m;let h=topbar(true);
+  h+='<div class="kicker">'+m.emoji+' '+esc(g(m.titre))+'</div>';
+  h+='<div class="steps">'+M.items.map((x,i)=>{const e=x.t==='intro'?'👋':x.t==='fin'?'🌟':EXO(x.cid,x.id).emoji;const lab=x.t==='intro'?'Début':x.t==='fin'?'Fin':EXO(x.cid,x.id).titre;
+    return '<button class="chip'+(i<M.ii?' done':'')+'" data-item="'+i+'" '+(i===M.ii?'aria-current="step"':'')+' aria-label="'+esc(lab)+'" title="'+esc(lab)+'">'+e+'</button>'}).join('')+'</div>';
+  if(it.t==='intro'){h+='<div class="card"><div class="big-emoji" aria-hidden="true">'+m.emoji+'</div><p class="say">'+esc(T(it.x))+'</p>'+nav('C\'est parti ▶')+'</div>'}
+  else if(it.t==='exo'){const e=EXO(it.cid,it.id);const st=M.steps[M.si];
+    h+='<div class="card"><div class="kicker">'+esc(CAT(it.cid).titre)+'</div><h2>'+e.emoji+' '+esc(g(e.titre))+'</h2>'+stepHTML(st)+
+    nav(M.si<M.steps.length-1?'Suivant ▶':'Exercice suivant ▶')+
+    '<div class="minor"><button class="btn small soft" data-act="autre">🔀 Un autre exercice</button><button class="btn small soft" data-act="passer">⏭ Passer</button></div></div>'}
+  else{h+='<div class="card"><div class="big-emoji" aria-hidden="true">🌟</div><p class="say">'+esc(T(it.x))+'</p>';
+    if(M.id==='blessure')h+='<div class="answer">'+esc(T(A.aide))+'</div>';
+    if(M.id==='soir')h+='<p><button class="btn wide" data-go="journal">✍️ Écrire mes émerveillements</button></p>';
+    h+='<div class="row"><button class="btn" data-go="home">🏠 Accueil</button><button class="btn soft" data-mo="'+esc(M.id)+'">↻ Refaire autrement</button></div></div>'}
+  return h}
+function nav(label){return '<div class="nav">'+(M.ii>0||M.si>0?'<button class="btn soft" data-act="prev" aria-label="Précédent">◀</button>':'<span></span>')+'<button class="btn" data-act="next">'+label+'</button></div>'+
+  '<div class="minor"><button class="btn small soft" data-act="redire">🔊 Réécouter</button></div>'}
+function playItem(){const it=M.items[M.ii];
+  if(it.t==='intro')say(it.x);
+  else if(it.t==='exo')playStepObj(M.steps[M.si]);
+  else say(it.x,...(M.id==='blessure'?[A.aide]:[]))}
+function mNext(){stopVoice();breathRun++;jsel=null;const it=M.items[M.ii];
+  if(it.t==='exo'&&M.si<M.steps.length-1){M.si++}else if(M.ii<M.items.length-1){M.ii++;prepItem()}else{return go('home')}
+  render();window.scrollTo(0,0);playItem()}
+function mPrev(){stopVoice();breathRun++;jsel=null;const it=M.items[M.ii];
+  if(it.t==='exo'&&M.si>0){M.si--}else if(M.ii>0){M.ii--;prepItem();if(M.steps)M.si=M.steps.length-1}
+  render();window.scrollTo(0,0);playItem()}
+
+/* ---------- Bibliothèque : familles et exercices ---------- */
+function biblio(){let h=topbar(true)+'<h1>Choisir un exercice</h1>'+
+  '<div class="row" style="margin-bottom:.8rem"><button class="btn small '+(editMode?'':'soft')+'" data-act="editmode">'+(editMode?'✓ J\'ai fini de modifier':'✏️ Modifier, retirer ou ajouter')+'</button></div>'+
+  (editMode?'':'<p>Touchez celui qui vous fait envie.</p>');
+  h+=CATS().map(c=>'<div class="card"><h2>'+c.emoji+' '+esc(c.titre)+'</h2><p class="sub" style="margin:0">'+esc(c.sous)+'</p>'+
+    (editMode?'<div class="edit-row"><button class="eb" data-ed="cat:'+c.id+'">✏️ Modifier la famille</button><button class="eb del" data-off="cats:'+c.id+'">🗑 Retirer la famille</button></div>':'')+'<div class="exos">'+
+    on(c.exos).map(e=>editMode?'<div class="item"><b>'+e.emoji+' '+esc(g(e.titre))+'</b><div class="edit-row"><button class="eb" data-ed="exo:'+c.id+'/'+e.id+'">✏️ Modifier</button><button class="eb del" data-xoff="'+c.id+'/'+e.id+'">🗑 Retirer</button></div></div>'
+      :'<button class="ex" data-exo="'+c.id+'/'+e.id+'"><span class="e" aria-hidden="true">'+e.emoji+'</span>'+esc(g(e.titre))+'</button>').join('')+
+    (editMode?'<button class="btn small soft" data-ed="exo:'+c.id+'/">＋ Ajouter un exercice</button>'+
+      (c.exos.some(e=>e.off)?'<div class="item"><b>Exercices retirés</b>'+c.exos.filter(e=>e.off).map(e=>'<div class="edit-row"><span style="flex:1">'+e.emoji+' '+esc(g(e.titre))+'</span><button class="eb" data-xback="'+c.id+'/'+e.id+'">↩ Remettre</button></div>').join('')+'</div>':''):'')+'</div></div>').join('');
+  if(editMode)h+='<button class="btn wide soft" data-ed="cat:">＋ Ajouter une famille d\'exercices</button>'+offList('cats',x=>x.emoji+' '+x.titre)+'<div class="row" style="margin-top:10px">'+resetBtn('cats','Exercices d\'origine')+'</div>';
+  return h}
+function exoView(){const e=X.exo,st=X.steps[X.si],last=X.si>=X.steps.length-1;
+  return topbar(true)+'<button class="btn small soft" data-go="biblio" style="margin-bottom:.6rem">◀ Tous les exercices</button>'+
+  '<div class="card"><div class="kicker">'+esc(CAT(X.cid).titre)+' · étape '+(X.si+1)+' sur '+X.steps.length+'</div><h2>'+e.emoji+' '+esc(g(e.titre))+'</h2>'+stepHTML(st)+
+  '<div class="nav">'+(X.si>0?'<button class="btn soft" data-act="xprev" aria-label="Précédent">◀</button>':'<span></span>')+
+  (last?'<button class="btn" data-act="xautre">🌿 Un autre exercice</button>':'<button class="btn" data-act="xnext">Suivant ▶</button>')+'</div>'+
+  '<div class="minor"><button class="btn small soft" data-act="xredire">🔊 Réécouter</button><button class="btn small soft" data-act="xedit">✏️ Modifier cet exercice</button>'+(last?'<button class="btn small soft" data-go="home">🏠 Accueil</button>':'')+'</div></div>'}
+function playStep(){playStepObj(X.steps[X.si])}
+
+/* ---------- Éditeur commun (un formulaire pour tout ce qui se modifie) ---------- */
+/* ED={kind,title,f:{...valeurs},orig:{...},back} ; listes de textes = tableaux de chaînes */
+function allExoOptions(sel,withRandom){let o='';CATS().forEach(c=>{o+='<option value="'+c.id+'|*"'+(sel===c.id+'|*'?' selected':'')+'>🔀 Au hasard : '+esc(c.titre)+'</option>';
+  on(c.exos).forEach(e=>{o+='<option value="'+c.id+'|'+e.id+'"'+(sel===c.id+'|'+e.id?' selected':'')+'>'+e.emoji+' '+esc(c.titre+' : '+g(e.titre))+'</option>'})});return o}
+function openEd(spec){const [kind,ref]=spec.split(/:(.*)/s);ED={kind,ref,back:view};const f={};
+  if(kind==='exo'){const [cid,id]=ref.split('/');const c=G('cats').find(x=>x.id===cid);const e=id?c.exos.find(x=>x.id===id):null;ED.title=e?'Modifier l\'exercice':'Nouvel exercice';
+    Object.assign(f,{cid,titre:e?g(e.titre):'',emoji:e?e.emoji:'🌿',etapes:e?e.etapes.map(T):[''],souffle:e&&e.souffle?1:0})}
+  else if(kind==='cat'){const c=ref?G('cats').find(x=>x.id===ref):null;ED.title=c?'Modifier la famille':'Nouvelle famille';Object.assign(f,{titre:c?c.titre:'',emoji:c?c.emoji:'🌿',sous:c?c.sous:''})}
+  else if(kind==='moment'){const m=ref?G('moments').find(x=>x.id===ref):null;ED.title=m?'Modifier le moment':'Nouveau moment';
+    Object.assign(f,{titre:m?g(m.titre):'',emoji:m?m.emoji:'🌿',sous:m?g(m.sous):'',intro:m?on(m.intro).map(T):[''],fin:m?on(m.fin).map(T):[''],
+      suite:m?m.suite.map(([c,ids])=>c+'|'+(ids&&ids.length===1?ids[0]:(ids&&ids.length>1?'~'+ids.join(','):'*'))):['present|*']})}
+  else if(kind==='conseil'){const x=ref?G('conseils').find(y=>y.id===ref):null;ED.title=x?'Modifier le conseil':'Nouveau conseil';Object.assign(f,{c:x?g(x.c):'',t:x?T(x.l):'',m:x?x.m:'tous'})}
+  else if(kind==='jauge'){const x=ref?G('jauge').find(y=>y.id===ref):null;ED.title=x?'Modifier la réponse':'Nouvelle réponse';Object.assign(f,{e:x?x.e:'🌈',l:x?g(x.l):'',a:x?T(x.a):'',mo:x?x.mo:''})}
+  else if(kind==='pourquoi'||kind==='mot'){const x=ref?G(kind).find(y=>y.id===ref):null;ED.title=x?'Modifier le paragraphe':'Nouveau paragraphe';Object.assign(f,{t:x?T(x):''})}
+  else if(kind==='urgences'){const x=ref?G('urgences').find(y=>y.id===ref):null;ED.title=x?'Modifier le numéro':'Nouveau numéro';Object.assign(f,{l:x?x.l:'',t:x?x.t:'',tel:x?x.tel:''})}
+  else if(kind==='bfield'){const x=ref?G('bfields').find(y=>y.id===ref):null;ED.title=x?'Modifier ce détail de la bulle':'Nouveau détail de la bulle';Object.assign(f,{l:x?x.l:'',sug:x?x.sug.slice():['']})}
+  ED.f=f;go('edit')}
+function inp(k,lab,extra){return '<label for="f-'+k+'">'+lab+'</label><input type="text" id="f-'+k+'" data-f="'+k+'" value="'+esc(ED.f[k])+'"'+(extra||'')+'>'}
+function area(k,lab){return '<label for="f-'+k+'">'+lab+'</label><textarea id="f-'+k+'" data-f="'+k+'">'+esc(ED.f[k])+'</textarea>'}
+function lst(k,lab,addLab,isSel){return '<label>'+lab+'</label>'+ED.f[k].map((t,i)=>'<div class="stepedit">'+(isSel?'<select data-fl="'+k+'" data-i="'+i+'" aria-label="'+esc(lab)+' '+(i+1)+'">'+allExoOptions(t)+(t.indexOf('|~')>0?'<option value="'+esc(t)+'" selected>🔀 Au hasard (sélection d\'origine)</option>':'')+'</select>':'<textarea data-fl="'+k+'" data-i="'+i+'" aria-label="'+esc(lab)+' '+(i+1)+'">'+esc(t)+'</textarea>')+
+  '<button class="eb del" data-fldel="'+k+'" data-i="'+i+'" aria-label="Retirer">🗑</button></div>').join('')+'<button class="btn small soft" data-fladd="'+k+'">＋ '+addLab+'</button>'}
+function editView(){const k=ED.kind,f=ED.f;let h=topbar(true)+'<h1>'+esc(ED.title)+'</h1><div class="card form">';
+  if(k==='exo')h+=inp('titre','Titre')+inp('emoji','Petit dessin (emoji)',' style="max-width:8em"')+lst('etapes','Étapes','Ajouter une étape')+
+    '<label class="opt" style="margin-top:.8rem"><input type="checkbox" data-fc="souffle"'+(f.souffle?' checked':'')+'><span class="grow">Ajouter le cercle de respiration après la 1re étape</span></label>';
+  if(k==='cat')h+=inp('titre','Nom de la famille')+inp('emoji','Petit dessin (emoji)',' style="max-width:8em"')+inp('sous','Petite phrase sous le nom');
+  if(k==='moment')h+=inp('titre','Nom du moment')+inp('emoji','Petit dessin (emoji)',' style="max-width:8em"')+inp('sous','Petite phrase sous le nom')+
+    lst('intro','Phrases d\'accueil (une au hasard)','Ajouter une phrase')+lst('suite','Exercices, dans l\'ordre','Ajouter un exercice',true)+lst('fin','Phrases de fin (une au hasard)','Ajouter une phrase');
+  if(k==='conseil')h+=inp('c','Titre court (il s\'affiche dans le rappel)',' maxlength="70"')+area('t','Texte')+
+    '<label for="f-m">Moment</label><select id="f-m" data-f="m">'+Object.entries(momLab()).map(([a,b])=>'<option value="'+esc(a)+'"'+(f.m===a?' selected':'')+'>'+esc(g(b))+'</option>').join('')+'</select>';
+  if(k==='jauge')h+=inp('e','Petit dessin (emoji)',' style="max-width:8em"')+inp('l','Ce que je ressens')+area('a','Le conseil qui s\'affiche')+
+    '<label for="f-mo">Moment proposé ensuite</label><select id="f-mo" data-f="mo"><option value="">Aucun</option>'+MOMS().map(m=>'<option value="'+esc(m.id)+'"'+(f.mo===m.id?' selected':'')+'>'+esc(g(m.titre))+'</option>').join('')+'</select>';
+  if(k==='pourquoi'||k==='mot')h+=area('t','Texte');
+  if(k==='urgences')h+=inp('l','Nom et numéro (affiché)')+area('t','À quoi il sert')+inp('tel','Numéro à appeler (chiffres seulement)',' inputmode="tel"');
+  if(k==='bfield')h+=inp('l','Nom du détail (par exemple : son parfum)')+lst('sug','Idées proposées','Ajouter une idée');
+  h+='<p class="sub" style="margin-top:.8rem">Les textes modifiés ou ajoutés s\'affichent sans voix.</p>'+
+  '<div class="row" style="margin-top:.8rem"><button class="btn" data-act="edsave">✓ Enregistrer</button><button class="btn soft" data-act="edcancel">Annuler</button></div></div>';
+  return h}
+/* garde la voix si le texte n'a pas changé */
+function keepT(old,nt){return old&&T(old)===nt?old:{k:null,t:nt}}
+function edSave(){const k=ED.kind,f=ED.f,r=ED.ref;const tr=s=>String(s||'').trim();
+  if(k==='exo'){const [cid,id]=r.split('/');const et=f.etapes.map(tr).filter(Boolean);if(!tr(f.titre)||!et.length){toast('Écrivez un titre et au moins une étape.');return false}
+    const c=W('cats').find(x=>x.id===cid);let e=id?c.exos.find(x=>x.id===id):null;
+    if(!e){e={id:uid(),etapes:[]};c.exos.push(e)}
+    e.titre=tr(f.titre)===g(e.titre||'')?e.titre:tr(f.titre);e.emoji=tr(f.emoji)||'🌿';e.etapes=et.map(t=>keepT(e.etapes.find(o=>T(o)===t),t));e.souffle=f.souffle?(e.souffle||[4,6,5]):null}
+  if(k==='cat'){if(!tr(f.titre)){toast('Écrivez un nom.');return false}const L=W('cats');let c=r?L.find(x=>x.id===r):null;if(!c){c={id:uid(),exos:[]};L.push(c)}Object.assign(c,{titre:tr(f.titre),emoji:tr(f.emoji)||'🌿',sous:tr(f.sous)})}
+  if(k==='moment'){if(!tr(f.titre)){toast('Écrivez un nom.');return false}const L=W('moments');let m=r?L.find(x=>x.id===r):null;if(!m){m={id:uid(),intro:[],fin:[],suite:[]};L.push(m)}
+    m.titre=tr(f.titre)===g(m.titre||'')?m.titre:tr(f.titre);m.sous=tr(f.sous)===g(m.sous||'')?m.sous:tr(f.sous);m.emoji=tr(f.emoji)||'🌿';
+    m.intro=f.intro.map(tr).filter(Boolean).map(t=>keepT(m.intro.find(o=>T(o)===t),t));m.fin=f.fin.map(tr).filter(Boolean).map(t=>keepT(m.fin.find(o=>T(o)===t),t));
+    m.suite=f.suite.map(v=>{const [c,x]=v.split('|');return [c,x==='*'?[]:x[0]==='~'?x.slice(1).split(','):[x]]})}
+  if(k==='conseil'){if(!tr(f.c)||!tr(f.t)){toast('Écrivez un titre et un texte.');return false}const L=W('conseils');let x=r?L.find(y=>y.id===r):null;if(!x){x={id:uid(),l:{k:null,t:''}};L.push(x)}
+    x.c=tr(f.c)===g(x.c||'')?x.c:tr(f.c);x.l=keepT(x.l,tr(f.t));x.m=f.m}
+  if(k==='jauge'){if(!tr(f.l)){toast('Écrivez ce que je ressens.');return false}const L=W('jauge');let x=r?L.find(y=>y.id===r):null;if(!x){x={id:uid(),a:{k:null,t:''}};L.push(x)}
+    x.e=tr(f.e)||'🌈';x.l=tr(f.l)===g(x.l||'')?x.l:tr(f.l);x.a=keepT(x.a,tr(f.a));x.mo=f.mo}
+  if(k==='pourquoi'||k==='mot'){if(!tr(f.t)){toast('Écrivez un texte.');return false}const L=W(k);let x=r?L.find(y=>y.id===r):null;if(!x){x={id:uid(),k:null,t:''};L.push(x)}const n=keepT(x,tr(f.t));x.k=n.k;x.t=n.t}
+  if(k==='urgences'){if(!tr(f.l)){toast('Écrivez un nom.');return false}const L=W('urgences');let x=r?L.find(y=>y.id===r):null;if(!x){x={id:uid()};L.push(x)}Object.assign(x,{l:tr(f.l),t:tr(f.t),tel:tr(f.tel).replace(/[^0-9+]/g,'')})}
+  if(k==='bfield'){if(!tr(f.l)){toast('Écrivez un nom.');return false}const L=W('bfields');let x=r?L.find(y=>y.id===r):null;if(!x){x={id:uid()};L.push(x)}x.l=tr(f.l);x.sug=f.sug.map(tr).filter(Boolean)}
+  save();return true}
+
+/* ---------- Conseils ---------- */
+function conseilsView(){let h=topbar(true)+'<h1>Mes petits conseils</h1><p>Ils s\'affichent sur l\'accueil et dans les rappels du téléphone.</p>'+
+  '<button class="btn wide" data-ed="conseil:" style="margin-bottom:12px">＋ Ajouter un conseil</button>';const ml=momLab();
+  Object.keys(ml).forEach(m=>{const l=CONS().filter(x=>x.m===m);if(!l.length)return;
+    h+='<div class="card"><h2>'+esc(g(ml[m]))+'</h2>'+l.map(x=>'<div class="item"><b>'+esc(g(x.c))+'</b>'+esc(T(x.l))+'<div class="edit-row"><button class="eb" data-ed="conseil:'+x.id+'">✏️ Modifier</button><button class="eb del" data-off="conseils:'+x.id+'">🗑 Retirer</button></div></div>').join('')+'</div>'});
+  const orphan=CONS().filter(x=>!ml[x.m]);if(orphan.length)h+='<div class="card"><h2>Autres</h2>'+orphan.map(x=>'<div class="item"><b>'+esc(g(x.c))+'</b><div class="edit-row"><button class="eb" data-ed="conseil:'+x.id+'">✏️ Modifier</button><button class="eb del" data-off="conseils:'+x.id+'">🗑 Retirer</button></div></div>').join('')+'</div>';
+  return h+offList('conseils',x=>g(x.c))+'<div class="row" style="margin-top:10px">'+resetBtn('conseils','Conseils d\'origine')+'</div>'}
+/* ---------- Météo intérieure : réponses modifiables ---------- */
+function jaugeView(){return topbar(true)+'<h1>Ma météo intérieure</h1><p>Les réponses proposées quand on se demande comment on se sent.</p><div class="card">'+
+  on(G('jauge')).map(j=>'<div class="item"><b>'+j.e+' '+esc(g(j.l))+'</b>'+esc(T(j.a))+'<div class="edit-row"><button class="eb" data-ed="jauge:'+j.id+'">✏️ Modifier</button><button class="eb del" data-off="jauge:'+j.id+'">🗑 Retirer</button></div></div>').join('')+
+  '<button class="btn small soft" data-ed="jauge:">＋ Ajouter une réponse</button></div>'+offList('jauge',x=>x.e+' '+g(x.l))+'<div class="row">'+resetBtn('jauge','Réponses d\'origine')+'<button class="btn small soft" data-act="jback">◀ Revenir à l\'exercice</button></div>'}
+
+/* ---------- Rappels : fichier agenda (.ics) + Google Agenda + réveil ---------- */
+function AL(){if(!S.alertes)S.alertes={mode:'periode',dates:[]};const a=S.alertes;a.dates=a.dates||[];return a}
+const SL=()=>W('slots');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const frDate=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const hfr=h=>h.replace(':',' h ');
+function seasonYear(){const d=new Date();return d.getMonth()===0&&d.getDate()<=6?d.getFullYear()-1:d.getFullYear()}
+function dates(){const a=AL(),today=new Date();today.setHours(0,0,0,0);let out=[];const y=seasonYear();
+  if(a.mode==='fetes')out=[new Date(y,11,24),new Date(y,11,25),new Date(y,11,31),new Date(y+1,0,1)];
+  else if(a.mode==='periode'){for(let d=new Date(y,11,20);d<=new Date(y+1,0,3);d.setDate(d.getDate()+1))out.push(new Date(d))}
+  else if(a.mode==='mois'){for(let i=0;i<30;i++){const d=new Date(today);d.setDate(d.getDate()+i);out.push(d)}}
+  else if(a.mode==='date')out=a.dates.slice().sort().map(x=>{const [Y,Mo,Dd]=x.split('-').map(Number);return new Date(Y,Mo-1,Dd)});
+  return out.filter(d=>d>=today)}
+function alertes(){const a=AL(),ds=dates(),sl=SL(),act=sl.filter(s=>s.on),ml=momLab();
+  const opt=(v,t,sub)=>'<label class="opt"><input type="radio" name="mode" value="'+v+'"'+(a.mode===v?' checked':'')+'><span class="grow">'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></label>';
+  let h=topbar(true)+'<h1>Mes rappels pour m\'écouter</h1><p>Votre téléphone vous enverra un petit message aux heures choisies, <b>même quand l\'appli est fermée</b> : faire une pause, respirer, bouger, boire un verre d\'eau, s\'émerveiller. Les rappels s\'ajoutent dans l\'agenda du téléphone, chacun avec un conseil différent.</p>'+
+  '<div class="card"><fieldset><legend>1. Quels jours ?</legend>'+
+  opt('fetes','Les jours de fête','24 et 25 décembre, 31 décembre et 1er janvier')+
+  opt('periode','Toute la période des fêtes','Du 20 décembre au 3 janvier')+
+  opt('date','Des jours que je choisis','Un repas de famille, une visite, un week-end…')+
+  (a.mode==='date'?a.dates.map((d,i)=>'<div class="opt"><span class="grow">📅 '+esc(frDate(new Date(d+'T12:00')))+'</span><button class="eb del" data-ddel="'+i+'">🗑 Retirer</button></div>').join('')+
+    '<div class="opt"><span class="grow">Ajouter une date</span><input type="date" id="adate"><button class="eb" data-act="dadd">＋ Ajouter</button></div>':'')+
+  opt('mois','Chaque jour pendant un mois','À partir d\'aujourd\'hui')+'</fieldset>'+
+  '<fieldset><legend>2. À quelles heures ?</legend>'+sl.map((s,i)=>'<div class="opt"><input type="checkbox" data-slot="'+i+'"'+(s.on?' checked':'')+' aria-label="Activer : '+esc(s.lab)+'"><span class="grow">'+esc(s.lab)+'</span><input type="time" data-time="'+i+'" value="'+esc(s.h)+'" aria-label="Heure : '+esc(s.lab)+'">'+
+    '<div class="edit-row" style="width:100%"><button class="eb" data-sedit="'+i+'">✏️ Modifier</button><button class="eb del" data-sldel="'+i+'">🗑 Retirer</button></div>'+
+    (slotEdit===i?'<div class="form" style="width:100%"><label for="sl'+i+'">Nom du rappel</label><input type="text" id="sl'+i+'" data-slab="'+i+'" value="'+esc(s.lab)+'"><label for="sm'+i+'">Type de conseil</label><select id="sm'+i+'" data-smom="'+i+'">'+Object.entries(ml).map(([k,v])=>'<option value="'+esc(k)+'"'+(s.m===k?' selected':'')+'>'+esc(g(v))+'</option>').join('')+'</select><button class="btn small" data-act="slok" style="margin-top:8px">✓ OK</button></div>':'')+'</div>').join('')+
+  '<div class="row"><button class="btn small soft" data-act="sladd">＋ Ajouter une heure</button>'+resetBtn('slots','Heures d\'origine')+'</div></fieldset>'+
+  '<p class="ok" style="margin:0">'+(ds.length&&act.length?ds.length*act.length+' rappels, avec un conseil différent à chaque fois.':'Choisissez au moins un jour à venir et une heure.')+'</p>'+
+  (ds.length&&ds.length<=4?'<p class="sub" style="margin:.3rem 0 0">'+ds.map(frDate).join(', ')+'</p>':'')+'</div>';
+  if(ds.length&&act.length){
+    h+='<h2>3. Ajouter les rappels</h2>'+
+    '<div class="howto"><h3>📱 iPhone, iPad, Samsung, ordinateur</h3><button class="btn wide" data-act="ics">📅 Ajouter à mon agenda</button>'+
+    '<ol style="margin-top:.8rem"><li>Le fichier « Noël, et moi aussi » s\'ouvre ou se télécharge.</li><li>Ouvrez-le : le téléphone propose d\'ajouter les rappels.</li><li>Touchez <b>« Tout ajouter »</b> (iPhone) ou <b>« Enregistrer »</b>.</li></ol>'+
+    '<p style="margin:.4rem 0 0"><small>Sur iPhone, si rien ne se passe, ouvrez l\'appli dans Safari (et pas depuis Instagram ou Facebook).</small></p></div>'+
+    '<div class="howto"><h3>🤖 Android avec Google Agenda</h3><p>Touchez chaque bouton, puis <b>« Enregistrer »</b> :</p><div class="links">'+
+    act.flatMap(s=>a.mode==='date'?ds.map(d=>'<a class="btn soft wide" target="_blank" rel="noopener" href="'+esc(gcal(s,[d]))+'">＋ '+esc(s.lab)+' ('+esc(hfr(s.h))+'), '+esc(d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+'</a>'):['<a class="btn soft wide" target="_blank" rel="noopener" href="'+esc(gcal(s,ds))+'">＋ '+esc(s.lab)+' ('+esc(hfr(s.h))+')</a>']).join('')+'</div></div>'+
+    '<div class="howto"><h3>⏰ Ou bien, avec le réveil du téléphone</h3><ol><li>Ouvrez l\'application <b>Horloge</b>, puis <b>Alarmes</b>, et touchez <b>＋</b>.</li><li>Choisissez l\'heure (par exemple '+esc(hfr(act[0].h))+').</li><li>Dans « Libellé » ou « Nom », écrivez : <b>Noël, et moi aussi : une pause pour moi 🎄</b>.</li><li>Choisissez une sonnerie douce, puis <b>Enregistrer</b>.</li></ol></div>'}
+  return h}
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function fold(line){const c=Array.from(line),out=[];for(let i=0;i<c.length;i+=55)out.push((i?' ':'')+c.slice(i,i+55).join(''));return out.join('\r\n')}
+function tipFor(m,n){const cs=CONS();let pool=cs.filter(c=>c.m===m||c.m==='tous'||m==='tous');if(!pool.length)pool=cs;if(!pool.length)return {c:'🎄 Noël, et moi aussi',l:{t:'Un petit moment pour vous, en douceur.'}};return pool[n%pool.length]}
+function buildICS(){const ds=dates(),act=SL().filter(s=>s.on);const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Juliette Rigaut//Noel et moi aussi//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Noël, et moi aussi'];
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');let n=Math.floor(Math.random()*50);
+  ds.forEach(d=>act.forEach(s=>{const t=tipFor(s.m,n++);const [H,Mi]=s.h.split(':');
+    const desc=T(t.l)+'\n\n'+(A.url?'Ouvrir Noël, et moi aussi : '+A.url+'\n\n':'')+'Juliette Rigaut, psychomotricienne – 06 62 16 69 25';
+    L.push('BEGIN:VEVENT','UID:'+ymd(d)+H+Mi+'-'+s.id+'-'+Math.random().toString(36).slice(2,8)+'@noel-et-moi-aussi','DTSTAMP:'+stamp,
+      'DTSTART:'+ymd(d)+'T'+H+Mi+'00','DURATION:PT10M','SUMMARY:'+icsEsc(g(t.c)),'DESCRIPTION:'+icsEsc(desc),'TRANSP:TRANSPARENT');
+    if(A.url)L.push('URL:'+A.url);
+    L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(g(t.c)),'TRIGGER:PT0M','END:VALARM','END:VEVENT')}));
+  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
+window.__buildICS=buildICS;
+async function saveICS(){const txt=buildICS(),name='Noël, et moi aussi - mes rappels.ics';
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([txt],{type:'text/calendar'})});toast('Fichier prêt : ouvrez-le pour ajouter les rappels.');return}}}
+  catch(e){if(e&&e.code==='declined'){toast('Ajout annulé.');return}}
+  const url=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'}));const l=document.createElement('a');l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Fichier prêt : ouvrez-le pour ajouter les rappels.')}
+function gcal(s,ds){const a=AL(),d0=ds[0],[H,Mi]=s.h.split(':');const st=ymd(d0)+'T'+H+Mi+'00';const e=new Date(d0);e.setHours(+H,+Mi+10);const en=ymd(e)+'T'+pad(e.getHours())+pad(e.getMinutes())+'00';
+  let rec='';const last=ds[ds.length-1];
+  if(a.mode==='fetes'&&ds.length>1)rec='RRULE:FREQ=DAILY;BYMONTHDAY=24,25,31,1;UNTIL='+ymd(last)+'T235900';
+  else if(ds.length>1)rec='RRULE:FREQ=DAILY;UNTIL='+ymd(last)+'T235900';
+  const details=[0,1,2,3].map(i=>tipFor(s.m,i)).filter((x,i,arr)=>arr.indexOf(x)===i).map(c=>'• '+T(c.l)).join('\n')+(A.url?'\n\nOuvrir Noël, et moi aussi : '+A.url:'')+'\n\nJuliette Rigaut, psychomotricienne – 06 62 16 69 25';
+  const p=new URLSearchParams({action:'TEMPLATE',text:'🎄 Noël, et moi aussi : '+s.lab.toLowerCase(),dates:st+'/'+en,ctz:'Europe/Paris',details});if(rec)p.set('recur',rec);
+  return 'https://calendar.google.com/calendar/render?'+p.toString()}
+
+/* ---------- Bulle de lumière (à inventer) ---------- */
+function BU(){S.bulle=S.bulle||{};S.bulle.extra=S.bulle.extra||[];return S.bulle}
+function bulleCard(small){const b=BU();const rows=on(G('bfields')).filter(f=>b[f.id]).map(f=>'<li><b>'+esc(f.l)+' :</b> '+esc(b[f.id])+'</li>').concat(b.extra.filter(x=>x.v).map(x=>'<li><b>'+esc(x.l||'Détail')+' :</b> '+esc(x.v)+'</li>'));
+  if(!rows.length)return small?'<div class="armure-card"><button class="btn small soft" data-go="bulle">✏️ Inventer ma bulle</button></div>':'';
+  return '<div class="armure-card"><b>🫧 Ma bulle</b><ul style="margin:.4rem 0 0;padding-left:1.2rem">'+rows.join('')+'</ul></div>'}
+function bulleView(){const b=BU();let h=topbar(true)+'<h1>Ma bulle de lumière</h1><p>'+esc(T(A.bulleIntro))+'</p>'+
+  '<div class="row" style="margin-bottom:.8rem"><button class="btn small '+(editMode?'':'soft')+'" data-act="editmode">'+(editMode?'✓ J\'ai fini de modifier':'✏️ Modifier, retirer ou ajouter des rubriques')+'</button></div><div class="card form">';
+  on(G('bfields')).forEach(f=>{h+='<label for="b-'+f.id+'">'+esc(f.l)+'</label><input type="text" id="b-'+f.id+'" data-bu="'+f.id+'" value="'+esc(b[f.id]||'')+'">'+
+    '<div class="chips">'+f.sug.map(x=>'<button class="chipbtn" data-busug="'+f.id+'" data-v="'+esc(x)+'">＋ '+esc(x)+'</button>').join('')+(b[f.id]?'<button class="chipbtn" data-buclr="'+f.id+'">🗑 Effacer</button>':'')+'</div>'+
+    (editMode?'<div class="edit-row" style="margin-bottom:.6rem"><button class="eb" data-ed="bfield:'+f.id+'">✏️ Modifier la rubrique et ses idées</button><button class="eb del" data-off="bfields:'+f.id+'">🗑 Retirer la rubrique</button></div>':'')});
+  b.extra.forEach((x,i)=>{h+='<label>Mon détail '+(i+1)+'</label><input type="text" data-buxl="'+i+'" value="'+esc(x.l)+'" placeholder="Par exemple : son parfum" aria-label="Nom du détail" style="margin-bottom:6px"><input type="text" data-buxv="'+i+'" value="'+esc(x.v)+'" aria-label="Description du détail"><div class="chips"><button class="chipbtn" data-buxdel="'+i+'">🗑 Retirer ce détail</button></div>'});
+  h+='<button class="btn small soft" data-act="buxadd" style="margin-top:.6rem">＋ Ajouter un détail à moi</button>'+(editMode?'<button class="btn small soft" data-ed="bfield:" style="margin-top:.6rem">＋ Ajouter une rubrique</button>':'')+'</div>'+
+  (editMode?offList('bfields',x=>x.l)+'<div class="row" style="margin-bottom:12px">'+resetBtn('bfields','Rubriques d\'origine')+'</div>':'')+bulleCard(false)+
+  (EXO('bulle','revetir')?'<button class="btn wide" data-exo="bulle/revetir">🫧 Entrer dans ma bulle</button>':'')+
+  '<p style="margin-top:1rem"><small>🎨 Vous pouvez aussi la dessiner, la peindre, ou choisir un objet qui la représente, et le garder dans votre poche.</small></p>';
+  return h}
+/* ---------- Carnet des émerveillements ---------- */
+function PE(){S.journal=S.journal||{};return W('people')}
+function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function shiftDay(k,n){const [y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))}
+function journalView(){const ppl=on(PE()),day=S.journal[jday]||{};const lab=new Date(jday+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  let h=topbar(true)+'<h1>Mes émerveillements</h1><p>'+esc(T(A.journalIntro))+'</p>'+
+  '<div class="daynav"><button class="ib" data-jd="-1" aria-label="Jour précédent">◀</button><b>'+esc(lab)+'</b><button class="ib" data-jd="1" aria-label="Jour suivant"'+(jday>=dkey()?' disabled style="opacity:.3"':'')+'>▶</button></div><div class="card form">';
+  ppl.forEach(p=>{h+='<label for="j-'+p.id+'">'+p.e+' '+esc(p.l)+'</label>'+(peopleEdit===p.id?'<div class="stepedit"><input type="text" data-pe="'+p.id+'" value="'+esc(p.e)+'" aria-label="Emoji" style="max-width:4em"><input type="text" data-pl="'+p.id+'" value="'+esc(p.l)+'" aria-label="Nom"><button class="eb" data-act="plok">✓ OK</button></div>':'')+
+    '<textarea id="j-'+p.id+'" data-j2="'+p.id+'" placeholder="'+esc(g('Ce qui m\'a [émerveillé|émerveillée]…'))+'">'+esc(day[p.id]||'')+'</textarea>'+
+    '<div class="edit-row"><button class="eb" data-pedit="'+p.id+'">✏️ Modifier</button><button class="eb del" data-off="people:'+p.id+'">🗑 Retirer</button></div>'});
+  h+='<div class="row" style="margin-top:.8rem"><button class="btn small soft" data-act="padd">＋ Ajouter une personne</button></div></div>'+offList('people',x=>x.e+' '+x.l)+'<div class="row" style="margin-bottom:12px">'+resetBtn('people','Liste d\'origine')+'</div>';
+  const past=Object.keys(S.journal).filter(k=>k!==jday&&Object.values(S.journal[k]).some(v=>v&&v.trim())).sort().reverse();
+  if(past.length)h+='<h2>Mes jours précédents</h2>'+past.map(k=>'<div class="card"><h3>'+esc(new Date(k+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+'</h3>'+
+    Object.entries(S.journal[k]).filter(([,v])=>v&&v.trim()).map(([id,v])=>{const p=PE().find(x=>x.id===id)||{e:'✨',l:''};return '<p>'+p.e+' <b>'+esc(p.l)+'</b> : '+esc(v)+'</p>'}).join('')+
+    '<div class="edit-row"><button class="eb" data-jgo="'+k+'">✏️ Modifier</button><button class="eb del" data-jdel="'+k+'">🗑 Effacer ce jour</button></div></div>').join('');
+  return h}
+/* ---------- Une difficulté : on choisit entre 2 possibilités, puis 2, etc. (arbre modifiable) ---------- */
+function TR(){S.diffs=S.diffs||[];return W('tree')}
+function exoOptions(sel){return '<option value="">Aucun exercice</option>'+CATS().map(c=>on(c.exos).map(e=>'<option value="'+c.id+'/'+e.id+'"'+(sel===c.id+'/'+e.id?' selected':'')+'>'+esc(c.titre+' : '+g(e.titre))+'</option>').join('')).join('')}
+function diffView(){const Tr=G('tree');S.diffs=S.diffs||[];let h=topbar(true)+'<h1>Une difficulté ?</h1>';
+  if(diffEdit)return h+diffEditView();
+  h+='<div class="row" style="margin-bottom:.8rem"><button class="btn small soft" data-act="diffedit">✏️ Modifier, retirer ou ajouter des choix</button></div>';
+  if(!DF.node){h+='<div class="card form"><label for="dtxt">Que se passe-t-il ? Écrivez-le en quelques mots.</label><textarea id="dtxt" data-dtxt="1" placeholder="Par exemple : une remarque sur mon travail, une dispute à table…">'+esc(DF.txt)+'</textarea>'+
+    '<button class="btn wide" data-act="dstart" style="margin-top:.8rem">🧭 Trouver une solution</button></div>';
+    if(S.diffs.length)h+='<h2>Mes difficultés passées</h2>'+S.diffs.slice().reverse().map((d,i)=>{const k=S.diffs.length-1-i;return '<div class="card"><p class="sub" style="margin:0">'+esc(new Date(d.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+'</p><p><b>'+esc(d.txt||'(sans texte)')+'</b></p><p>➜ '+esc(d.path.join(' ➜ '))+'</p>'+
+      '<div class="edit-row"><button class="eb del" data-ddiff="'+k+'">🗑 Effacer</button></div></div>'}).join('');
+    return h}
+  const n=Tr[DF.node];if(!n){DF.node='root';return diffView()}
+  if(DF.txt)h+='<div class="answer">'+esc(DF.txt)+'</div>';
+  if(DF.path.length)h+='<p class="sub">➜ '+esc(DF.path.join(' ➜ '))+'</p>';
+  h+='<div class="card"><p class="say">'+esc(g(n.t))+'</p>';
+  const kids=(n.o||[]).filter(k=>Tr[k]);
+  if(kids.length)h+='<div class="moments">'+kids.map(k=>'<button class="mbtn" data-dn="'+k+'"><span><b>'+esc(g(Tr[k].l))+'</b></span></button>').join('')+'</div>';
+  else{const ex=n.x&&EXO(...n.x.split('/'));h+=(ex?'<button class="btn wide" data-exo="'+n.x+'">'+ex.emoji+' Faire l\'exercice : '+esc(g(ex.titre))+'</button>':'')+
+    '<p style="margin-top:1rem"><b>Ça va mieux ?</b></p><div class="row"><button class="btn" data-act="dok">😊 Oui, merci</button><button class="btn soft" data-act="dagain">↻ Essayer autre chose</button></div>'}
+  h+='<div class="minor">'+(DF.path.length?'<button class="btn small soft" data-act="dback">◀ Revenir</button>':'')+'<button class="btn small soft" data-act="dreset">Recommencer</button></div></div>';
+  return h}
+function diffEditView(){const Tr=TR();
+  const rec=(id,depth)=>{const n=Tr[id];if(!n)return '';let h='<div class="item" style="margin-left:'+Math.min(depth,3)*12+'px">'+(id==='root'?'<b>Début</b>':'<b>'+esc(g(n.l))+'</b>')+'<small>'+esc(g(n.t))+'</small>'+
+    (dnEdit===id?'<div class="form">'+(id==='root'?'':'<label>Le choix (bouton)</label><input type="text" data-tl="'+id+'" value="'+esc(g(n.l))+'">')+'<label>Le texte affiché</label><textarea data-tt="'+id+'">'+esc(g(n.t))+'</textarea><label>Exercice proposé à la fin</label><select data-tx="'+id+'">'+exoOptions(n.x)+'</select><button class="btn small" data-act="dnok" style="margin-top:8px">✓ OK</button></div>':'')+
+    '<div class="edit-row"><button class="eb" data-dnedit="'+id+'">✏️ Modifier</button><button class="eb" data-dnadd="'+id+'">＋ Ajouter une possibilité</button>'+(id==='root'?'':'<button class="eb del" data-dndel="'+id+'">🗑 Retirer</button>')+'</div></div>';
+    return h+(n.o||[]).map(k=>rec(k,depth+1)).join('')};
+  return '<p>Chaque choix ouvre d\'autres possibilités. Touchez « Modifier » pour changer un texte, « Ajouter une possibilité » pour créer un nouveau choix en dessous.</p><div class="card form">'+rec('root',0)+'</div>'+
+  '<div class="row"><button class="btn" data-act="diffedit">✓ J\'ai fini</button>'+resetBtn('tree','Choix d\'origine')+'</div>'}
+/* ---------- Le mot de Juliette ---------- */
+function motView(){return topbar(true)+'<h1>Le mot de Juliette</h1>'+
+  '<div class="row" style="margin-bottom:.8rem"><button class="btn small '+(editMode?'':'soft')+'" data-act="editmode">'+(editMode?'✓ J\'ai fini de modifier':'✏️ Modifier, retirer ou ajouter')+'</button></div>'+
+  '<div class="card mot">'+on(G('mot')).map(x=>'<p>'+esc(T(x))+'</p>'+(editMode?'<div class="edit-row" style="margin:-.3rem 0 .8rem"><button class="eb" data-ed="mot:'+x.id+'">✏️ Modifier</button><button class="eb del" data-off="mot:'+x.id+'">🗑 Retirer</button></div>':'')).join('')+
+  '<p style="text-align:right;font-style:italic">Juliette Rigaut, psychomotricienne</p>'+
+  (editMode?'<button class="btn small soft" data-ed="mot:">＋ Ajouter un paragraphe</button>':'<div class="row"><button class="btn" data-act="motplay">🔊 Réécouter</button></div>')+'</div>'+
+  (editMode?offList('mot',x=>T(x).slice(0,60)+'…')+'<div class="row">'+resetBtn('mot','Texte d\'origine')+'</div>':'')}
+/* ---------- Pourquoi ça aide + numéros utiles ---------- */
+function pourquoi(){const ml=MOMS();return topbar(true)+'<h1>Pourquoi ça aide</h1>'+
+  '<div class="row" style="margin-bottom:.8rem"><button class="btn small '+(editMode?'':'soft')+'" data-act="editmode">'+(editMode?'✓ J\'ai fini de modifier':'✏️ Modifier, retirer ou ajouter')+'</button></div>'+
+  '<div class="card">'+on(G('pourquoi')).map(p=>'<p>'+esc(T(p))+'</p>'+(editMode?'<div class="edit-row" style="margin:-.3rem 0 .8rem"><button class="eb" data-ed="pourquoi:'+p.id+'">✏️ Modifier</button><button class="eb del" data-off="pourquoi:'+p.id+'">🗑 Retirer</button></div>':'')).join('')+
+  (editMode?'<button class="btn small soft" data-ed="pourquoi:">＋ Ajouter un paragraphe</button>':'')+'</div>'+
+  (editMode?offList('pourquoi',x=>T(x).slice(0,60)+'…'):'')+
+  '<div class="card"><h3>Comment l\'utiliser</h3>'+ml.map(m=>'<p>'+m.emoji+' <b>'+esc(g(m.titre))+'</b> : '+esc(g(m.sous))+'</p>').join('')+'<p>Les exercices changent à chaque fois. Vous pouvez passer une étape ou en choisir une autre, et tout modifier avec les boutons ✏️.</p></div>'+
+  '<div class="alert"><b>Numéros utiles</b>'+on(G('urgences')).map(u=>'<div class="item" style="background:transparent;padding:8px 0;margin:0"><b>'+esc(u.l)+'</b>'+esc(u.t)+'<div class="tel">'+(u.tel?'<a class="btn small soft" href="tel:'+esc(u.tel)+'">📞 Appeler</a>':'')+
+    (editMode?'<button class="eb" data-ed="urgences:'+u.id+'">✏️ Modifier</button><button class="eb del" data-off="urgences:'+u.id+'">🗑 Retirer</button>':'')+'</div></div>').join('')+
+  (editMode?'<button class="btn small soft" data-ed="urgences:">＋ Ajouter un numéro</button>':'')+'</div>'+
+  (editMode?offList('urgences',x=>x.l)+'<div class="row">'+resetBtn('pourquoi','Textes d\'origine')+resetBtn('urgences','Numéros d\'origine')+'</div>':'')}
+/* ---------- Réglages ---------- */
+function reglages(){return topbar(true)+'<h1>Mes réglages</h1><div class="card form">'+
+  '<label for="prenom">Mon prénom (facultatif, il reste sur ce téléphone)</label><input type="text" id="prenom" data-prenom="1" value="'+esc(S.prenom)+'" autocomplete="given-name">'+
+  '<label>L\'appli s\'adresse à moi</label><div class="seg"><button class="btn soft" data-fem="1" aria-pressed="'+(S.fem!==false)+'">Au féminin</button><button class="btn soft" data-fem="0" aria-pressed="'+(S.fem===false)+'">Au masculin</button></div>'+
+  '<label>La voix</label><div class="seg"><button class="btn soft" data-act="voix" aria-pressed="'+!!S.voix+'">'+(S.voix?'🔊 Voix activée':'🔇 Voix coupée')+'</button><button class="btn soft" data-act="taille" aria-pressed="'+!!S.big+'">'+(S.big?'A− Texte normal':'A+ Gros texte')+'</button></div></div>'+
+  '<div class="card"><h3>Tout effacer</h3><p class="sub">Remet l\'appli comme au premier jour sur ce téléphone : textes modifiés, émerveillements, réglages.</p>'+resetBtn('all','Tout effacer et recommencer')+'</div>'}
+/* ---------- Installer l'appli ---------- */
+function installer(){return topbar(true)+'<h1>Installer l\'appli</h1><p>Elle est gratuite. Une fois installée, elle s\'ouvre d\'un simple toucher, comme une vraie application.</p>'+
+  '<div class="howto"><h3>📱 iPhone et iPad</h3><ol><li>Ouvrez la page dans <b>Safari</b>.</li><li>Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Touchez <b>« Sur l\'écran d\'accueil »</b>, puis <b>« Ajouter »</b>.</li></ol></div>'+
+  '<div class="howto"><h3>🤖 Téléphone et tablette Android</h3><ol><li>Ouvrez la page dans <b>Chrome</b>.</li><li>Touchez les <b>trois petits points ⋮</b> en haut à droite.</li><li>Touchez <b>« Ajouter à l\'écran d\'accueil »</b> ou <b>« Installer l\'application »</b>.</li></ol></div>'+
+  '<div class="howto"><h3>💻 Ordinateur</h3><ol><li>Dans <b>Chrome</b> ou <b>Edge</b>, cliquez sur l\'icône <b>Installer</b> à droite de la barre d\'adresse.</li><li>Ou ajoutez simplement la page à vos favoris.</li></ol></div>'+
+  '<div class="howto"><h3>📲 Depuis Instagram ou Facebook</h3><p>Touchez les <b>trois petits points ⋯</b> en haut à droite, puis <b>« Ouvrir dans le navigateur »</b>, et suivez les étapes ci-dessus.</p></div>'+
+  (A.url?'<p>Le lien à partager : <a href="'+esc(A.url)+'">'+esc(A.url.replace(/^https?:\/\//,''))+'</a></p>':'')}
+
+function bindAfter(){
+  document.querySelectorAll('[data-f]').forEach(el=>el.oninput=el.onchange=()=>{ED.f[el.dataset.f]=el.value});
+  document.querySelectorAll('[data-fc]').forEach(el=>el.onchange=()=>{ED.f[el.dataset.fc]=el.checked?1:0});
+  document.querySelectorAll('[data-fl]').forEach(el=>el.oninput=el.onchange=()=>{ED.f[el.dataset.fl][+el.dataset.i]=el.value});
+  document.querySelectorAll('[data-bu]').forEach(el=>el.oninput=()=>{BU()[el.dataset.bu]=el.value;save()});
+  document.querySelectorAll('[data-buxl]').forEach(el=>el.oninput=()=>{BU().extra[+el.dataset.buxl].l=el.value;save()});
+  document.querySelectorAll('[data-buxv]').forEach(el=>el.oninput=()=>{BU().extra[+el.dataset.buxv].v=el.value;save()});
+  document.querySelectorAll('[data-j2]').forEach(el=>el.oninput=()=>{S.journal[jday]=S.journal[jday]||{};S.journal[jday][el.dataset.j2]=el.value;save()});
+  document.querySelectorAll('[data-dtxt]').forEach(el=>el.oninput=()=>{DF.txt=el.value});
+  document.querySelectorAll('[data-tl]').forEach(el=>el.oninput=()=>{TR()[el.dataset.tl].l=el.value;save()});
+  document.querySelectorAll('[data-tt]').forEach(el=>el.oninput=()=>{TR()[el.dataset.tt].t=el.value;save()});
+  document.querySelectorAll('[data-tx]').forEach(el=>el.onchange=()=>{TR()[el.dataset.tx].x=el.value;save()});
+  document.querySelectorAll('[data-pl]').forEach(el=>el.oninput=()=>{PE().find(p=>p.id===el.dataset.pl).l=el.value||'Une personne';save()});
+  document.querySelectorAll('[data-pe]').forEach(el=>el.oninput=()=>{PE().find(p=>p.id===el.dataset.pe).e=el.value||'✨';save()});
+  document.querySelectorAll('[data-prenom]').forEach(el=>el.oninput=()=>{S.prenom=el.value.trim();save()});
+  if(view!=='alertes')return;const a=AL(),sl=SL();
+  document.querySelectorAll('[data-slab]').forEach(el=>el.oninput=()=>{sl[+el.dataset.slab].lab=el.value||'Mon rappel';save()});
+  document.querySelectorAll('[data-smom]').forEach(el=>el.onchange=()=>{sl[+el.dataset.smom].m=el.value;save()});
+  document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{a.mode=r.value;save();render()});
+  document.querySelectorAll('[data-slot]').forEach(c=>c.onchange=()=>{sl[+c.dataset.slot].on=c.checked;save();render()});
+  document.querySelectorAll('[data-time]').forEach(c=>c.onchange=()=>{if(c.value){sl[+c.dataset.time].h=c.value;save();render()}});
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(!d.reset&&armed){armed=null}
+  if(d.go)return go(d.go);
+  if(d.mo)return go('moment',d.mo);
+  if(d.exo)return go('exo',d.exo);
+  if(d.ed)return openEd(d.ed);
+  if(d.item!=null){stopVoice();breathRun++;jsel=null;M.ii=+d.item;prepItem();render();playItem();return}
+  if(d.j!=null){jsel=+d.j;stopVoice();render();say(on(G('jauge'))[jsel].a);return}
+  if(d.fem!=null){S.fem=d.fem==='1';save();render();toast(S.fem?'C\'est noté : au féminin.':'C\'est noté : au masculin.');return}
+  if(d.off){const [n,id]=d.off.split(':');const x=W(n).find(y=>y.id===id);if(x)x.off=true;save();render();toast('Retiré. Vous pouvez le remettre plus bas, dans « Retirés ».');return}
+  if(d.back){const [n,id]=d.back.split(':');const x=W(n).find(y=>y.id===id);if(x)delete x.off;save();render();toast('Remis.');return}
+  if(d.up){const [n,id]=d.up.split(':');const L=W(n),i=L.findIndex(y=>y.id===id);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];save()}return render()}
+  if(d.xoff){const [cid,id]=d.xoff.split('/');const x=W('cats').find(c=>c.id===cid).exos.find(y=>y.id===id);x.off=true;save();render();toast('Exercice retiré. Vous pouvez le remettre dans la même famille.');return}
+  if(d.xback){const [cid,id]=d.xback.split('/');delete W('cats').find(c=>c.id===cid).exos.find(y=>y.id===id).off;save();render();toast('Exercice remis.');return}
+  if(d.reset){const n=d.reset;if(armed!==n){armed=n;return render()}armed=null;
+    if(n==='all'){S={voix:true,big:false,fem:null,prenom:'',last:{},alertes:null,mod:{}};save();document.documentElement.classList.remove('big');go('home');toast('L\'appli est comme au premier jour.');return}
+    delete S.mod[n];save();tip=null;render();toast('C\'est remis comme au début.');return}
+  if(d.fladd){ED.f[d.fladd].push(d.fladd==='suite'?'present|*':'');return render()}
+  if(d.fldel){ED.f[d.fldel].splice(+d.i,1);return render()}
+  if(d.sedit!=null){slotEdit=slotEdit===+d.sedit?-1:+d.sedit;return render()}
+  if(d.sldel!=null){SL().splice(+d.sldel,1);slotEdit=-1;save();return render()}
+  if(d.ddel!=null){AL().dates.splice(+d.ddel,1);save();return render()}
+  if(d.busug){const b2=BU(),k=d.busug;b2[k]=b2[k]?b2[k]+', '+d.v:d.v;save();return render()}
+  if(d.buclr){BU()[d.buclr]='';save();return render()}
+  if(d.buxdel!=null){BU().extra.splice(+d.buxdel,1);save();return render()}
+  if(d.jd){const n=shiftDay(jday,+d.jd);if(n>dkey())return;jday=n;return render()}
+  if(d.jgo){jday=d.jgo;render();window.scrollTo(0,0);return}
+  if(d.jdel){delete S.journal[d.jdel];save();toast('Ce jour est effacé.');return render()}
+  if(d.pedit!=null){peopleEdit=peopleEdit===d.pedit?-1:d.pedit;return render()}
+  if(d.dn){DF.path.push(g(G('tree')[d.dn].l));DF.node=d.dn;render();window.scrollTo(0,0);return}
+  if(d.ddiff!=null){S.diffs.splice(+d.ddiff,1);save();return render()}
+  if(d.dnedit){dnEdit=dnEdit===d.dnedit?null:d.dnedit;return render()}
+  if(d.dnadd){const Tr=TR(),id=uid();Tr[id]={l:'Une nouvelle possibilité',t:'Ce que je peux faire…',o:[]};Tr[d.dnadd].o=Tr[d.dnadd].o||[];Tr[d.dnadd].o.push(id);dnEdit=id;save();return render()}
+  if(d.dndel){const Tr=TR();Object.values(Tr).forEach(n=>{n.o=(n.o||[]).filter(k=>k!==d.dndel)});save();toast('Choix retiré. « Choix d\'origine » permet de tout remettre.');return render()}
+  const a=d.act;if(!a)return;
+  if(a==='edsave'){if(edSave()){const bk=ED.back==='exo'?'biblio':ED.back;go(bk);editMode=true;tip=null;render();toast('C\'est enregistré.')}return}
+  if(a==='edcancel'){const bk=ED.back==='exo'?'biblio':ED.back;go(bk);editMode=true;render();return}
+  if(a==='xedit')return openEd('exo:'+X.cid+'/'+X.exo.id);
+  if(a==='jback'){if(M&&M.items)return go('moment',M.id);return go('exo','ressentir/meteo')}
+  if(a==='diffedit'){diffEdit=!diffEdit;dnEdit=null;return render()}
+  if(a==='dnok'){dnEdit=null;return render()}
+  if(a==='dstart'){S.diffs=S.diffs||[];DF.node='root';DF.path=[];render();window.scrollTo(0,0);return}
+  if(a==='dback'){DF.path.pop();const Tr=G('tree');let id='root';for(const lab of DF.path){const k=(Tr[id].o||[]).find(k=>Tr[k]&&g(Tr[k].l)===lab);if(!k)break;id=k}DF.node=id;return render()}
+  if(a==='dreset'){DF.node=null;DF.path=[];return render()}
+  if(a==='dagain'){DF.node='root';DF.path=[];return render()}
+  if(a==='dok'){S.diffs=S.diffs||[];S.diffs.push({d:Date.now(),txt:DF.txt,path:DF.path.slice()});save();DF={txt:'',path:[],node:null};render();toast('Bravo'+(S.prenom?' '+S.prenom:'')+'. C\'est noté dans vos difficultés passées.');return}
+  if(a==='buxadd'){BU().extra.push({l:'',v:''});save();return render()}
+  if(a==='padd'){const p={id:uid(),e:'✨',l:'Une personne'};PE().push(p);peopleEdit=p.id;save();return render()}
+  if(a==='plok'){peopleEdit=-1;return render()}
+  if(a==='motplay')return say(...on(G('mot')));
+  if(a==='editmode'){editMode=!editMode;return render()}
+  if(a==='sladd'){SL().push({id:uid(),lab:'Une pause pour moi',h:'16:00',m:'tous',on:true});slotEdit=SL().length-1;save();return render()}
+  if(a==='slok'){slotEdit=-1;return render()}
+  if(a==='dadd'){const v=$('#adate').value;if(!v){toast('Choisissez une date.');return}const al=AL();if(!al.dates.includes(v))al.dates.push(v);al.dates.sort();save();return render()}
+  if(a==='voix'){S.voix=!S.voix;save();if(!S.voix)stopVoice();render();return}
+  if(a==='taille'){S.big=!S.big;save();document.documentElement.classList.toggle('big',S.big);render();return}
+  if(a==='tipsay')return say(tip.l);
+  if(a==='tipnext'){const cs=CONS();if(!cs.length)return;tip=cs[varyIdx('tip',cs.length)];render();say(tip.l);return}
+  if(a==='next')return mNext();
+  if(a==='prev')return mPrev();
+  if(a==='redire')return playItem();
+  if(a==='breath'){const st=view==='exo'?X.steps[X.si]:M.steps[M.si];return breathe(st.p)}
+  if(a==='passer'){M.si=M.steps.length-1;return mNext()}
+  if(a==='autre'){const it=M.items[M.ii];const ids=on(CAT(it.cid).exos).filter(x=>x.id!==it.id&&!x.jauge).map(x=>x.id);if(!ids.length)return toast('Pas d\'autre exercice dans cette famille.');it.id=pick(ids);prepItem();stopVoice();breathRun++;render();playItem();return}
+  if(a==='xnext'){stopVoice();breathRun++;X.si++;render();playStep();return}
+  if(a==='xprev'){stopVoice();breathRun++;X.si--;render();playStep();return}
+  if(a==='xredire')return playStep();
+  if(a==='xautre'){const all=CATS().flatMap(c=>on(c.exos).map(x=>c.id+'/'+x.id)).filter(x=>x!==X.cid+'/'+X.exo.id);return go('exo',pick(all))}
+  if(a==='ics')return saveICS();
+});
+render();
+})();
+</script>
+</body>
+</html>
