@@ -130,6 +130,7 @@ input[type=time],input[type=date]{font:inherit;font-weight:800;min-height:52px;p
 .daynav b{flex:1;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;width:max-content;max-width:min(90vw,520px);text-align:center;z-index:9}
 @media (prefers-reduced-motion:reduce){.circle{transition:none!important}}
+.card.sujet{background:linear-gradient(135deg,#fff6d8,#ffe9a8);border:2px solid #d9a520}.card.sujet .say{font-size:1.25rem;font-weight:700;color:#5a3d00}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ function home(){const cs=CONS();if(tip&&!cs.includes(tip))tip=null;if(!tip&&cs.l
   '<div class="hero"><div class="deco" aria-hidden="true">🎄✨🫶</div><h1>Noël, et moi aussi</h1></div>'+
   '<p class="lede">'+greet()+(S.prenom?' '+esc(S.prenom):'')+' ! '+esc(T(TX('lede')))+(editMode?' <button class="eb" data-ed="txt:lede">✏️</button>':'')+'</p>'+
   (S.fem==null?welcome():'')+
-  compliceCard()+
+  sujetCard()+compliceCard()+
   '<button class="btn wide sos" data-go="action">🆘 Je n\'en peux plus : une action tout de suite</button>'+
   (tip?'<div class="card tip"><div class="lab">Le petit conseil</div><div class="t">'+esc(g(tip.c))+'</div><p>'+esc(T(tip.l))+'</p>'+
   '<div class="row">'+(vk(tip.l)?'<button class="btn small soft" data-act="tipsay">🔊 Écouter</button>':'')+'<button class="btn small soft" data-act="tipnext">Un autre conseil</button><button class="btn small soft" data-go="conseils">✏️ Mes conseils</button></div></div>':
@@ -287,7 +288,7 @@ function moment(){const it=M.items[M.ii],m=M.m;let h=topbar(true);
     '<div class="minor"><button class="btn small soft" data-act="autre">🔀 Un autre exercice</button><button class="btn small soft" data-act="passer">⏭ Passer</button></div></div>'}
   else{h+='<div class="card"><div class="big-emoji" aria-hidden="true">🌟</div><p class="say">'+esc(T(it.x))+'</p>';
     if(M.id==='blessure')h+='<div class="answer">'+esc(T(TX('aide')))+' <button class="eb" data-ed="txt:aide" aria-label="Modifier ce texte">✏️</button></div>';
-    if(M.id==='blessure'||M.id==='trop')h+='<div class="links" style="margin-bottom:12px"><button class="btn wide sos" data-go="action">🆘 Une action tout de suite</button><button class="btn wide soft" data-go="complice">🤞 Mes signes avec mon complice</button><button class="btn wide soft" data-fam="filtre">🪟 Mon filtre : mettre une vitre entre moi et les autres</button><button class="btn wide soft" data-go="sujets">💬 Un sujet léger pour changer d\'ambiance</button></div>';
+    if(M.id==='blessure'||M.id==='trop')h+=sujetCard()+'<div class="links" style="margin-bottom:12px"><button class="btn wide sos" data-go="action">🆘 Une action tout de suite</button><button class="btn wide soft" data-go="complice">🤞 Mes signes avec mon complice</button><button class="btn wide soft" data-fam="filtre">🪟 Mon filtre : mettre une vitre entre moi et les autres</button><button class="btn wide soft" data-go="sujets">💬 Un sujet léger pour changer d\'ambiance</button></div>';
     if(M.id==='matin')h+='<p><button class="btn wide soft" data-go="mots">💛 Mes mots doux pour bien commencer</button></p>';
     if(M.id==='soir')h+='<p><button class="btn wide" data-go="journal">✍️ Écrire mes émerveillements</button></p>';
     h+='<div class="row"><button class="btn" data-go="home">🏠 Accueil</button><button class="btn soft" data-mo="'+esc(M.id)+'">↻ Refaire autrement</button></div></div>'}
@@ -567,6 +568,7 @@ function compliceCard(){const nm=CPL(),sg=on(G('signes'))[0];
    '<p style="margin:0 0 .6rem">Le plus important avant la fête : choisir une personne de confiance et convenir de petits signes discrets.</p><button class="btn small" data-go="complice">Choisir mes personnes de confiance</button>')+'</div>'}
 function cMsg(nm){return (nm?nm+', p':'P')+'endant les fêtes, tu veux bien être mon complice ? 🤞\nSi je fais l\'un de ces signes, ça veut dire que j\'ai besoin de toi :\n'+on(G('signes')).map(x=>'• '+T(x)).join('\n')+'\nAlors tu peux :\n'+on(G('aides')).map(x=>'• '+T(x)).join('\n')+'\nMerci, ça me rassure beaucoup 💛'}
 function cShares(){return CPS().filter(x=>x.trim()).length?CPS().map((n,i)=>n.trim()?'<button class="btn" data-cshare="'+i+'">📤 Envoyer à '+esc(n.trim())+'</button>':'').join(''):'<button class="btn" data-cshare="-1">📤 Envoyer ou copier le message</button>'}
+function sujetCard(){const x=hl('sujets');return '<div class="card sujet"><h2 style="margin-bottom:.2rem">💬 Un sujet léger pour changer de conversation</h2><p class="sub" style="margin:0 0 .5rem">Un sujet lourd arrive ? Lancez cette question à voix haute.</p>'+(x?'<p class="say" style="margin:.2rem 0 .8rem">'+esc(T(x))+'</p>':'<p>Ajoutez vos sujets.</p>')+'<div class="row">'+(x?'<button class="btn small" data-next="sujets">🎲 Un autre sujet</button>':'')+'<button class="btn small soft" data-go="sujets">📋 Tous mes sujets · ✏️ modifier</button></div></div>'}
 function compliceView(){return topbar(true)+'<h1>Mes complices</h1>'+introP('complIntro')+'<div class="card form"><h2>Mes personnes de confiance</h2><p class="sub">Une, deux ou plus : ajoutez-en autant que vous voulez.</p>'+CPS().map((n,i)=>'<label for="cpl'+i+'">Personne de confiance '+(i+1)+' (son prénom)</label><div class="stepedit"><input type="text" id="cpl'+i+'" data-cpl="'+i+'" value="'+esc(n)+'" placeholder="Par exemple : ma sœur, mon mari, mon amie Claire…"><button class="eb del" data-cpldel="'+i+'" aria-label="Retirer cette personne">🗑</button></div>').join('')+
   '<button class="btn small soft" data-act="cpladd" style="margin-top:.4rem">＋ Ajouter une personne de confiance</button></div>'+
   '<div class="card"><h2>Nos petits signes</h2><p class="sub">Choisissez-en un ou deux, et convenez-en ensemble avant la fête.</p>'+listBlock('signes','Ajouter un signe','Signes d\'origine')+'</div>'+
@@ -578,7 +580,7 @@ function sujetsView(){return topbar(true)+'<h1>Des sujets légers</h1>'+introP('
   '<div class="card"><h2>Tous les sujets</h2>'+listBlock('sujets','Ajouter un sujet','Sujets d\'origine')+'</div>'}
 function motsView(){return topbar(true)+'<h1>Mes mots doux</h1>'+introP('complimentsIntro')+''+bigPick('compliments','💛 Un autre mot doux')+
   '<div class="card"><h2>Tous mes mots doux</h2>'+listBlock('compliments','Ajouter un mot doux','Mots d\'origine')+'</div>'}
-function actionView(){return topbar(true)+'<h1>Je n\'en peux plus</h1>'+introP('actionsIntro')+''+bigPick('actions','🔀 Une autre action')+
+function actionView(){return topbar(true)+'<h1>Je n\'en peux plus</h1>'+introP('actionsIntro')+''+bigPick('actions','🔀 Une autre action')+sujetCard()+
   '<div class="links" style="margin-bottom:14px"><button class="btn wide soft" data-go="complice">🤞 Faire mon signe à mon complice</button><button class="btn wide soft" data-mo="trop">🎧 Redescendre : trop de bruit, trop de monde</button><button class="btn wide soft" data-go="mots">💛 Me lire un mot doux</button></div>'+
   '<div class="card"><h2>Toutes mes actions</h2>'+listBlock('actions','Ajouter une action','Actions d\'origine')+'</div>'}
 /* ---------- Réglages ---------- */
