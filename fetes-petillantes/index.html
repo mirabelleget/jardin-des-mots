@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nos fêtes pétillantes</title>
+<meta name="claude:search" content="Petite appli familiale pour les fêtes de fin d année avec un enfant très remuant. On tire au sort une activité selon le besoin de l enfant, on organise un relais des adultes, on trouve des missions de générosité et des questions à poser aux grands-parents. Fond bleu nuit avec feux d artifice dorés, roses et turquoise.">
+<meta name="description" content="Petite appli gratuite pour les fêtes avec un enfant « feu d'artifice » (qui bouge beaucoup) : relais des adultes, idées de jeux, missions de générosité, questions aux grands-parents. Juliette Rigaut, psychomotricienne.">
+<meta name="theme-color" content="#12324a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fêtes pétillantes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--nuit:#12324a;--nuit2:#0b1f30;--creme:#fbf6ee;--or:#f2c867;--rose:#e0789a;--rosep:#fbe1ea;--turq:#4fb3b0;--turqp:#dff3f1;--ink:#1d2f3d;--gris:#5d6b77}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+html{background:#0b1f30}
+body{font:18px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% -10%,#1f5878,var(--nuit) 45%,var(--nuit2));background-attachment:fixed;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ciel{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.6px 1.6px at 30px 40px,#fff8,transparent),radial-gradient(1.4px 1.4px at 160px 110px,#fff6,transparent),radial-gradient(1.2px 1.2px at 90px 190px,#fff7,transparent);background-size:230px 250px}
+.bouquet{position:fixed;width:180px;height:180px;pointer-events:none;opacity:.32;background:repeating-conic-gradient(from 0deg,var(--c) 0 2deg,transparent 2deg 15deg);-webkit-mask:radial-gradient(circle,transparent 26%,#000 28%,#000 60%,transparent 62%);mask:radial-gradient(circle,transparent 26%,#000 28%,#000 60%,transparent 62%)}
+.b1{--c:#f2c867;top:-50px;left:-50px}.b2{--c:#e0789a;top:60px;right:-70px;width:150px;height:150px}.b3{--c:#4fb3b0;bottom:-60px;right:-40px}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 30px;position:relative}
+h1{font-family:"Baloo 2",Nunito,sans-serif;color:#fff;font-size:clamp(34px,9vw,50px);line-height:1;margin:14px 0 4px;text-align:center}
+h1 span{color:var(--or)}
+h2{font-family:"Baloo 2",Nunito,sans-serif;color:var(--nuit);font-size:27px;line-height:1.1;margin:0 0 6px}
+h3{font-family:"Baloo 2",Nunito,sans-serif;color:var(--nuit);font-size:21px;line-height:1.15;margin:14px 0 6px}
+.sous{color:#cfe6f2;text-align:center;margin:0 0 14px}
+.bloc{background:var(--creme);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px #0004}
+.btn{font:inherit;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;cursor:pointer;background:var(--nuit);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn.or{background:var(--or);color:var(--nuit)}.btn.rose{background:var(--rose)}.btn.turq{background:var(--turq);color:#08323a}
+.btn.clair{background:#e8eef3;color:var(--nuit)}.btn.petit{min-height:40px;padding:5px 11px;font-size:15px;border-radius:11px}
+.btn.lien{background:none;color:var(--nuit);text-decoration:underline;padding:6px;min-height:36px}
+.btn.large{width:100%}
+.btn.geant{width:100%;min-height:86px;font-size:22px;font-family:"Baloo 2",Nunito,sans-serif;border-radius:22px;background:linear-gradient(135deg,var(--or),#f5a35c);color:var(--nuit);box-shadow:0 6px 0 #b87b2c}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:600px){.tuiles{grid-template-columns:1fr 1fr 1fr}}
+.tuile{font:inherit;border:0;border-radius:18px;background:var(--creme);padding:14px 10px;cursor:pointer;text-align:center;color:var(--nuit);font-weight:800;box-shadow:0 4px 0 #0003;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}
+.tuile .e{font-size:34px}
+.tuile small{font-weight:400;color:var(--gris);font-size:14px}
+.bandeau{background:var(--turqp);border-left:6px solid var(--turq);border-radius:14px;padding:10px 12px;margin:10px 0;cursor:pointer}
+.bandeau b{color:#0b5d5a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{font:inherit;font-size:16px;border:2px solid #cdd9e2;background:#fff;color:var(--nuit);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;min-height:44px}
+.chip.on{background:var(--nuit);border-color:var(--nuit);color:#fff}
+.carte{background:#fff;border-radius:22px;padding:18px;border:3px solid var(--or);box-shadow:0 8px 22px #0003;margin:12px 0;text-align:center}
+.carte .gros{font-size:54px;line-height:1}
+.carte .titre{font-family:"Baloo 2",Nunito,sans-serif;font-size:26px;line-height:1.15;color:var(--nuit);margin:8px 0 6px}
+.carte p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.tag{font-size:13px;font-weight:800;background:var(--rosep);color:#8e2f52;border-radius:999px;padding:2px 10px}
+.tag.t{background:var(--turqp);color:#0b5d5a}.tag.o{background:#fdf0cc;color:#7a5a10}
+.item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 6px #0001;display:flex;gap:10px;align-items:flex-start}
+.item .txt{flex:1;overflow-wrap:break-word}
+.item .txt b{display:block;line-height:1.25}
+.item .txt small{display:block;color:var(--gris);font-size:15px;white-space:pre-wrap}
+.item .act{display:flex;gap:6px;flex:none}
+.ib{font:inherit;border:0;background:#e8eef3;color:var(--nuit);border-radius:10px;width:42px;height:42px;cursor:pointer;font-size:18px;font-weight:800}
+.ib.moins{background:#fde4e4;color:#a33}
+.ajout{font:inherit;width:100%;border:2px dashed #9fb3c2;background:transparent;color:var(--nuit);border-radius:14px;min-height:48px;font-weight:800;cursor:pointer;margin-top:6px}
+.form{background:#fff;border:3px solid var(--turq);border-radius:16px;padding:12px;margin:8px 0}
+.form label{font-weight:800;display:block;margin-top:8px;font-size:15px}
+input,textarea,select{width:100%;font:16px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid #cdd9e2;margin-top:4px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+input[type=checkbox]{width:26px;height:26px;margin:0;vertical-align:middle}
+.coche{display:flex;gap:10px;align-items:center}
+.retires{margin-top:10px;font-size:15px}
+.retires summary{cursor:pointer;font-weight:800;color:var(--gris);padding:6px 0}
+.intro{position:relative;background:#fff;border-radius:14px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.intro .ib{position:absolute;top:6px;right:6px;width:36px;height:36px;font-size:15px}
+.intro p{margin:0;padding-right:40px}
+.groupe{border-top:2px solid #e3e9ee;margin-top:14px;padding-top:6px}
+.groupe .entete{display:flex;align-items:center;gap:8px}
+.groupe .entete h3{flex:1;margin:6px 0}
+.relais .h{display:block;font-weight:800;color:#0b6b67;font-size:15px}
+.item.maintenant{outline:4px solid var(--or);outline-offset:1px}
+.fait b{text-decoration:line-through;color:var(--gris)}
+.retour{position:sticky;top:0;z-index:3;padding:8px 0 4px}
+.sig{background:#ffffff12;border:2px solid #f2c86788;color:#e9f2f8;border-radius:14px;padding:10px 14px;font-size:15px;margin-top:22px;text-align:center}
+.sig b{color:#fff}
+.vue{display:none}.vue.on{display:block}
+.bocal{display:flex;align-items:center;gap:10px;justify-content:center;color:#fff;font-weight:800;margin:6px 0 12px;flex-wrap:wrap}
+.bocal .n{font:800 30px "Baloo 2",Nunito,sans-serif;color:var(--or)}
+.tour{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,#1f5878,var(--nuit2));display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+.tour.on{display:flex}
+.tour .gros{font:800 clamp(30px,8vw,56px)/1.1 "Baloo 2",Nunito,sans-serif;margin:10px 0}
+.minu{font:800 clamp(64px,22vw,120px)/1 "Baloo 2",Nunito,sans-serif;color:var(--or)}
+canvas#feu{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--nuit);padding:12px 18px;border-radius:14px;z-index:40;display:none;font-weight:800;max-width:90vw;text-align:center;box-shadow:0 6px 18px #0005}
+.petitTxt{font-size:15px;color:var(--gris)}
+.install ol{padding-left:22px;margin:6px 0}.install li{margin:5px 0}
+.install details{border:2px solid #cdd9e2;border-radius:14px;padding:6px 12px;margin-top:8px;background:#fff}.install summary{font-weight:800;cursor:pointer;padding:6px 0}
+.alerte{background:#fff4d6;border-left:6px solid var(--or);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px}
+</style></head><body>
+<div class="ciel"></div><div class="bouquet b1"></div><div class="bouquet b2"></div><div class="bouquet b3"></div>
+<canvas id="feu"></canvas>
+<main class="wrap" id="app"></main>
+<div class="tour" id="tour"></div>
+<div class="toast" id="toast"></div>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+<script>
+/* ===================== Contenu de départ (tout est modifiable dans l'appli) ===================== */
+const DEF = {
+ prenom:"", ext:"jardin", besoin:"bouger", qui:"tous", etincelles:0,
+ txt:{
+  accueil:"Certains enfants sont de vrais petits feux d'artifice : ils bougent, ils pétillent, ils débordent. Pendant les fêtes, avec le bruit, le monde et l'attente, ça peut exploser. Cette appli aide toute la famille à le garder en tête, à lui proposer la bonne activité au bon moment et à le faire participer.",
+  relais:"L'enfant a besoin qu'un adulte pense à lui en permanence, même sans jouer avec lui. On se partage les heures : pendant son créneau, l'adulte « a l'enfant en tête ». Les autres peuvent profiter de la fête.",
+  idees:"Toutes les idées que l'appli peut tirer au sort. Ajoutez celles de votre famille, retirez celles qui ne marchent pas chez vous.",
+  questions:"L'enfant devient le reporter de la famille : il va poser une question à un grand, écoute la réponse, puis revient la raconter. Il bouge, il écoute, il fait plaisir.",
+  cadeaux:"Le moment des cadeaux est le plus explosif de la fête. On le transforme en moment où il agit et où il pense aux autres.",
+  table:"Un adulte référent est à côté de lui à table. Il l'aide à faire attention à ce qu'il mange, surtout les plats un peu exceptionnels qu'il ne connaît pas.",
+  prep:"À préparer quelques jours avant, ou le matin de la fête. Cochez au fur et à mesure.",
+  parents:"Pourquoi ces conseils marchent, en quelques mots."
+ },
+ cats:[
+  {id:"dehors",t:"Dehors : courir, se dépenser",e:"🌳"},
+  {id:"bouger",t:"Bouger dedans (sans rien casser)",e:"🤸"},
+  {id:"seul",t:"Jeux tout seul",e:"🧩"},
+  {id:"deux",t:"Jeux à deux",e:"👫"},
+  {id:"adulte",t:"Avec un adulte, sur un petit temps",e:"🤝"},
+  {id:"tuteur",t:"Avec un grand cousin tuteur",e:"🌟"},
+  {id:"calme",t:"Se poser, redescendre",e:"🫧"},
+  {id:"participer",t:"Participer, rendre service",e:"💛"}
+ ],
+ idees:[
+  ["dehors","Le tour du jardin chronométré","« Fais le tour du jardin, je compte ! » Puis il essaie de battre son record. 3 ou 4 tours suffisent souvent à faire redescendre la pression.","adulte","bouger",1,5],
+  ["dehors","Foot ou tirs au but","Avec un cousin ou un adulte. On compte les buts, on change de goal à chaque but.","deux","bouger",1,15],
+  ["dehors","Ballon contre le mur","20 passes contre le mur sans faire tomber le ballon. Puis avec la main gauche, puis avec le pied.","seul","bouger",1,10],
+  ["dehors","Chasse aux trésors du jardin","Trouver une pomme de pin, une feuille, un caillou bien rond, une branche en Y et quelque chose de rouge.","seul","bouger",1,10],
+  ["dehors","Marelle à la craie","On dessine la marelle sur la terrasse, puis il saute à cloche-pied sans toucher les traits.","seul","bouger",1,10],
+  ["dehors","La promenade des lumières","Petite marche en famille après le repas. Sa mission : compter les maisons décorées ou les sapins illuminés.","groupe","bouger",1,20],
+  ["dehors","Sauts de grenouille jusqu'à l'arbre","Course de grenouilles ou de brouettes (un tient les jambes, l'autre marche sur les mains).","deux","bouger",1,5],
+  ["bouger","Le sol est de la lave","Un parcours de coussins : il saute de coussin en coussin sans toucher le sol.","seul","bouger",0,5],
+  ["bouger","Les statues musicales","On danse ; quand la musique s'arrête, tout le monde devient statue. Le plus immobile choisit la musique suivante.","groupe","bouger",0,5],
+  ["bouger","Le déménageur","Porter des choses lourdes calme le corps : packs d'eau, bûches, sacs de papiers cadeaux, chaises à installer.","seul","bouger",0,5],
+  ["bouger","Défi 10-10-10","10 sauts de grenouille, 10 pompes contre le mur, 10 secondes en équilibre sur un pied. On recommence de l'autre côté.","seul","bouger",0,3],
+  ["bouger","Jacques a dit","Avec un adulte : « Jacques a dit touche ton nez… saute… lève un bras. » Écouter avant de bouger, c'est déjà se maîtriser.","adulte","bouger",0,5],
+  ["bouger","La course d'escargots","Traverser la pièce le plus LENTEMENT possible. Celui qui arrive le dernier a gagné.","deux","bouger",0,3],
+  ["bouger","Le rouleau de printemps","Il s'allonge sur une couverture, on l'enroule bien serré (la tête dehors) puis on le déroule. La pression profonde apaise.","adulte","bouger",0,5],
+  ["seul","Pâte à modeler","Faire un petit sapin, un bonhomme de neige ou un plat de fête pour la dînette.","seul","poser",0,15],
+  ["seul","Perles à enfiler","Un bracelet ou une guirlande de perles, à offrir à quelqu'un de la fête.","seul","poser",0,15],
+  ["seul","Puzzle","Un puzzle à sa taille, posé sur un plateau pour pouvoir le déplacer.","seul","poser",0,15],
+  ["seul","Lego ou Kapla","Construire la plus haute tour possible, ou la maison de la fête.","seul","poser",0,20],
+  ["seul","Coloriage de mandalas","Des mandalas de Noël, avec des feutres neufs sortis pour l'occasion.","seul","poser",0,15],
+  ["seul","Cherche et trouve","Une liste d'objets à trouver dans la maison : une boule rouge, une étoile, quelque chose de doux, une cuillère…","seul","bouger",0,10],
+  ["seul","Un livre et un casque","Un livre ou une histoire audio avec une musique douce dans le casque : le bruit de la fête baisse d'un coup.","seul","poser",0,15],
+  ["seul","La tour de gobelets","Empiler des gobelets en plastique le plus haut possible, puis les ranger en pyramide.","seul","poser",0,10],
+  ["deux","Puissance 4, Dobble ou mémory","Un jeu de société rapide avec un cousin ou une cousine.","deux","poser",0,10],
+  ["deux","Le jeu du miroir","Face à face, l'un fait des gestes lents, l'autre l'imite comme dans un miroir. On change de rôle.","deux","poser",0,5],
+  ["deux","Le dessin dans le dos","On dessine avec le doigt une forme dans le dos de l'autre (rond, maison, cœur), il doit deviner.","deux","poser",0,5],
+  ["deux","La cabane sous la table","Avec des draps et des coussins, à deux, puis on s'y installe avec un livre.","deux","poser",0,20],
+  ["deux","Pierre-feuille-ciseaux en 10 manches","On compte les points sur une feuille. Le gagnant choisit le jeu suivant.","deux","bouger",0,5],
+  ["adulte","Une partie de cartes","Bataille, Uno ou memory avec un adulte : une seule partie, puis on change.","adulte","poser",0,10],
+  ["adulte","La pizza dans le dos","Massage du dos : on étale la pâte, on met la sauce, le fromage, les olives… et on enfourne (on frotte pour réchauffer).","adulte","poser",0,5],
+  ["adulte","Une histoire lue","Il choisit un livre, il s'installe contre l'adulte. Un seul livre, puis une mission.","adulte","poser",0,10],
+  ["adulte","Le bonhomme de neige qui fond","Debout bien raide comme un bonhomme de neige… le soleil arrive, il fond doucement jusqu'au sol.","adulte","poser",0,3],
+  ["tuteur","Le tour de magie","Le grand cousin lui apprend un tour de cartes ou de magie, qu'il montrera ensuite à toute la famille.","deux","poser",0,15],
+  ["tuteur","Le petit spectacle","Avec le grand cousin, il prépare une chanson, une danse ou une blague pour le dessert.","deux","participer",0,20],
+  ["tuteur","La chasse au trésor des grands","Le grand cache 5 objets, il les cherche avec des indices « chaud, froid ».","deux","bouger",0,15],
+  ["calme","La boîte « rien que pour moi »","Ses jeux à lui, sortis seulement ce jour-là, dans un coin un peu à l'écart.","seul","poser",0,15],
+  ["calme","Le coin calme","Un plaid, un coussin, un casque : il a le droit d'y aller quand il veut, sans que ce soit une punition.","seul","poser",0,10],
+  ["calme","Souffler sur le chocolat chaud","Les mains en bol, on souffle tout doucement sur un chocolat chaud imaginaire, 5 fois, sans le renverser.","adulte","poser",0,2],
+  ["calme","5-4-3-2-1","Trouver 5 choses qu'il voit, 4 qu'il entend, 3 qu'il peut toucher, 2 qu'il sent, 1 qu'il goûte.","adulte","poser",0,3],
+  ["calme","Le câlin de la couverture","Se faire tout petit sous une couverture épaisse, bien serré, et compter jusqu'à 20 tout bas.","seul","poser",0,3],
+  ["participer","Le serveur des bulles","Servir l'eau ou le jus à chaque invité, en demandant « Tu veux de l'eau ? »","seul","participer",0,10],
+  ["participer","Les marque-places","Écrire ou dessiner le prénom de chacun et les poser sur la table.","seul","participer",0,15],
+  ["participer","Mettre la table","Compter les invités, puis poser assiettes, verres et serviettes. Compter, c'est aussi penser à chacun.","seul","participer",0,10],
+  ["participer","Le portier","Accueillir chaque invité à la porte, dire bonjour et prendre les manteaux.","seul","participer",0,10],
+  ["participer","Le plateau de l'apéritif","Passer le plateau à chacun, en commençant par le plus âgé.","seul","participer",0,10],
+  ["participer","Le photographe officiel","5 photos de la famille avec le téléphone d'un adulte : une de chaque groupe, une de Mamie, une de la table.","seul","participer",0,10],
+  ["participer","Le menu de la fête","Dessiner ou écrire le menu sur une grande feuille, à afficher au mur.","seul","participer",0,15],
+  ["participer","Un dessin pour quelqu'un","Faire un dessin et l'offrir à une personne de la fête en lui disant pourquoi.","seul","participer",0,15],
+  ["participer","Un compliment pour chacun","Aller dire un mot gentil à chaque personne de la fête : « J'aime bien ton pull », « Tu cuisines bien ».","seul","participer",0,10],
+  ["participer","L'aide-cuisinier","Mélanger, éplucher, décorer la bûche ou les toasts avec un adulte.","adulte","participer",0,15],
+  ["participer","Débarrasser assiette par assiette","Une assiette à la fois jusqu'à la cuisine : il bouge, il aide, il est remercié.","seul","participer",0,5],
+  ["participer","Rentrer le bois ou les courses","Avec un adulte, aller chercher les bûches ou rapporter les sacs de la voiture.","adulte","participer",1,10]
+ ],
+ relais:[
+  {de:"12:00",a:"13:00",qui:"Papa",n:""},
+  {de:"13:00",a:"14:00",qui:"Mamie",n:""},
+  {de:"14:00",a:"15:00",qui:"Tonton Paul",n:""},
+  {de:"15:00",a:"15:30",qui:"Léa, 13 ans, tutrice",n:"Papa reste joignable"},
+  {de:"15:30",a:"16:30",qui:"Maman",n:""}
+ ],
+ entete:["Savoir où il est et ce qu'il fait","Penser à la faim, la soif, le pipi, le besoin de bouger","Un regard, un mot, un pouce levé de temps en temps","Proposer une action dès que ça commence à monter","Au changement, le dire à voix haute : « Maintenant, c'est moi qui pense à toi »"],
+ questions:[
+  ["À quoi tu jouais quand tu avais mon âge ?","Ton enfance"],
+  ["Comment c'était, l'école, quand tu étais petit(e) ?","Ton enfance"],
+  ["Quelle a été ta plus grosse bêtise ?","Ton enfance"],
+  ["Quel était ton jouet préféré ?","Ton enfance"],
+  ["Comment c'était Noël quand tu étais petit(e) ? Qu'est-ce que tu as eu comme cadeau ?","Les Noëls d'avant"],
+  ["Qu'est-ce qu'on mangeait aux fêtes, avant ?","Les Noëls d'avant"],
+  ["Comment s'appelaient ton papa et ta maman ? Quel métier ils faisaient ?","La famille"],
+  ["Tu te souviens de ta grand-mère (mon arrière-arrière-grand-mère) ? Elle était comment ?","La famille"],
+  ["Et mon arrière-grand-mère, elle aimait faire quoi ?","La famille"],
+  ["Où habitait la famille quand tu étais petit(e) ?","La famille"],
+  ["Comment tu as rencontré Papi (ou Mamie) ?","La famille"],
+  ["Quel métier tu as fait ? Qu'est-ce que tu aimais dedans ?","Ta vie"],
+  ["Quel a été le plus beau jour de ta vie ?","Ta vie"],
+  ["Tu peux m'apprendre une chanson ou un jeu de ton enfance ?","Ta vie"],
+  ["Qu'est-ce qui te rendait fier(e) quand tu étais enfant ?","Ta vie"]
+ ],
+ cadeaux:[
+  ["C'est lui le lutin","Avant d'ouvrir les siens, il distribue les cadeaux à chacun. Il lit les prénoms ou demande « C'est pour qui ? »."],
+  ["Un à la fois, chacun son tour","On ouvre à tour de rôle, pas tous en même temps. Attendre son tour, ça s'entraîne, et c'est plus joyeux."],
+  ["Il regarde ce que les autres ont eu","« Qu'est-ce que Mamie a eu ? Tu crois que ça lui fait plaisir ? » Il s'intéresse au cadeau des autres."],
+  ["Merci en regardant la personne","Il dit merci en regardant celui qui offre, puis un petit mot gentil."],
+  ["Le jeu « Qui a eu quoi ? »","Après le déballage, petit quiz : il se souvient de ce que chacun a reçu."],
+  ["Le roi des papiers","Mission : ramasser tous les papiers cadeaux dans un grand sac. Il bouge et il aide."],
+  ["Garder un cadeau pour demain","S'il y en a beaucoup, on en garde un ou deux pour le lendemain : moins d'excitation, plus de plaisir."]
+ ],
+ tableQ:["Tu aimes ? Qu'est-ce que tu en penses ?","C'est mou ou c'est dur ? Croquant, fondant, crémeux ?","C'est chaud ou c'est froid ?","C'est sucré, salé, acide ou un peu amer ?","Ça sent quoi ? Ferme les yeux pour deviner.","Tu en avais déjà mangé ? Ça ressemble à quoi ?","Quelle note tu lui donnes, sur 5 étoiles ?"],
+ tableA:[
+  ["Un adulte référent à côté de lui","Il goûte avec lui, lui pose les questions, le félicite quand il essaie."],
+  ["Prévenir avant les longs moments","« Là, on reste à table le temps de l'entrée, puis tu pourras aller chercher le pain. »"],
+  ["Des missions entre deux plats","Aller chercher le pain, apporter le plat, servir l'eau : il peut se lever pour aider."],
+  ["Le droit de sortir de table","Entre deux plats, il peut aller courir ou jouer 10 minutes, puis revenir pour le plat suivant."],
+  ["Une petite portion pour goûter","Pour les plats exceptionnels : une petite cuillère pour découvrir, sans obligation de finir."]
+ ],
+ prep:[
+  "Choisir les adultes du relais et leurs heures (écran « Le relais »)",
+  "Préparer la boîte « rien que pour moi » (jeux tout seul, sortis seulement ce jour-là)",
+  "Prévoir 2 ou 3 jeux à deux et un jeu à faire avec un adulte",
+  "Repérer un coin calme : plaid, coussin, casque",
+  "Prévoir un ballon et repérer le jardin ou le parc le plus proche",
+  "Expliquer le programme le matin : qui vient, ce qu'on va faire, combien de temps à table",
+  "Lui confier 2 ou 3 missions (lutin des cadeaux, marque-places, serveur)",
+  "Repérer un grand cousin responsable qui accepte d'être tuteur un moment",
+  "Garder des repères : un temps calme, un coucher pas trop décalé",
+  "Préparer 2 ou 3 questions à poser aux grands-parents"
+ ],
+ parents:[
+  ["Ce qu'on sait","Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) touche environ 5 % des enfants (DSM-5, Haute Autorité de santé 2024). Il associe difficultés d'attention, agitation motrice et impulsivité. Beaucoup d'autres enfants, sans diagnostic, sont aussi de vrais « feux d'artifice » : très toniques, très réactifs. L'appli ne pose aucun diagnostic. Si vous vous posez des questions, parlez-en à votre médecin."],
+  ["Pourquoi les fêtes font monter la pression","Bruit, monde, lumières, horaires décalés, longues attentes à table, cadeaux : le système nerveux reçoit beaucoup plus d'informations que d'habitude. Un enfant qui a déjà du mal à filtrer et à freiner déborde plus vite : excitation, crise, besoin d'attention en continu."],
+  ["Être « tenu en tête » rassure","Le pédiatre et psychanalyste Winnicott parlait de « holding » : l'enfant se sent exister et contenu quand un adulte pense à lui. On parle aussi de co-régulation : l'enfant s'appuie sur le calme et l'attention d'un adulte pour se réguler. Un adulte disponible psychiquement, même à distance, évite qu'il réclame en permanence."],
+  ["Le corps d'abord","Bouger, porter du lourd, sauter, courir dehors : le mouvement et les appuis profonds aident le cerveau à se réorganiser. Les études montrent qu'une activité physique courte améliore ensuite l'attention et le contrôle de soi chez les enfants avec TDAH. En psychomotricité, on part toujours du corps."],
+  ["Participer, plutôt que subir","Donner une mission (servir, distribuer, accueillir, interviewer Mamie) transforme l'agitation en action utile. L'enfant est valorisé, il tourne son attention vers les autres et il apprend la générosité. C'est aussi une façon de transmettre l'histoire familiale."],
+  ["Un plan prêt à l'avance","Quand ça monte, on n'a pas le temps de réfléchir. Une liste d'activités préparée (seul, à deux, avec un adulte, dehors) permet de proposer tout de suite autre chose, avant la crise."]
+ ]
+};
+
+/* ===================== Données et sauvegarde ===================== */
+const CLE="fetesPetillantes.v1";
+let uid=Date.now()%100000;const nid=()=>"i"+(uid++).toString(36);
+function fabrique(){
+ const d=JSON.parse(JSON.stringify(DEF));
+ d.cats=d.cats.map(c=>({...c}));
+ d.idees=d.idees.map(a=>({id:nid(),cat:a[0],t:a[1],d:a[2],qui:a[3],besoin:a[4],dehors:!!a[5],min:a[6]}));
+ d.relais=d.relais.map(r=>({id:nid(),...r}));
+ d.entete=d.entete.map(t=>({id:nid(),t}));
+ d.questions=d.questions.map(a=>({id:nid(),t:a[0],d:a[1]}));
+ d.cadeaux=d.cadeaux.map(a=>({id:nid(),t:a[0],d:a[1]}));
+ d.tableQ=d.tableQ.map(t=>({id:nid(),t}));
+ d.tableA=d.tableA.map(a=>({id:nid(),t:a[0],d:a[1]}));
+ d.prep=d.prep.map(t=>({id:nid(),t,ok:false}));
+ d.parents=d.parents.map(a=>({id:nid(),t:a[0],d:a[1]}));
+ d.ret={};return d;
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){S=null}
+if(!S||!S.idees){S=fabrique()}
+S.ret=S.ret||{};
+function sauve(){try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
+
+/* ===================== Outils ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=()=>S.prenom.trim()||"l'enfant";
+const Pmaj=()=>S.prenom.trim()||"L'enfant";
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)}
+const QUI={seul:"Tout seul",deux:"À deux",adulte:"Avec un adulte",groupe:"En groupe"};
+const BES={bouger:"Se dépenser",poser:"Se poser",participer:"Participer"};
+const hm=s=>{const[h,m]=(s||"0:0").split(":").map(Number);return h*60+(m||0)};
+const fh=s=>{if(!s)return"";const[h,m]=s.split(":");return (+h)+" h"+(m&&m!=="00"?" "+m:"")};
+
+/* ===================== Listes modifiables ===================== */
+/* Chaque liste : champs du formulaire. */
+const LISTES={
+ cats:{nom:"catégorie",champs:[["e","Émoji","in"],["t","Nom de la catégorie","in"]]},
+ idees:{nom:"idée",champs:[["t","Nom de l'idée","in"],["d","Comment faire","ta"],["cat","Catégorie","cat"],["qui","Avec qui","qui"],["besoin","Pour","besoin"],["min","Durée (minutes)","num"],["dehors","Il faut un extérieur","chk"]]},
+ relais:{nom:"créneau",champs:[["de","De","time"],["a","À","time"],["qui","Qui a l'enfant en tête","in"],["n","Petite note (facultatif)","in"]]},
+ entete:{nom:"point",champs:[["t","Avoir l'enfant en tête, c'est…","ta"]]},
+ questions:{nom:"question",champs:[["t","La question","ta"],["d","Thème","in"]]},
+ cadeaux:{nom:"étape",champs:[["t","L'étape","in"],["d","Explication","ta"]]},
+ tableQ:{nom:"question",champs:[["t","La question de l'adulte référent","ta"]]},
+ tableA:{nom:"astuce",champs:[["t","L'astuce","in"],["d","Explication","ta"]]},
+ prep:{nom:"chose à préparer",champs:[["t","À préparer","ta"]]},
+ parents:{nom:"paragraphe",champs:[["t","Titre","in"],["d","Texte","ta"]]}
+};
+let ED=null; /* {k:liste, id:id|"new", pre:{...valeurs par défaut}} ou {txt:clé} */
+let CONF=null; /* confirmation en ligne */
+
+function formHTML(k,it){
+ const L=LISTES[k];let h=`<div class="form" id="formEd">`;
+ for(const[c,lab,ty] of L.champs){
+  const v=it?it[c]:(ED.pre&&ED.pre[c]!==undefined?ED.pre[c]:"");
+  if(ty==="in")h+=`<label>${lab}<input data-c="${c}" value="${esc(v)}"></label>`;
+  else if(ty==="ta")h+=`<label>${lab}<textarea data-c="${c}">${esc(v)}</textarea></label>`;
+  else if(ty==="num")h+=`<label>${lab}<input data-c="${c}" type="number" min="1" max="120" inputmode="numeric" value="${esc(v||5)}"></label>`;
+  else if(ty==="time")h+=`<label>${lab}<input data-c="${c}" type="time" value="${esc(v)}"></label>`;
+  else if(ty==="chk")h+=`<label class="coche"><input data-c="${c}" type="checkbox" ${v?"checked":""}> ${lab}</label>`;
+  else{
+   const opts=ty==="cat"?S.cats.map(x=>[x.id,x.e+" "+x.t]):Object.entries(ty==="qui"?QUI:BES);
+   h+=`<label>${lab}<select data-c="${c}">${opts.map(([a,b])=>`<option value="${a}" ${a===v?"selected":""}>${esc(b)}</option>`).join("")}</select></label>`;
+  }
+ }
+ h+=`<div class="row" style="margin-top:10px"><button class="btn turq" data-a="edOk">✓ Enregistrer</button><button class="btn clair" data-a="edNon">Annuler</button></div></div>`;
+ return h;
+}
+function lireForm(k,it){
+ for(const el of document.querySelectorAll("#formEd [data-c]")){
+  const c=el.dataset.c;
+  it[c]=el.type==="checkbox"?el.checked:(el.type==="number"?Math.max(1,+el.value||5):el.value.trim());
+ }
+ return it;
+}
+/* Affiche une liste avec ✏ / − / ＋ et la zone « retirés » */
+function liste(k,rendu,opt={}){
+ let h="";const arr=S[k];
+ for(const it of arr.filter(opt.filtre||(()=>true))){
+  if(ED&&ED.k===k&&ED.id===it.id){h+=formHTML(k,it);continue}
+  h+=`<div class="item ${opt.cls?opt.cls(it):""}">${rendu(it)}<div class="act"><button class="ib" data-a="ed" data-k="${k}" data-id="${it.id}" aria-label="Modifier">✏</button><button class="ib moins" data-a="rm" data-k="${k}" data-id="${it.id}" aria-label="Retirer">−</button></div></div>`;
+ }
+ if(ED&&ED.k===k&&ED.id==="new"&&(!opt.preKey||ED.preKey===opt.preKey))h+=formHTML(k,null);
+ else h+=`<button class="ajout" data-a="add" data-k="${k}" ${opt.pre?`data-pre='${esc(JSON.stringify(opt.pre))}'`:""} ${opt.preKey?`data-pk="${opt.preKey}"`:""}>＋ Ajouter ${opt.ajout||("un"+(/^(idée|question|étape|astuce|chose)/.test(LISTES[k].nom)?"e ":" ")+LISTES[k].nom)}</button>`;
+ if(!opt.sansRetires){
+  const r=(S.ret[k]||[]).filter(opt.filtreRet||opt.filtre||(()=>true));
+  if(r.length)h+=`<details class="retires"><summary>Retirés (${r.length}) : les remettre ?</summary>${r.map(it=>`<div class="item"><div class="txt"><b>${esc(it.t||it.qui||"")}</b></div><div class="act"><button class="btn petit clair" data-a="remet" data-k="${k}" data-id="${it.id}">↩ Remettre</button></div></div>`).join("")}</details>`;
+ }
+ return h;
+}
+function intro(cle){
+ if(ED&&ED.txt===cle)return `<div class="form" id="formTxt"><label>Texte<textarea id="txtEd" style="min-height:130px">${esc(S.txt[cle])}</textarea></label><div class="row" style="margin-top:8px"><button class="btn turq" data-a="txtOk" data-t="${cle}">✓ Enregistrer</button><button class="btn clair" data-a="edNon">Annuler</button><button class="btn lien" data-a="txtDef" data-t="${cle}">Texte d'origine</button></div></div>`;
+ if(!S.txt[cle])return `<button class="ajout" data-a="txtEd" data-t="${cle}">＋ Ajouter un texte d'explication</button>`;
+ return `<div class="intro"><p>${esc(S.txt[cle])}</p><button class="ib" data-a="txtEd" data-t="${cle}" aria-label="Modifier le texte">✏</button></div>`;
+}
+
+/* ===================== Écrans ===================== */
+let VUE="accueil";let TIRAGE=null;let FILTRE_CAT=null;
+const SIG=`<div class="sig"><b>Juliette Rigaut</b>, psychomotricienne<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>06 62 16 69 25</div>`;
+const RETOUR=`<div class="retour"><button class="btn clair petit" data-a="vue" data-v="accueil">← Accueil</button></div>`;
+
+function relaisMaintenant(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes();
+ return S.relais.find(r=>{const a=hm(r.de),b=hm(r.a);return b>a?m>=a&&m<b:(m>=a||m<b)});
+}
+function vAccueil(){
+ const r=relaisMaintenant();
+ let h=`<h1>Nos fêtes <span>pétillantes</span></h1><p class="sous">Pour les enfants feux d'artifice… et toute la famille</p>`;
+ h+=`<div class="bocal">✨ Étincelles de ${esc(P())} : <span class="n">${S.etincelles}</span> <button class="btn petit clair" data-a="etinc">＋ 1</button>${S.etincelles?`<button class="btn petit clair" data-a="etincMoins">− 1</button>`:""}</div>`;
+ h+=`<button class="btn geant" data-a="vue" data-v="tirage">🎆 Ça pétille ! Une idée tout de suite</button>`;
+ h+=`<div class="bandeau" data-a="vue" data-v="relais">${r?`🕐 Maintenant, c'est <b>${esc(r.qui)}</b> qui a ${esc(P())} en tête, jusqu'à ${fh(r.a)}.`:`🕐 <b>Le relais des adultes</b> : qui a ${esc(P())} en tête ? Touchez ici pour faire le planning.`}</div>`;
+ h+=`<div class="tuiles">
+  <button class="tuile" data-a="vue" data-v="relais"><span class="e">🕐</span>Le relais des adultes<small>Qui l'a en tête, et quand</small></button>
+  <button class="tuile" data-a="vue" data-v="idees"><span class="e">🎲</span>Toutes nos idées<small>Seul, à deux, dehors…</small></button>
+  <button class="tuile" data-a="vue" data-v="participer"><span class="e">💛</span>Missions générosité<small>Il aide, il participe</small></button>
+  <button class="tuile" data-a="vue" data-v="questions"><span class="e">🎙️</span>Questions aux grands<small>Le petit reporter</small></button>
+  <button class="tuile" data-a="vue" data-v="cadeaux"><span class="e">🎁</span>Le moment des cadeaux<small>Il distribue d'abord</small></button>
+  <button class="tuile" data-a="vue" data-v="table"><span class="e">🍽️</span>À table<small>Goûter avec attention</small></button>
+  <button class="tuile" data-a="vue" data-v="prep"><span class="e">📋</span>Avant la fête<small>À préparer</small></button>
+  <button class="tuile" data-a="vue" data-v="parents"><span class="e">📖</span>Pourquoi ça aide<small>Pour les parents</small></button>
+  <button class="tuile" data-a="vue" data-v="install"><span class="e">📲</span>Installer et partager<small>iPhone, Android, ordi</small></button>
+ </div>`;
+ h+=`<div class="bloc" style="margin-top:14px">${intro("accueil")}<label style="font-weight:800">Le prénom de notre feu d'artifice <span class="petitTxt">(facultatif, reste sur ce téléphone)</span><input id="prenom" value="${esc(S.prenom)}" placeholder="Par exemple : Hugo" autocomplete="off"></label></div>`;
+ return h+SIG;
+}
+function chipsH(nom,opts,val){return `<div class="chips">${opts.map(([v,l])=>`<button class="chip ${val===v?"on":""}" data-a="chip" data-n="${nom}" data-v="${v}">${l}</button>`).join("")}</div>`}
+function piocher(force){
+ const catsOk=new Set(S.cats.map(c=>c.id));
+ let base=S.idees.filter(i=>catsOk.has(i.cat)&&!(S.ext==="non"&&i.dehors));
+ const parBes=S.besoin==="tout"?base:base.filter(i=>i.besoin===S.besoin);
+ const okQui=i=>S.qui==="tous"||i.qui===S.qui||(i.qui==="groupe"&&S.qui!=="seul");
+ let pool=parBes.filter(okQui),note="";
+ if(force==="dehors")pool=base.filter(i=>i.dehors);
+ if(!pool.length){pool=parBes;note="Pas d'idée exactement comme demandé : voici une idée proche."}
+ if(!pool.length){pool=base;note="Pas d'idée exactement comme demandé : voici une autre idée."}
+ if(!pool.length)return null;
+ /* Avec un extérieur et besoin de bouger : priorité au dehors une fois sur deux */
+ if(!force&&S.ext!=="non"&&S.besoin==="bouger"&&Math.random()<.5){const dh=pool.filter(i=>i.dehors);if(dh.length)pool=dh}
+ let c;do{c=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&TIRAGE&&c.id===TIRAGE.id);
+ return {id:c.id,note};
+}
+function vTirage(){
+ let h=RETOUR+`<div class="bloc"><h2>🎆 Une idée tout de suite</h2>
+ <b>Y a-t-il un extérieur ?</b>${chipsH("ext",[["jardin","🌳 Oui, un jardin ou une cour"],["parc","🏞️ Un parc tout près"],["non","🏠 Non (ou nuit, pluie)"]],S.ext)}
+ <b>${esc(Pmaj())} a besoin de…</b>${chipsH("besoin",[["bouger","⚡ Se dépenser"],["poser","🫧 Se poser"],["participer","💛 Participer"],["tout","🎲 Peu importe"]],S.besoin)}
+ <b>Avec qui ?</b>${chipsH("qui",[["seul","🧩 Tout seul"],["deux","👫 À deux"],["adulte","🤝 Avec un adulte"],["tous","Peu importe"]],S.qui)}</div>`;
+ if(S.ext!=="non"&&S.besoin!=="poser")h+=`<div class="bandeau" data-a="pioche" data-f="dehors">🌳 <b>Vous avez un extérieur :</b> 10 minutes dehors à courir, c'est souvent le meilleur calmant. ${S.ext==="parc"?"(Avec un adulte.) ":""}Touchez pour une idée dehors.</div>`;
+ if(!TIRAGE)TIRAGE=piocher();
+ const it=TIRAGE&&S.idees.find(i=>i.id===TIRAGE.id);
+ if(it){
+  const cat=S.cats.find(c=>c.id===it.cat)||{e:"✨",t:""};
+  if(ED&&ED.k==="idees"&&ED.id===it.id)h+=formHTML("idees",it);
+  else h+=`<div class="carte"><div class="gros">${esc(cat.e)}</div><div class="titre">${esc(it.t)}</div><p>${esc(it.d)}</p>
+  <div class="tags"><span class="tag t">${esc(QUI[it.qui]||"")}</span><span class="tag">${esc(BES[it.besoin]||"")}</span><span class="tag o">⏱ ${it.min} min</span>${it.dehors?`<span class="tag t">🌳 Dehors${S.ext==="parc"?" avec un adulte":""}</span>`:""}</div>
+  ${TIRAGE.note?`<p class="petitTxt">${esc(TIRAGE.note)}</p>`:""}
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn or" data-a="pioche">🔁 Une autre idée</button><button class="btn turq" data-a="minu" data-m="${it.min}">⏱ Lancer ${it.min} min</button><button class="btn rose" data-a="faitIdee">⭐ Fait !</button></div>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="btn petit clair" data-a="ed" data-k="idees" data-id="${it.id}">✏ Modifier cette idée</button><button class="btn petit clair" data-a="rm" data-k="idees" data-id="${it.id}">− Retirer cette idée</button></div></div>`;
+ }else h+=`<div class="carte"><p>Aucune idée disponible. Ajoutez-en une ci-dessous, ou remettez des idées retirées dans « Toutes nos idées ».</p></div>`;
+ h+=`<div class="bloc"><b>Une idée à vous ?</b>${liste("idees",()=>"",{filtre:()=>false,sansRetires:true,pre:{besoin:S.besoin==="tout"?"bouger":S.besoin,qui:S.qui==="tous"?"seul":S.qui,cat:S.cats[0]&&S.cats[0].id,dehors:false,min:5}})}</div>`;
+ return h+SIG;
+}
+function rIdee(it){return `<div class="txt"><b>${esc(it.t)}</b><small>${esc(it.d)}</small><div class="tags" style="justify-content:flex-start"><span class="tag t">${esc(QUI[it.qui]||"")}</span><span class="tag">${esc(BES[it.besoin]||"")}</span><span class="tag o">${it.min} min</span>${it.dehors?`<span class="tag t">🌳 Dehors</span>`:""}</div></div>`}
+function vIdees(){
+ let h=RETOUR+`<div class="bloc"><h2>🎲 Toutes nos idées</h2>${intro("idees")}`;
+ h+=`<div class="chips"><button class="chip ${!FILTRE_CAT?"on":""}" data-a="fcat" data-v="">Tout</button>${S.cats.map(c=>`<button class="chip ${FILTRE_CAT===c.id?"on":""}" data-a="fcat" data-v="${c.id}">${esc(c.e)} ${esc(c.t)}</button>`).join("")}</div>`;
+ for(const c of S.cats.filter(c=>!FILTRE_CAT||c.id===FILTRE_CAT)){
+  h+=`<div class="groupe">`;
+  if(ED&&ED.k==="cats"&&ED.id===c.id)h+=formHTML("cats",c);
+  else h+=`<div class="entete"><h3>${esc(c.e)} ${esc(c.t)}</h3><button class="ib" data-a="ed" data-k="cats" data-id="${c.id}" aria-label="Renommer la catégorie">✏</button><button class="ib moins" data-a="rm" data-k="cats" data-id="${c.id}" aria-label="Retirer la catégorie">−</button></div>`;
+  h+=liste("idees",rIdee,{filtre:i=>i.cat===c.id,preKey:c.id,pre:{cat:c.id,qui:"seul",besoin:c.id==="participer"?"participer":(c.id==="calme"||c.id==="seul"?"poser":"bouger"),dehors:c.id==="dehors",min:5},ajout:"une idée ici"});
+  h+=`</div>`;
+ }
+ h+=`<div class="groupe"><h3>Les catégories</h3>`+liste("cats",()=>"",{filtre:()=>false,filtreRet:()=>true,ajout:"une catégorie",pre:{e:"✨"}})+`</div></div>`;
+ return h+SIG;
+}
+function vParticiper(){
+ let h=RETOUR+`<div class="bloc"><h2>💛 Missions générosité</h2><div class="intro"><p>Il aide, il pense aux autres, il est remercié. Chaque mission réussie = une étincelle ✨.</p></div>`;
+ const cat=S.cats.find(c=>c.id==="participer");
+ if(!cat)h+=`<p>La catégorie « Participer » a été retirée. Remettez-la dans « Toutes nos idées ».</p>`;
+ else h+=liste("idees",it=>rIdee(it).replace("</div></div>",`</div><button class="btn petit rose" style="margin-top:6px" data-a="etinc">⭐ Mission réussie</button></div>`),{filtre:i=>i.cat==="participer",preKey:"participer",pre:{cat:"participer",qui:"seul",besoin:"participer",dehors:false,min:10},ajout:"une mission"});
+ h+=`<p class="petitTxt">Les questions aux grands-parents sont dans <button class="btn lien" data-a="vue" data-v="questions">🎙️ Questions aux grands</button>.</p></div>`;
+ return h+SIG;
+}
+let QH=null;
+function vQuestions(){
+ const qs=S.questions;
+ if(QH&&!qs.find(q=>q.id===QH))QH=null;
+ if(!QH&&qs.length)QH=qs[Math.floor(Math.random()*qs.length)].id;
+ const q=qs.find(x=>x.id===QH);
+ let h=RETOUR+`<div class="bloc"><h2>🎙️ Questions aux grands</h2>${intro("questions")}`;
+ if(q)h+=`<div class="carte"><div class="gros">🎙️</div><div class="titre">${esc(q.t)}</div><span class="tag">${esc(q.d)}</span><div class="row" style="justify-content:center;margin-top:12px"><button class="btn or" data-a="qAutre">🔁 Une autre question</button><button class="btn rose" data-a="etinc">⭐ Il a posé la question</button></div></div>`;
+ const themes=[...new Set(qs.map(x=>x.d||"Autres"))];
+ for(const t of themes){h+=`<h3>${esc(t)}</h3>`+liste("questions",it=>`<div class="txt"><b>${esc(it.t)}</b></div>`,{filtre:x=>(x.d||"Autres")===t,preKey:"q"+t,pre:{d:t},ajout:"une question ici",sansRetires:true})}
+ h+=`<h3>Nouveau thème</h3>`+liste("questions",()=>"",{filtre:()=>false,filtreRet:()=>true,preKey:"qnew",pre:{d:""},ajout:"une question avec un nouveau thème"});
+ return h+`</div>`+SIG;
+}
+function jourLocal(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function vRelais(){
+ const r=relaisMaintenant();
+ let h=RETOUR+`<div class="bloc"><h2>🕐 Le relais des adultes</h2>${intro("relais")}`;
+ h+=`<label style="font-weight:800">Le prénom de l'enfant<input id="prenom" value="${esc(S.prenom)}" placeholder="Par exemple : Hugo" autocomplete="off"></label>`;
+ S.relais.sort((a,b)=>hm(a.de)-hm(b.de));
+ h+=`<h3>Le planning du jour</h3>`+liste("relais",it=>`<div class="txt relais"><span class="h">${fh(it.de)} – ${fh(it.a)}</span><span><b>${esc(it.qui)}</b>${it.n?`<small>${esc(it.n)}</small>`:""}</span></div>`,{cls:it=>it===r?"maintenant":"",pre:{de:"",a:"",qui:"",n:""},ajout:"un créneau"});
+ h+=`<div class="row" style="margin-top:10px"><button class="btn or" data-a="passer">🔁 Passer le relais (écran pour l'enfant)</button></div>`;
+ h+=`<h3>Avoir ${esc(P())} en tête, c'est :</h3>`+liste("entete",it=>`<div class="txt"><b>${esc(it.t)}</b></div>`,{ajout:"un point"});
+ h+=`<h3>📅 Rappels dans l'agenda</h3><p class="petitTxt">Chaque adulte reçoit un rappel au début de son créneau. Choisissez le jour, téléchargez le fichier, puis ouvrez-le (ou envoyez-le par e-mail aux adultes du relais).</p><div class="row"><input type="date" id="jourIcs" style="max-width:200px" value="${jourLocal()}"><button class="btn turq" data-a="ics">📅 Télécharger les rappels</button></div>`;
+ return h+`</div>`+SIG;
+}
+function vCadeaux(){
+ let h=RETOUR+`<div class="bloc"><h2>🎁 Le moment des cadeaux</h2>${intro("cadeaux")}`;
+ let n=0;h+=liste("cadeaux",it=>`<div class="txt"><b>${++n}. ${esc(it.t)}</b><small>${esc(it.d)}</small></div>`,{});
+ return h+`</div>`+SIG;
+}
+function vTable(){
+ let h=RETOUR+`<div class="bloc"><h2>🍽️ À table</h2>${intro("table")}<h3>Les questions de l'adulte référent</h3>`;
+ h+=liste("tableQ",it=>`<div class="txt"><b>« ${esc(it.t)} »</b></div>`,{});
+ h+=`<h3>Les astuces</h3>`+liste("tableA",it=>`<div class="txt"><b>${esc(it.t)}</b><small>${esc(it.d)}</small></div>`,{});
+ return h+`</div>`+SIG;
+}
+function vPrep(){
+ const ok=S.prep.filter(x=>x.ok).length;
+ let h=RETOUR+`<div class="bloc"><h2>📋 Avant la fête</h2>${intro("prep")}<p><b>${ok} / ${S.prep.length}</b> prêts</p>`;
+ h+=liste("prep",it=>`<label class="txt coche ${it.ok?"fait":""}" style="cursor:pointer"><input type="checkbox" data-a="coche" data-id="${it.id}" ${it.ok?"checked":""}><b>${esc(it.t)}</b></label>`,{});
+ if(ok)h+=`<button class="btn lien" data-a="decoche">Tout décocher</button>`;
+ return h+`</div>`+SIG;
+}
+function vParents(){
+ let h=RETOUR+`<div class="bloc"><h2>📖 Pourquoi ça aide</h2>${intro("parents")}`;
+ h+=liste("parents",it=>`<div class="txt"><b>${esc(it.t)}</b><small>${esc(it.d)}</small></div>`,{});
+ h+=`<h3>Tout remettre comme au départ</h3>`;
+ if(CONF==="reset")h+=`<div class="alerte">Toutes vos modifications seront effacées sur ce téléphone. Sûr ?<div class="row" style="margin-top:8px"><button class="btn rose" data-a="resetOk">Oui, tout remettre</button><button class="btn clair" data-a="confNon">Non</button></div></div>`;
+ else h+=`<button class="btn clair" data-a="reset">↩ Remettre l'appli d'origine</button>`;
+ return h+`</div>`+SIG;
+}
+function vInstall(){
+ return RETOUR+`<div class="bloc install"><h2>📲 Installer l'appli</h2><p>Elle est gratuite et s'installe comme une vraie appli, sans passer par un magasin d'applications. Vos listes restent sur votre téléphone.</p>
+ <details open><summary>📱 iPhone ou iPad</summary><ol><li>Ouvrez ce lien dans <b>Safari</b>.</li><li>Touchez <b>Partager</b> (le carré avec la flèche ⬆️).</li><li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li></ol></details>
+ <details><summary>🤖 Téléphone ou tablette Android</summary><ol><li>Ouvrez ce lien dans <b>Chrome</b>.</li><li>Touchez le menu <b>⋮</b> en haut à droite.</li><li>Choisissez <b>Ajouter à l'écran d'accueil</b> (ou <b>Installer l'application</b>).</li></ol></details>
+ <details><summary>💻 Ordinateur</summary><ol><li>Ouvrez ce lien dans <b>Chrome</b> ou <b>Edge</b>.</li><li>Cliquez sur l'icône <b>Installer</b> dans la barre d'adresse (un écran avec une flèche).</li><li>Sinon, ajoutez simplement la page à vos favoris ⭐.</li></ol></details>
+ <details><summary>📸 Depuis Instagram ou Facebook</summary><ol><li>Touchez <b>⋯</b> en haut à droite.</li><li>Choisissez <b>Ouvrir dans le navigateur</b> (ou « Ouvrir dans Safari / Chrome »).</li><li>Puis suivez les étapes ci-dessus.</li></ol></details>
+ <h3>Partager avec la famille</h3><p class="petitTxt">Envoyez l'appli aux adultes du relais : chacun l'installe sur son téléphone.</p><button class="btn or" data-a="partage">💌 Partager l'appli</button></div>`+SIG;
+}
+const VUES={accueil:vAccueil,tirage:vTirage,idees:vIdees,participer:vParticiper,questions:vQuestions,relais:vRelais,cadeaux:vCadeaux,table:vTable,prep:vPrep,parents:vParents,install:vInstall};
+function rendre(){$("#app").innerHTML=VUES[VUE]();const f=document.querySelector("#formEd input,#formEd textarea,#txtEd");if(f&&!rendre.sansFocus)f.focus({preventScroll:false});rendre.sansFocus=false}
+
+/* ===================== Actions ===================== */
+function trouve(k,id){return S[k].find(x=>x.id===id)}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k,id=b.dataset.id;
+ if(a==="coche")return; /* géré par change */
+ if(a==="vue"){VUE=b.dataset.v;ED=null;CONF=null;if(VUE==="tirage")TIRAGE=null;rendre();scrollTo(0,0);return}
+ if(a==="ed"){ED={k,id};rendre();return}
+ if(a==="add"){ED={k,id:"new",pre:b.dataset.pre?JSON.parse(b.dataset.pre):{},preKey:b.dataset.pk};rendre();return}
+ if(a==="edNon"){ED=null;rendre();return}
+ if(a==="edOk"){
+  if(ED.id==="new"){const it=lireForm(ED.k,{id:nid(),...(ED.pre||{})});if(ED.k==="prep")it.ok=false;if(!(it.t||it.qui)){toast("Écrivez d'abord le texte");return}
+   if(ED.k==="cats"){it.id="c"+nid()}S[ED.k].push(it);if(ED.k==="idees"&&VUE==="tirage")TIRAGE={id:it.id,note:""}}
+  else lireForm(ED.k,trouve(ED.k,ED.id));
+  ED=null;sauve();rendre();toast("Enregistré ✓");return}
+ if(a==="rm"){const arr=S[k],i=arr.findIndex(x=>x.id===id);if(i<0)return;const[it]=arr.splice(i,1);(S.ret[k]=S.ret[k]||[]).push(it);if(VUE==="tirage"&&TIRAGE&&TIRAGE.id===id)TIRAGE=null;sauve();rendre();toast("Retiré. Vous pouvez le remettre plus bas.");return}
+ if(a==="remet"){const r=S.ret[k]||[],i=r.findIndex(x=>x.id===id);if(i<0)return;S[k].push(r.splice(i,1)[0]);sauve();rendre();toast("Remis ✓");return}
+ if(a==="txtEd"){ED={txt:b.dataset.t};rendre();return}
+ if(a==="txtOk"){S.txt[b.dataset.t]=$("#txtEd").value.trim();ED=null;sauve();rendre();toast("Enregistré ✓");return}
+ if(a==="txtDef"){$("#txtEd").value=DEF.txt[b.dataset.t];return}
+ if(a==="chip"){S[b.dataset.n]=b.dataset.v;TIRAGE=piocher();sauve();rendre.sansFocus=true;rendre();return}
+ if(a==="pioche"){TIRAGE=piocher(b.dataset.f);ED=null;rendre.sansFocus=true;rendre();const c=document.querySelector(".carte");c&&c.scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(a==="faitIdee"||a==="etinc"){S.etincelles++;sauve();feu();toast("✨ Une étincelle de plus pour "+P()+" !");if(VUE==="accueil")rendre();return}
+ if(a==="etincMoins"){S.etincelles=Math.max(0,S.etincelles-1);sauve();rendre();return}
+ if(a==="minu"){minuteur(+b.dataset.m);return}
+ if(a==="fcat"){FILTRE_CAT=b.dataset.v||null;ED=null;rendre();return}
+ if(a==="qAutre"){const qs=S.questions;if(qs.length>1){let n;do{n=qs[Math.floor(Math.random()*qs.length)].id}while(n===QH);QH=n}rendre();return}
+ if(a==="passer"){passer();return}
+ if(a==="ics"){ics();return}
+ if(a==="decoche"){S.prep.forEach(x=>x.ok=false);sauve();rendre();return}
+ if(a==="reset"){CONF="reset";rendre();return}
+ if(a==="confNon"){CONF=null;rendre();return}
+ if(a==="resetOk"){const p=S.prenom;S=fabrique();S.prenom=p;CONF=null;sauve();rendre();toast("Appli remise comme au départ");return}
+ if(a==="partage"){const u=location.href.split("#")[0].split("?")[0];if(navigator.share)navigator.share({title:"Nos fêtes pétillantes",text:"Une petite appli pour les fêtes avec notre feu d'artifice :",url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast("Lien copié : "+u)}return}
+ if(a==="fermeTour"){$("#tour").classList.remove("on");clearInterval(minuteur.h);return}
+ if(a==="pause"){minuteur.p=!minuteur.p;b.textContent=minuteur.p?"▶ Reprendre":"⏸ Pause";return}
+ if(a==="plus1"){minuteur.r+=60;return}
+});
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset&&t.dataset.a==="coche"){const it=trouve("prep",t.dataset.id);if(it){it.ok=t.checked;sauve();rendre.sansFocus=true;rendre()}}
+});
+document.addEventListener("input",e=>{if(e.target.id==="prenom"){S.prenom=e.target.value;sauve()}});
+
+/* ===================== Écran « Passer le relais » ===================== */
+function passer(){
+ const r=relaisMaintenant();const qui=r?r.qui:"";
+ $("#tour").innerHTML=`<div style="font-size:60px">✨</div><div class="gros">${esc(S.prenom?S.prenom+", m":"M")}aintenant,<br>c'est ${qui?esc(qui):"moi"} qui pense à toi&nbsp;!</div>${r?`<p style="font-size:20px">Jusqu'à ${fh(r.a)}</p>`:""}<button class="btn or" data-a="fermeTour" style="margin-top:20px">Fermer</button>`;
+ $("#tour").classList.add("on");feu();
+}
+/* ===================== Minuteur ===================== */
+function minuteur(min){
+ minuteur.r=min*60;minuteur.p=false;clearInterval(minuteur.h);
+ const T=$("#tour");
+ const aff=()=>{const s=Math.max(0,minuteur.r);T.querySelector(".minu").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+ T.innerHTML=`<div style="font-size:22px">⏱ C'est parti !</div><div class="minu"></div><div class="row" style="justify-content:center;margin-top:16px"><button class="btn clair" data-a="pause">⏸ Pause</button><button class="btn clair" data-a="plus1">＋ 1 min</button><button class="btn or" data-a="fermeTour">Arrêter</button></div>`;
+ T.classList.add("on");aff();
+ minuteur.h=setInterval(()=>{if(minuteur.p)return;minuteur.r--;aff();if(minuteur.r<=0){clearInterval(minuteur.h);navigator.vibrate&&navigator.vibrate([200,100,200]);
+  T.innerHTML=`<div style="font-size:60px">🎆</div><div class="gros">Bravo ${esc(S.prenom)} !</div><div class="row" style="justify-content:center;margin-top:16px"><button class="btn rose" data-a="etinc">⭐ Une étincelle</button><button class="btn or" data-a="fermeTour">Fermer</button></div>`;feu()}},1000);
+}
+/* ===================== Petit feu d'artifice ===================== */
+function feu(){
+ const c=$("#feu"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;
+ const cols=["#f2c867","#e0789a","#4fb3b0","#ffffff","#f5a35c"];let parts=[];
+ for(let k=0;k<3;k++){const cx=W*(.25+.25*k),cy=H*(.25+.12*(k%2));for(let i=0;i<46;i++){const an=Math.PI*2*i/46,v=2+Math.random()*3.5;parts.push({x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,c:cols[(i+k)%5],l:60+Math.random()*30,d:k*14})}}
+ let f=0;(function an(){x.clearRect(0,0,W,H);let vivant=0;for(const p of parts){if(f<p.d)continue;if(p.l<=0)continue;vivant++;p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.l--;x.globalAlpha=Math.min(1,p.l/40);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.6,0,7);x.fill()}f++;if(vivant||f<40)requestAnimationFrame(an);else x.clearRect(0,0,W,H)})();
+}
+/* ===================== Rappels agenda (.ics) ===================== */
+function ics(){
+ const j=($("#jourIcs").value||jourLocal()).replace(/-/g,"");
+ const t=s=>s.replace(":","")+"00",now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ const e=s=>String(s).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+ let o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Juliette Rigaut//Fetes petillantes//FR","CALSCALE:GREGORIAN"];
+ S.relais.forEach((r,i)=>{if(!r.de||!r.a)return;o.push("BEGIN:VEVENT","UID:relais-"+j+"-"+i+"@fetes-petillantes","DTSTAMP:"+now,"DTSTART:"+j+"T"+t(r.de),"DTEND:"+j+"T"+t(r.a),"SUMMARY:"+e("🕐 "+r.qui+" : c'est votre tour d'avoir "+P()+" en tête"),"DESCRIPTION:"+e("Jusqu'à "+fh(r.a)+". Savoir où il est, penser à la faim, la soif, le besoin de bouger, proposer une activité dès que ça monte. Dites-lui : « Maintenant, c'est moi qui pense à toi. »"+(r.n?"\n"+r.n:"")),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e("C'est votre tour : "+P()+" en tête"),"TRIGGER:PT0M","END:VALARM","END:VEVENT")});
+ o.push("END:VCALENDAR");
+ const plie=l=>{let r="",n=0,out=[];for(const ch of l){const t=new TextEncoder().encode(ch).length;if(n+t>73){out.push(r);r=" ";n=1}r+=ch;n+=t}out.push(r);return out.join("\r\n")};
+ const txt=o.map(plie).join("\r\n"),nomF="Relais des adultes - Nos fetes petillantes.ics";
+ if(DL){DL.save({filename:nomF,data:txt}).then(()=>toast("Fichier des rappels enregistré 📅")).catch(()=>toast("Téléchargement annulé"));return}
+ const blob=new Blob([txt],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nomF;document.body.appendChild(a);a.click();a.remove();toast("Fichier des rappels téléchargé 📅");
+}
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+rendre();
+setInterval(()=>{if(VUE==="accueil"&&!ED&&document.activeElement.id!=="prenom"){rendre.sansFocus=true;rendre()}},60000);
+</script>
+</body></html>
