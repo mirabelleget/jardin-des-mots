@@ -51,6 +51,8 @@ button{font-family:var(--body);font-weight:800;cursor:pointer;border:0;border-ra
 .animal .face{display:inline-block;animation:idle 2.6s ease-in-out infinite}
 .animal.air .face{animation:flutter 1.8s ease-in-out infinite}
 .animal.eau .face{animation:bob 3s ease-in-out infinite}
+body.sea .animal.eau .face{-webkit-mask-image:linear-gradient(to bottom,#000 55%,rgba(0,0,0,.45) 72%,rgba(0,0,0,.2) 100%);mask-image:linear-gradient(to bottom,#000 55%,rgba(0,0,0,.45) 72%,rgba(0,0,0,.2) 100%)}
+body.sea .animal.eau::after{content:"";position:absolute;left:10%;right:10%;bottom:22%;height:5px;border-radius:50%;border-top:2px solid rgba(255,255,255,.8)}
 .animal.flip .face{transform:scaleX(-1)}
 .animal.shy .face{animation:tremble .18s linear infinite}
 .animal.flee{transition:left .9s ease-in,top .9s ease-in,opacity .9s;opacity:0}
@@ -147,10 +149,29 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 .stat b{display:block;font:800 24px var(--display);color:var(--teal)}
 .groups{display:grid;gap:6px}
 
-#breath{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:12;pointer-events:none;background:rgba(255,255,255,.15)}
+#breath{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:12;pointer-events:none;background:rgba(255,255,255,.35)}
+#breathName{margin-top:26px;background:var(--teal);color:#fff;border-radius:99px;padding:4px 16px;font:800 16px var(--display)}
+#breathBtns{pointer-events:auto;margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#sensRow{display:flex;align-items:center;gap:6px;margin-top:6px;font:700 13px var(--body);color:var(--muted)}
+#sensRow button{width:34px;height:34px;padding:0;border-radius:50%;background:#e7f3f1;color:var(--teal);font-size:20px;flex:none}
+#sensRow #sAuto{width:auto;padding:0 10px;border-radius:99px;font-size:13px;margin-left:auto}
+#sensRow b{color:var(--teal);font-size:15px}
+body.locked #sensRow{display:none}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.cgrid button{background:#f1f7f6;border-radius:16px;padding:10px 8px;font-size:15px;display:flex;align-items:center;gap:8px;text-align:left}
+.cgrid button span{font-size:28px}
+.citem{background:#f5faf9;border-radius:14px;padding:6px 8px}
+.citem .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.citem .acts{display:flex;gap:6px;margin-left:auto}
+.citem .emi{width:48px;font-size:24px;text-align:center;padding:4px}
+.citem .nm{flex:1 1 160px;min-width:0}
+.citem.off{opacity:.55}
+.citem textarea,#newCalmSteps{width:100%;min-height:90px;margin-top:6px;font:600 14px var(--body);border-radius:10px;border:2px solid #cfeeea;padding:6px}
+.citem .ed{display:none}.citem.open .ed{display:block}
+.ib{width:36px;height:36px;border-radius:50%;padding:0;flex:none;background:#fff;color:var(--teal);border:2px solid #cfeeea;font-size:16px}
 #breath.on{display:flex}
 #breathCircle{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff 0,#cfeeea 60%,#9fd8cf 100%);
-  box-shadow:0 0 40px rgba(255,255,255,.8);transition:transform 4s ease-in-out;display:grid;place-items:center;font:800 22px var(--display);color:var(--teal);text-align:center}
+  box-shadow:0 0 40px rgba(255,255,255,.8);transition:transform 4s ease-in-out;display:grid;place-items:center;font:800 64px var(--display);color:var(--teal);text-align:center}
 #breathTxt{margin-top:40px;background:rgba(255,255,255,.95);border-radius:20px;padding:8px 18px;font:800 19px var(--display);color:var(--teal);text-align:center;max-width:92vw}
 .stars{font-size:46px;letter-spacing:6px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(29,61,68,.92);color:#fff;padding:10px 18px;border-radius:20px;font-weight:800;opacity:0;transition:opacity .4s;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
@@ -169,6 +190,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
     <div id="meterLabel"><span id="state">🤫 Micro en attente</span><span id="count">0 ami</span></div>
     <div id="meter"><div id="meterFill"></div><div id="meterMark"></div></div>
     <div id="groupName"><span id="gName"></span><span id="calmClock"></span></div>
+    <div id="sensRow"><button id="sMinus" aria-label="Moins sensible">−</button><span>👂 Sensibilité <b id="sensVal">5</b>/10</span><button id="sPlus" aria-label="Plus sensible">＋</button><button id="sAuto" title="Réglage automatique : 5 secondes de calme">🎧 Réglage auto</button></div>
   </div>
   <div id="topRight">
     <div id="voiceBadge" title="Niveau de voix"><div class="vi" id="vbIcon"></div><div class="vt" id="vbText"></div></div>
@@ -194,11 +216,11 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
   <button class="btn soft" id="bPause"><span class="ic">⏸</span> <span class="lb">Pause</span></button>
   <button class="btn soft" id="bTimer"><span class="ic">⏳</span> <span class="lb">Minuteur</span></button>
   <button class="btn soft" id="bVoice"><span class="ic">🗣️</span> <span class="lb">Voix</span></button>
-  <button class="btn soft" id="bBreath"><span class="ic">🌬️</span> <span class="lb">Respirer</span></button>
+  <button class="btn soft" id="bBreath"><span class="ic">🌿</span> <span class="lb">Se calmer</span></button>
   <button class="btn soft" id="bSettings"><span class="ic">⚙️</span> <span class="lb">Réglages</span></button>
 </div>
 
-<div id="breath"><div id="breathCircle"></div><div id="breathTxt">On respire ensemble…</div></div>
+<div id="breath"><div id="breathCircle"></div><div id="breathName"></div><div id="breathTxt">On respire ensemble…</div><div id="breathBtns"><button class="btn soft small" id="calmNext">🔀 Une autre idée</button><button class="btn small" id="calmStop">✓ C'est bon</button></div></div>
 <div id="toast"></div>
 <div id="holdRing"><div>✋ Gardez le doigt appuyé… (réglages réservés à l'adulte)</div></div>
 
@@ -227,6 +249,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
   <div class="tabs" id="tabs">
     <button class="tab on" data-t="tBruit">🎚️ Bruit</button>
     <button class="tab" data-t="tAmis">🐾 Amis</button>
+    <button class="tab" data-t="tCalm">🌿 Se calmer</button>
     <button class="tab" data-t="tDecor">🏞️ Décor</button>
     <button class="tab" data-t="tTemps">⏳ Minuteur</button>
     <button class="tab" data-t="tGroupes">👥 Groupes</button>
@@ -235,13 +258,13 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
   </div>
 
   <div class="sec on" id="tBruit">
+    <div class="row"><label for="sSens">Sensibilité du micro <span class="hint">(plus à droite = il entend mieux les petits bruits ; aussi réglable sur l'écran du jardin avec − et ＋)</span></label><input type="range" id="sSens" min="1" max="10"> <b id="sSensVal"></b></div>
     <div class="row"><label for="sThr">Jusqu'où c'est calme <span class="hint">(plus à droite = plus tolérant)</span></label><input type="range" id="sThr" min="15" max="92"></div>
-    <div class="row"><button class="btn soft small" id="bCalib">🎧 Mesurer le calme de la pièce (5 s)</button><span class="hint">Restez silencieux pendant la mesure.</span></div>
+    <div class="row"><button class="btn soft small" id="bCalib">🎧 Réglage automatique (5 s)</button><span class="hint">Restez silencieux pendant la mesure : l'appli règle seule la sensibilité et la limite pour cette pièce.</span></div>
     <div class="row"><label for="sDelay">Un nouvel ami arrive toutes les</label><input type="number" id="sDelay" min="2" max="300" style="width:80px"> <span>secondes de calme</span></div>
     <div class="row"><label for="sGrace">Bruit toléré avant qu'un ami parte</label><input type="number" id="sGrace" min="0.3" max="5" step="0.1" style="width:80px"> <span>secondes</span></div>
     <div class="row"><label>Quand c'est trop fort</label><div class="choices" style="margin:0" id="fleeMode"><button class="chip" data-v="one">un ami s'en va</button><button class="chip" data-v="all">tous s'en vont</button></div></div>
     <div class="row"><label>Prénoms des amis</label><div class="choices" style="margin:0" id="namesMode"><button class="chip" data-v="1">afficher</button><button class="chip" data-v="0">cacher</button></div></div>
-    <div class="row"><label>Proposer de respirer quand ils partent</label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label>Petits sons doux</label><div class="choices" style="margin:0" id="soundMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label>Taille des animaux</label><div class="choices" style="margin:0" id="sizeMode"><button class="chip" data-v="s">petits</button><button class="chip" data-v="m">moyens</button><button class="chip" data-v="l">grands (TBI)</button></div></div>
     <div class="row"><label>Verrou adulte <span class="hint">(appui long de 2 s pour ouvrir les réglages)</span></label><div class="choices" style="margin:0" id="lockMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
@@ -261,6 +284,21 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
         <button class="btn small" id="bAdd">Ajouter</button></div>
     </div>
     <div class="row"><button class="btn rose small" id="bResetAnimals">Remettre les amis de départ de ce décor</button></div>
+  </div>
+
+  <div class="sec" id="tCalm">
+    <p class="hint">Les idées pour retrouver le calme par le corps. Touchez ▶ pour essayer, ✏️ pour changer les étapes, ✕ pour retirer. Décochez une idée pour la mettre de côté sans l'effacer.</p>
+    <div class="row"><label>Proposer une idée quand les amis partent</label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label>Quelle idée proposer</label><div class="choices" style="margin:0" id="calmModeC"><button class="chip" data-v="hasard">au hasard</button><button class="chip" data-v="ordre">chacune son tour</button></div></div>
+    <div class="row"><label for="sCalmStep">Temps de chaque étape</label><input type="number" id="sCalmStep" min="3" max="20" style="width:80px"> <span>secondes</span></div>
+    <div class="alist" id="calmList"></div>
+    <div style="background:#f5faf9;border-radius:14px;padding:10px;margin-top:10px">
+      <b>➕ Ajouter une idée</b>
+      <div class="row"><input type="text" id="newCalmE" placeholder="🌟" style="width:60px;font-size:22px;text-align:center"><input type="text" id="newCalmN" placeholder="Son nom (ex. Le flocon)" style="flex:1"></div>
+      <textarea id="newCalmSteps" placeholder="Une étape par ligne, par exemple :&#10;On devient un flocon tout léger.&#10;Il tombe tout doucement…&#10;Il se pose sans bruit."></textarea>
+      <div class="row"><label><input type="checkbox" id="newCalmB"> Animation de respiration (inspirer / souffler)</label><button class="btn small" id="bAddCalm">Ajouter</button></div>
+    </div>
+    <div class="row"><button class="btn rose small" id="bResetCalms">Remettre les idées de départ</button></div>
   </div>
 
   <div class="sec" id="tDecor"><div class="themes" id="setThemes"></div></div>
@@ -298,6 +336,16 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
   <div class="credit">Juliette Rigaut, psychomotricienne · 51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine · 06 62 16 69 25</div>
 </div></div>
 
+<!-- SE CALMER CHOIX -->
+<div class="panel" id="pCalm"><div class="card">
+  <h2>🌿 Retrouver le calme par le corps</h2>
+  <p class="hint">Le corps se calme d'abord, la voix suit. Choisissez une idée ou laissez faire le hasard.</p>
+  <div class="center"><button class="btn" id="bCalmRandom">🔀 Une idée au hasard</button></div>
+  <div class="cgrid" id="calmPick"></div>
+  <div id="calmMore"></div>
+  <div class="center" style="margin-top:10px"><button class="btn soft small" id="bCalmEdit">✏️ Modifier la liste</button> <button class="btn soft" data-close="pCalm">Fermer</button></div>
+</div></div>
+
 <!-- MINUTEUR CHOIX -->
 <div class="panel" id="pTimer"><div class="card center">
   <h2>⏳ Combien de temps de calme&nbsp;?</h2>
@@ -333,6 +381,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
   📈 <b>Suivi</b> : graphique des moments calmes, temps de calme cumulé, record.<br>
   🏅 <b>Album à collectionner</b> pour motiver les enfants.<br>
   🎯 <b>Défis</b> (« Faire venir 8 amis avant la fin du sablier »).<br>
+  🌿 <b>20 idées pour se calmer par le corps</b> (au lieu de 5), à modifier et compléter.<br>
   🔒 <b>Verrou adulte</b> sur les réglages, grands animaux pour TBI.</p>
   <div class="bubble" id="fullCta">La version complète arrive bientôt.</div>
   <div class="center" style="margin-top:12px"><button class="btn" data-close="pFull">Fermer</button></div>
@@ -358,7 +407,8 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
   <p><b>La barre en haut</b> montre le bruit : vert = calme, orange = attention, rouge = trop fort. Le trait noir est la limite.</p>
   <p><b>Bien régler.</b> Dans ⚙️ Réglages › Bruit, touchez « Mesurer le calme de la pièce » en silence : la limite se règle toute seule. Ajustez ensuite le curseur.</p>
   <p><b>Le minuteur-sablier</b> donne un temps de calme à tenir. À la fin, des étoiles récompensent le groupe.</p>
-  <p><b>Respirer.</b> Quand les animaux partent, l'appli propose une petite respiration guidée (inspirer en gonflant le ventre, souffler doucement) : le corps se calme d'abord, la voix suit.</p>
+  <p><b>Sensibilité.</b> Si les animaux ne partent pas assez vite (ou trop vite), touchez − ou ＋ sous la barre de bruit, ou « 🎧 Réglage auto » : restez 5 secondes au calme, l'appli s'adapte seule à la pièce et au téléphone.</p>
+  <p><b>Se calmer par le corps.</b> Quand les animaux partent, l'appli propose une idée pour retrouver le calme : le ballon, la statue, la tortue, le citron pressé, le spaghetti, l'arbre, le câlin papillon… Le corps se calme d'abord, la voix suit. « 🔀 Une autre idée » passe à la suivante. Le bouton 🌿 Se calmer permet d'en choisir une à tout moment, et la liste se modifie dans ⚙️ Réglages › Se calmer (ajouter, modifier, retirer).</p>
   <p><b>Pourquoi ça marche.</b> Le retour visuel immédiat aide l'enfant à percevoir son propre bruit et à se réguler, sans gronder : c'est le groupe qui « fait venir » les animaux. On travaille l'écoute, l'attention partagée et le contrôle du tonus et de la voix.</p>
   <div class="center"><button class="btn" data-close="pGuide">Fermer</button></div>
   <div class="credit">Juliette Rigaut, psychomotricienne · 51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine · 06 62 16 69 25</div>
@@ -384,11 +434,11 @@ const THEMES={
  mer:{name:"Le bord de mer",icon:"🐚",sub:"crabe, tortue, dauphin…",
   sky:["#7fd0f0","#d8f3fb"],far:"#4bb3d9",near:"#f3dca5",ground2:"#e8cc8a",astro:"sun",land:"rock",water:["#5ec6e0","#2f9fc4"],deco:"shells",cloud:"#fff",
   animals:[["🦀","Pince-mi","sol"],["🐢","Caret","sol"],["🐬","Flip","eau"],["🐠","Arc-en-ciel","eau"],["🐙","Octave","eau"],["🦭","Galet","perche"],
-   ["🐦","Mouette","air"],["⭐","Étoile de mer","sol"],["🦞","Homard","sol"],["🐳","Baleine","eau"],["🦩","Flamant","sol"],["🐟","Sardine","eau"]]},
+   ["🕊️","Colombe","air"],["🐚","Bernard l'ermite","sol"],["🦞","Homard","eau"],["🐳","Baleine","eau"],["🦩","Flamant","sol"],["🐟","Sardine","eau"]]},
  banquise:{name:"La banquise",icon:"❄️",sub:"pingouin, phoque, baleine…",
   sky:["#bfe3f5","#f2fbff"],far:"#dff1fa",near:"#f7fcff",ground2:"#e6f3fa",astro:"sun",land:"iceberg",water:["#6fb8d8","#3f8fb5"],deco:"snow",cloud:"#fff",
   animals:[["🐧","Glagla","sol"],["🐧","Frimousse","sol"],["🦭","Bouboule","perche"],["🐳","Neige","eau"],["🐟","Poisson","eau"],["🦊","Flocon","sol"],
-   ["🦉","Harfang","perche"],["🦦","Loutre","sol"],["🦌","Renne","sol"],["🐋","Baleineau","eau"],["🦢","Cygne","eau"],["🐇","Lièvre blanc","sol"]]},
+   ["🦉","Harfang","perche"],["🦦","Loutre","sol"],["🦌","Renne","sol"],["🐋","Baleineau","eau"],["🐻‍❄️","Nanouk","sol"],["🐇","Lièvre blanc","sol"]]},
  ferme:{name:"La ferme",icon:"🐑",sub:"mouton, poussin, cochon…",
   sky:["#a9def5","#fff4d6"],far:"#b5d97a",near:"#8cc463",ground2:"#78b553",astro:"sun",land:"barn",water:["#8ed6e6","#5fbcd2"],deco:"hay",cloud:"#fff",
   animals:[["🐑","Frisette","sol"],["🐄","Marguerite","sol"],["🐖","Rosette","sol"],["🐓","Cocorico","perche"],["🐥","Piou","sol"],["🐐","Biquette","sol"],
@@ -404,13 +454,39 @@ const VOICES=[
  {id:3,i:"🙋",n:"Voix de classe",d:"Toute la classe m'entend.",thr:70},
  {id:4,i:"📣",n:"Voix de récré",d:"Dehors seulement : l'appli se met en pause.",thr:100}
 ];
+const CALMS=[
+ {e:"🎈",n:"Le ballon",b:1,s:["On pose les mains sur le ventre.","On inspire par le nez : le ballon gonfle…","On souffle tout doucement : le ballon se dégonfle…","On inspire encore, lentement…","On souffle longtemps, comme sur une plume…"]},
+ {e:"🧍",n:"La statue",s:["Stop ! On devient une statue.","On ne bouge plus du tout, même pas un petit doigt…","On écoute le silence autour de soi…","Doucement, la statue se réveille."]},
+ {e:"🐢",n:"La tortue",s:["On rentre dans sa carapace : le dos rond, la tête qui se cache.","À l'abri, on respire tranquillement…","Tout doucement, la tortue sort la tête.","Elle regarde autour d'elle, toute calme."]},
+ {e:"🍋",n:"Le citron pressé",s:["On serre les poings très fort, comme pour presser un citron…","Encore plus fort… 1, 2, 3 !","On lâche tout : les mains deviennent toutes molles.","On sent la chaleur dans les mains."]},
+ {e:"🍝",n:"Le spaghetti",s:["On devient un spaghetti cru : tout raide !","On tient… raide comme un bâton.","Dans l'eau chaude, le spaghetti devient tout mou…","Les bras, les épaules, la tête : tout est mou."]},
+ {e:"🌳",n:"L'arbre",s:["Les pieds bien à plat : des racines poussent dans le sol.","Le dos grandit vers le ciel, comme un tronc.","Les bras sont des branches qui bougent doucement dans le vent.","Le vent s'arrête : l'arbre est tranquille."]},
+ {e:"🦋",n:"Le câlin papillon",s:["On croise les bras sur la poitrine, les mains sur les épaules.","On tapote doucement : gauche, droite, gauche, droite…","Lentement, comme les ailes d'un papillon…","On se fait un petit câlin."]},
+ {e:"👂",n:"Les petits bruits",s:["On ferme les yeux ou on regarde ses mains.","On écoute : quel est le bruit le plus lointain ?","Et le bruit le plus proche ?","On compte dans sa tête les bruits entendus."]},
+ {e:"🐌",n:"Au ralenti",s:["On lève un bras… au ralenti, comme un escargot.","On le redescend encore plus lentement…","On tourne la tête tout doucement d'un côté, puis de l'autre.","Le corps est lent, la voix aussi."]},
+ {e:"🤲",n:"Les mains qui poussent",s:["On joint les mains devant la poitrine.","On pousse une main contre l'autre, fort… 1, 2, 3, 4, 5.","On relâche.","Encore une fois… et on relâche. Les bras sont calmes."]},
+ {e:"🪨",n:"Lourd comme un rocher",s:["On devient lourd, très lourd.","Les pieds pèsent dans le sol… les jambes pèsent…","Les bras se posent, les épaules descendent.","On est lourd et tranquille comme un rocher."]},
+ {e:"🕯️",n:"La bougie",b:1,s:["On lève un doigt : c'est une bougie.","On inspire par le nez…","On souffle très doucement pour faire danser la flamme sans l'éteindre…","On inspire encore…","On souffle encore plus doucement…"]},
+ {e:"🖐️",n:"La main qui respire",b:1,s:["On ouvre une main, l'index de l'autre main devient un crayon.","On monte le long d'un doigt en inspirant…","On descend de l'autre côté en soufflant…","On monte… on inspire…","On descend… on souffle. On fait les 5 doigts."]},
+ {e:"🐱",n:"Le chat qui s'étire",s:["Le chat se réveille : il s'étire très grand, les bras en haut.","Il fait le dos rond…","Il bâille un grand coup, sans bruit !","Puis il se roule en boule, tout calme."]},
+ {e:"👀",n:"Le point magique",s:["On choisit un point dans la pièce et on le regarde.","Les yeux restent dessus, sans bouger…","On respire doucement en le regardant…","On cligne des yeux, on revient."]},
+ {e:"💆",n:"Le massage des mains",s:["On frotte ses mains l'une contre l'autre pour les réchauffer.","On masse chaque doigt, de la base jusqu'au bout.","On appuie au creux de la main avec le pouce.","On pose les mains toutes chaudes sur les joues."]},
+ {e:"🌊",n:"La vague",b:1,s:["Les bras se lèvent doucement en inspirant : la vague monte…","Ils redescendent en soufflant : la vague s'étale sur le sable…","La vague monte encore…","… et redescend, toute douce."]},
+ {e:"🤫",n:"Le mot doux",s:["On pense à un mot doux : chut, paix, câlin…","On le dit dans sa tête, très lentement.","On le chuchote tout bas dans ses mains.","On le garde au chaud, comme un trésor."]},
+ {e:"🐻",n:"L'ours qui se repose",s:["L'ours a sommeil : la tête se pose sur les bras.","Il respire lentement, profondément…","On entend juste un tout petit vent…","L'ours se réveille doucement, reposé."]},
+ {e:"🐝",n:"L'abeille",b:1,s:["On ferme la bouche.","On inspire par le nez…","On souffle en faisant « mmmm » tout doucement, comme une abeille…","On sent la vibration dans la tête et la poitrine."]}
+];
+const defCalms=()=>CALMS.slice(0,FULL?CALMS.length:5).map(c=>({e:c.e,n:c.n,b:c.b?1:0,s:c.s.slice(),on:1}));
 const STICKERS=["🌈","🍓","🌻","🍄","🌟","🎈","🍀","🌸","🐚","🍭","🦄","🎵","🪁","🍉","🌙","☀️","🌷","🧁","🎨","🍒","🪶","💎","🌊","🍯","🦋","🐞","🌰","🍎","🥕","🪺","🏵️","🎀","🧸","🪐","🌼","🔔","🍩","🐳","🦜","🌺"];
 
 function defGroup(name){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,place:"classe",thr:55,delay:20,grace:0.8,flee:"one",
-  names:1,breath:1,sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[]};}
+  names:1,breath:1,sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[],sens:5,calms:defCalms(),calmMode:"hasard",calmStep:6,calmIdx:0};}
 let DB=JSON.parse(localStorage.getItem("chuchotis2")||"null");
 if(!DB){DB={groups:[defGroup("Mon groupe")],cur:0};}
 DB.groups.forEach(g=>{const d=defGroup("");for(const k in d)if(g[k]===undefined)g[k]=d[k];});
+// mise à jour des listes déjà enregistrées (cohérence des animaux)
+DB.groups.forEach(g=>{const m=g.animals&&g.animals.mer;if(m)m.forEach(a=>{if(a.e==="⭐"){a.e="🐚";if(a.n==="Étoile de mer")a.n="Bernard l'ermite";a.z="sol";}if(a.e==="🦞"||a.e==="🐬"||a.e==="🐳"||a.e==="🐟"||a.e==="🐠"||a.e==="🐙")a.z="eau";if(a.e==="🐦"&&a.n==="Mouette"){a.e="🕊️";a.n="Colombe";}});
+  const b=g.animals&&g.animals.banquise;if(b)b.forEach(a=>{if(a.e==="🦢"&&a.n==="Cygne"){a.e="🐻‍❄️";a.n="Nanouk";a.z="sol";}});});
 let G=DB.groups[DB.cur]||DB.groups[0];
 const save=()=>localStorage.setItem("chuchotis2",JSON.stringify(DB));
 function allowedTheme(t){return FULL||THEMES[t].free;}
@@ -424,9 +500,10 @@ let VIEW={s:1,x0:0,y0:0,vw:1600,vh:1000},LAND={x:300,y:600,sc:1},WATER={x:1150,y
 const R=(a,b)=>a+Math.random()*(b-a);
 function computeView(){const W=innerWidth,H=innerHeight,s=Math.max(W/1600,H/1000);VIEW={s,vw:W/s,vh:H/s,x0:(1600-W/s)/2,y0:(1000-H/s)/2,W,H};}
 function drawScene(){
-  computeView();const T=THEMES[G.theme],v=VIEW,sc=Math.min(1,v.vw/1100);
+  computeView();document.body.classList.toggle("sea",G.theme==="mer");const T=THEMES[G.theme],v=VIEW,sc=Math.min(1,v.vw/1100);
   LAND={x:v.x0+v.vw*(v.vw<900?0.24:0.18),y:v.y0+v.vh*0.60,sc};
   WATER={x:v.x0+v.vw*0.70,y:v.y0+v.vh*0.79,rx:Math.min(240,v.vw*0.26),ry:Math.min(60,v.vw*0.07)};
+  if(G.theme==="mer"){drawMer(v);return;}
   const bx=v.x0,ex=v.x0+v.vw,yy=f=>v.y0+v.vh*f;
   let h=`<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient>
    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.water[0]}"/><stop offset="1" stop-color="${T.water[1]}"/></linearGradient></defs>
@@ -477,10 +554,82 @@ function deco(k,v){
   return h;
 }
 
+/* ================= LE BORD DE MER, illustré ================= */
+let MER_ROCK={x:0,y:0,w:0,h:0};
+function seeded(n){let t=n>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
+function drawMer(v){
+  const rnd=seeded(7),RR=(a,b)=>a+rnd()*(b-a),X=f=>v.x0+v.vw*f,Y=f=>v.y0+v.vh*f,W=v.vw,H=v.vh,k=Math.min(1.25,Math.max(.55,W/1100));
+  const hz=Y(.47),shore=Y(.715);
+  let h=`<defs>
+  <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc3ec"/><stop offset=".55" stop-color="#a9def3"/><stop offset="1" stop-color="#fde9cf"/></linearGradient>
+  <radialGradient id="mSun"><stop offset="0" stop-color="#fffbe6"/><stop offset=".25" stop-color="#ffe9a3"/><stop offset=".6" stop-color="#ffe2a6" stop-opacity=".35"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fb8"/><stop offset=".35" stop-color="#3aa9c9"/><stop offset=".8" stop-color="#62cdd6"/><stop offset="1" stop-color="#8fe0da"/></linearGradient>
+  <linearGradient id="mSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf96"/><stop offset=".25" stop-color="#f5deaa"/><stop offset="1" stop-color="#f0d08f"/></linearGradient>
+  <linearGradient id="mWet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b27c"/><stop offset="1" stop-color="#e9cf96" stop-opacity="0"/></linearGradient>
+  <linearGradient id="mRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7a29b"/><stop offset=".5" stop-color="#857f79"/><stop offset="1" stop-color="#5f5a57"/></linearGradient>
+  <linearGradient id="mIsle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb9a8"/><stop offset="1" stop-color="#a9cbc0"/></linearGradient>
+  <radialGradient id="mCloud" cx=".5" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#eef6fb"/></radialGradient>
+  <filter id="mSoft" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="mGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .25  0 0 0 .5 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <filter id="mBlur"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>`;
+  // ciel + soleil
+  h+=`<rect width="1600" height="1000" fill="url(#mSky)"/>`;
+  const sx=X(.8),sy=Y(.2);h+=`<circle cx="${sx}" cy="${sy}" r="${170*k}" fill="url(#mSun)"/><circle cx="${sx}" cy="${sy}" r="${46*k}" fill="#fff4c2"/>`;
+  // nuages doux (bords aquarelle)
+  const cloud=(cx,cy,sc,cls)=>`<g class="${cls}"><g filter="url(#mSoft)" transform="translate(${cx} ${cy}) scale(${sc})" opacity=".95"><ellipse cx="0" cy="18" rx="120" ry="26" fill="#f3f9fd"/><circle cx="-60" cy="0" r="38" fill="url(#mCloud)"/><circle cx="-10" cy="-22" r="52" fill="url(#mCloud)"/><circle cx="50" cy="-6" r="40" fill="url(#mCloud)"/><circle cx="95" cy="10" r="26" fill="url(#mCloud)"/></g></g>`;
+  h+=cloud(0,Y(.13),k*.9,"drift")+cloud(0,Y(.3),k*.6,"drift d2")+`<g opacity=".7">${cloud(X(.18),Y(.24),k*.5,"")}</g>`;
+  // mouettes au loin
+  for(let i=0;i<3;i++){const gx=X(.55+i*.06),gy=Y(.2+(i%2)*.04),gs=k*(.6+i*.1);h+=`<path d="M${gx-9*gs} ${gy} q ${5*gs} ${-6*gs} ${9*gs} 0 q ${4*gs} ${-6*gs} ${9*gs} 0" stroke="#4c6a78" stroke-width="${2*gs}" fill="none" stroke-linecap="round" opacity=".7"/>`;}
+  // île lointaine + voilier
+  h+=`<path d="M${X(.02)} ${hz} Q ${X(.1)} ${hz-28*k} ${X(.2)} ${hz-14*k} Q ${X(.28)} ${hz-34*k} ${X(.38)} ${hz} Z" fill="url(#mIsle)" opacity=".85"/>`;
+  const bx=X(.62),by=hz+6*k;h+=`<g transform="translate(${bx} ${by}) scale(${k*.7})" opacity=".9"><path d="M-22 0 L22 0 L15 8 L-15 8Z" fill="#b5523d"/><path d="M-2 -2 L-2 -48 L20 -4Z" fill="#fff"/><path d="M-5 -4 L-5 -40 L-22 -4Z" fill="#f4efe4"/></g>`;
+  // mer
+  h+=`<rect x="0" y="${hz}" width="1600" height="${shore-hz+30}" fill="url(#mSea)"/>`;
+    for(let i=0;i<9;i++)h+=`<rect x="${sx-60*k+RR(-30,30)*k}" y="${hz+(26+i*9)*k}" width="${RR(30,90)*k}" height="${2.2*k}" rx="1" fill="#fff6d6" opacity="${(.5-i*.04).toFixed(2)}"/>`;
+  // petites vagues (de plus en plus grandes vers la plage)
+  for(let i=0;i<70;i++){const t=rnd(),y=hz+12+t*(shore-hz-30),w=(10+t*34)*k,x=X(rnd());h+=`<path d="M${x-w/2} ${y} q ${w/4} ${-w/5} ${w/2} 0 q ${w/4} ${-w/5} ${w/2} 0" stroke="#e9fbff" stroke-width="${(1+t*1.8)*k}" fill="none" stroke-linecap="round" opacity="${(.35+t*.45).toFixed(2)}"/>`;}
+  // le grand rocher dans la mer (à gauche)
+  const rx=X(v.vw<700?.2:.2),ry=Y(.66),rw=Math.min(340,W*.36),rh=rw*.62;MER_ROCK={x:rx,y:ry,w:rw,h:rh};
+  h+=`<ellipse cx="${rx}" cy="${ry+4}" rx="${rw*.62}" ry="${rh*.12}" fill="#1f6f8f" opacity=".35"/>`;
+  h+=`<path d="M${rx-rw*.55} ${ry} C ${rx-rw*.55} ${ry-rh*.55}, ${rx-rw*.3} ${ry-rh*1.02}, ${rx-rw*.02} ${ry-rh*.98} C ${rx+rw*.3} ${ry-rh*.95}, ${rx+rw*.5} ${ry-rh*.6}, ${rx+rw*.56} ${ry} Z" fill="url(#mRock)"/>`;
+  h+=`<path d="M${rx-rw*.36} ${ry-rh*.62} C ${rx-rw*.2} ${ry-rh*.92}, ${rx+rw*.1} ${ry-rh*.92}, ${rx+rw*.24} ${ry-rh*.7}" stroke="#c9c4bc" stroke-width="${rw*.05}" fill="none" stroke-linecap="round" opacity=".7"/>`;
+  h+=`<path d="M${rx+rw*.1} ${ry-rh*.5} C ${rx+rw*.25} ${ry-rh*.45}, ${rx+rw*.35} ${ry-rh*.25}, ${rx+rw*.4} ${ry-rh*.05}" stroke="#4e4a47" stroke-width="${rw*.025}" fill="none" opacity=".5"/>`;
+  h+=`<path d="M${rx-rw*.5} ${ry-rh*.08} q ${rw*.08} ${-rh*.14} ${rw*.16} 0 q ${rw*.08} ${-rh*.12} ${rw*.16} 0 q ${rw*.08} ${-rh*.14} ${rw*.16} 0 q ${rw*.08} ${-rh*.12} ${rw*.16} 0 q ${rw*.08} ${-rh*.14} ${rw*.16} 0 q ${rw*.06} ${-rh*.1} ${rw*.14} 0" fill="#3f7a4f" opacity=".75"/>`;
+  h+=`<g class="wave"><path d="M${rx-rw*.66} ${ry+2} q ${rw*.11} ${-rh*.08} ${rw*.22} 0 t ${rw*.22} 0 t ${rw*.22} 0 t ${rw*.22} 0 t ${rw*.22} 0 t ${rw*.22} 0" stroke="#fff" stroke-width="${5*k}" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
+  // bord de plage : sable mouillé, écume animée
+  const sh=(a)=>`M0 ${shore+a} Q ${X(.15)} ${shore-10*k+a} ${X(.3)} ${shore+a} T ${X(.6)} ${shore+a} T ${X(.9)} ${shore+a} T 1600 ${shore+a}`;
+  h+=`<path d="${sh(0)} V1000 H0Z" fill="url(#mSand)"/>`;
+  h+=`<path d="${sh(0)} V${shore+40*k} H0Z" fill="url(#mWet)" opacity=".8"/>`;
+  h+=`<g class="wave"><path d="${sh(-2)}" stroke="#ffffff" stroke-width="${9*k}" fill="none" stroke-linecap="round" opacity=".95"/><path d="${sh(10*k)}" stroke="#ffffff" stroke-width="${3*k}" fill="none" opacity=".5" stroke-dasharray="${30*k} ${18*k}"/></g>`;
+  h+=`<rect x="0" y="${shore}" width="1600" height="${1000-shore}" filter="url(#mGrain)" opacity=".35"/>`;
+  // ondulations du sable
+  for(let i=0;i<16;i++){const x=X(rnd()),y=Y(RR(.78,.99)),w=RR(40,110)*k;h+=`<path d="M${x-w/2} ${y} q ${w/2} ${-8*k} ${w} 0" stroke="#d9b877" stroke-width="${2*k}" fill="none" opacity=".55"/>`;}
+  // coquillages, galets, étoile de sable, bois flotté (petits, sans gêner les places des amis)
+  const shell=(x,y,c,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-12 4 Q -14 -12 0 -15 Q 14 -12 12 4 Q 0 9 -12 4Z" fill="${c}"/><path d="M0 4 L0 -13 M-6 4 L-5 -11 M6 4 L5 -11 M-10 3 L-10 -7 M10 3 L10 -7" stroke="#fff" stroke-width="1.4" opacity=".7"/><rect x="-4" y="4" width="8" height="4" rx="2" fill="${c}"/></g>`;
+  [[.05,.97,"#f6b9a8"],[.33,.985,"#fff1e0"],[.57,.82,"#f3c98b"],[.95,.83,"#f6b9a8"],[.74,.975,"#fde2d4"],[.19,.775,"#fff1e0"]].forEach(([a,b,c])=>h+=shell(X(a),Y(b),c,k*.9));
+  for(let i=0;i<14;i++)h+=`<ellipse cx="${X(rnd())}" cy="${Y(RR(.76,.99))}" rx="${RR(3,7)*k}" ry="${RR(2,4)*k}" fill="${["#c9b8a0","#b1a493","#e3d6c2"][i%3]}"/>`;
+  h+=`<g transform="translate(${X(.97)} ${Y(.9)}) scale(${k})"><path d="M-70 10 Q -20 -6 40 0 Q 60 2 70 8 Q 30 14 -60 18Z" fill="#a98763"/><path d="M-50 10 Q 0 4 50 6" stroke="#8a6a4a" stroke-width="2" fill="none"/></g>`;
+  // herbes de dune sur les bords
+  const tuft=(x,y,sc)=>{let t=`<g transform="translate(${x} ${y}) scale(${sc})">`;for(let i=0;i<9;i++){const a=-60+i*15,l=RR(40,75);t+=`<path d="M0 0 Q ${a*.3} ${-l*.6} ${a*.9} ${-l}" stroke="${i%2?"#7d9f52":"#93b562"}" stroke-width="3" fill="none" stroke-linecap="round"/>`;}return t+"</g>";};
+  h+=tuft(X(.02),Y(.86),k)+tuft(X(.99),Y(.78),k*.9);
+  // château de sable (bord droit)
+  const cx=X(v.vw<700?.9:.93),cy=Y(.78);h+=`<g transform="translate(${cx} ${cy}) scale(${k*.8})"><rect x="-38" y="-30" width="76" height="34" fill="#e2c07e"/><rect x="-46" y="-52" width="24" height="26" fill="#e8c887"/><rect x="22" y="-52" width="24" height="26" fill="#e8c887"/><rect x="-12" y="-66" width="24" height="38" fill="#ecce90"/><path d="M-46 -52 h6 v-6 h6 v6 h6 v-6 h6 v6 M22 -52 h6 v-6 h6 v6 h6 v-6 h6 v6 M-12 -66 h6 v-6 h6 v6 h6 v-6 h6 v6" fill="#ecce90" stroke="#ecce90"/><path d="M-6 4 v-14 a6 6 0 0 1 12 0 v14Z" fill="#c9a463"/><line x1="0" y1="-72" x2="0" y2="-96" stroke="#8a6a4a" stroke-width="2"/><path d="M0 -96 l16 5 l-16 5Z" fill="#e8705a"/></g>`;
+  $("#bg").innerHTML=h;repositionAnimals();
+}
+
 /* ================= POSITIONS DES AMIS ================= */
 // endroits en fractions de la zone visible, ou relatifs au repère / à l'eau
 function spotList(z){
   const v=VIEW;
+  if(G.theme==="mer"){const P=f=>f.map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);
+    if(z==="sol"){const c=innerHeight<520?.84:.95;return P([[.30,.80],[.52,.86],[.70,.79],[.14,.90],[.86,.88],[.40,.93],[.62,.94],[.24,.84],[.80,.82],[.46,.78],[.92,.95],[.08,.80]].map(([a,b])=>[a,Math.min(b,c)]));}
+    if(z==="eau"){const r=MER_ROCK,far=[[.60,.545],[.80,.55],[.94,.56],[.48,.55]],near=[[.52,.64],[.70,.66],[.86,.645],[.62,.69],[.96,.68],[.44,.69]];
+      return P(far.concat(near)).filter(([x,y])=>x>r.x+r.w*.62||y<r.y-r.h-10);}
+    if(z==="air"){const t=innerWidth<700?.08:0,mb=$("#meterBox").getBoundingClientRect();const L=P([[.36,.22+t],[.56,.30+t],[.70,.18+t],[.24,.34],[.48,.14+t],[.86,.32],[.62,.36],[.30,.40]]);
+      const ok=L.filter(q=>{const [sx,sy]=toScreen(q);return !(sx>mb.left-40&&sx<mb.right+40&&sy-70<mb.bottom+10);});return ok.length?ok:L;}
+    if(z==="perche"){const r=MER_ROCK;return [[r.x-r.w*.18,r.y-r.h*.78],[r.x+r.w*.22,r.y-r.h*.62],[r.x-r.w*.42,r.y-r.h*.3],[r.x+r.w*.42,r.y-r.h*.28]];}
+  }
   if(z==="sol"){const lo=innerWidth<700?.85:.9;return [[.30,.74],[.46,.80],[.58,.73],[.16,.84],[.88,lo],[.38,lo],[.64,lo],[.52,.69],[.24,.78],[.82,.70],[.10,.72],[.74,lo-.04]].map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);}
   if(z==="air")return [[.36,.30],[.54,.40],[.70,.30],[.22,.46],[.46,.24],[.80,.44]].map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);
   if(z==="perche"){const s=LAND.sc,L=LAND;const pts={tree:[[-60,-150],[50,-110],[-100,-60],[90,-60]],pine:[[-60,-60],[60,-40],[0,-170],[-90,40]],rock:[[-40,-40],[60,-40],[-110,30],[120,40]],
@@ -492,18 +641,29 @@ const toScreen=([x,y])=>[(x-VIEW.x0)*VIEW.s,(y-VIEW.y0)*VIEW.s];
 
 /* ================= AUDIO ================= */
 let ac=null,an=null,buf=null,running=false,paused=false,micStream=null;
+function micAlive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled))&&ac&&ac.state==="running";}
 async function startMic(){
-  if(running)return true;
+  if(running&&micAlive())return true;
+  // micro coupé par l'iPhone (changement d'écran, appel, mise en veille) : on repart de zéro
+  if(micStream){try{micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;}
+  running=false;an=null;
+  // iPhone : le son doit être « débloqué » tout de suite, pendant le toucher, avant d'attendre le micro
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{});}catch(e){}
   try{
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")await ac.resume();
-    const src=ac.createMediaStreamSource(micStream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
-    buf=new Float32Array(an.fftSize);running=true;return true;
+    try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+    catch(e1){if(e1&&(e1.name==="NotAllowedError"||e1.name==="SecurityError"))throw e1;micStream=await navigator.mediaDevices.getUserMedia({audio:true});}
+    if(ac.state!=="running")await ac.resume().catch(()=>{});
+    const src=ac.createMediaStreamSource(micStream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const mute=ac.createGain();mute.gain.value=0;an.connect(mute);mute.connect(ac.destination);/* Safari : le graphe doit aller jusqu'à la sortie pour tourner */
+    buf=new Float32Array(an.fftSize);running=true;micCheck();return true;
   }catch(e){toast("Le micro n'est pas autorisé. Autorisez-le dans les réglages du navigateur, puis rechargez la page.",7000);return false;}
 }
+// si le micro ne renvoie rien (iPhone qui bloque le son), on le relance au prochain toucher
+let micDead=0;function micCheck(){setTimeout(()=>{if(!an)return;an.getFloatTimeDomainData(buf);let m=0;for(let i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]));
+  if(m===0||ac.state!=="running"){micDead=1;toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);}},2500);}
+document.addEventListener("pointerdown",()=>{if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(running&&!micAlive())startMic();if(micDead){micDead=0;setTimeout(micCheck,500);}},true);
 function readLevel(){
   if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
-  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9);return Math.max(0,Math.min(100,(db+75)*100/60));
+  const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9)+((G.sens||5)-5)*3;return Math.max(0,Math.min(100,(db+80)*100/60));
 }
 function chime(freqs=[784,988,1175],vol=.07){
   if(!ac||!G.sound)return;const t=ac.currentTime;
@@ -514,14 +674,16 @@ function chime(freqs=[784,988,1175],vol=.07){
 
 /* ================= AMIS ================= */
 const present=[];let calmTime=0,loudTime=0,lastFlee=0,breathShown=0,sessionCalm=0;
-function freeSpot(z){const used=present.filter(p=>p.z===z).map(p=>p.spot);const n=spotList(z).length;
-  const free=[...Array(n).keys()].filter(i=>!used.includes(i));return free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*n);}
-function placeEl(p,anim){const [x,y]=toScreen(spotList(p.z)[p.spot]||[800,800]);p.el.style.left=x+"px";p.el.style.top=y+"px";}
+function freeSpot(z,a){const used=present.filter(p=>p.z===z).map(p=>p.spot);const n=spotList(z).length;
+  let free=[...Array(n).keys()].filter(i=>!used.includes(i));
+  if(G.theme==="mer"&&z==="eau"&&free.length){const L=spotList(z),big=a&&/🐳|🐋|🐬|🦈/.test(a.e);const pref=free.filter(i=>big?L[i][1]<VIEW.y0+VIEW.vh*.6:L[i][1]>=VIEW.y0+VIEW.vh*.6);if(pref.length)free=pref;}return free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*n);}
+function placeEl(p,anim){const sp=spotList(p.z)[p.spot]||spotList(p.z)[0]||[800,800],[x,y]=toScreen(sp);p.el.style.left=x+"px";p.el.style.top=y+"px";
+  if(G.theme==="mer"&&(p.z==="eau"||p.z==="sol")){const fr=(sp[1]-VIEW.y0)/VIEW.vh;const f=p.z==="eau"?.62+(fr-.54)*2.4:.85+(fr-.76)*1.1;p.el.style.fontSize="calc(var(--asz,64px)*"+f.toFixed(2)+")";}else p.el.style.fontSize="";}
 function repositionAnimals(){present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});
   const sz={s:.07,m:.095,l:.13}[G.size]||.095;document.documentElement.style.setProperty("--asz",Math.round(Math.max(34,Math.min(130,Math.min(innerWidth,innerHeight)*sz)))+"px");}
 function arrive(){
   const list=animalsOf(G.theme);const away=list.filter(a=>!present.some(p=>p.a===a));if(!away.length)return;
-  const a=away[0];const z=a.z;const spot=freeSpot(z);const [x,y]=toScreen(spotList(z)[spot]);
+  const a=away[0];const z=a.z;const spot=freeSpot(z,a);const [x,y]=toScreen(spotList(z)[spot]);
   const el=document.createElement("div");el.className="animal"+(z==="air"?" air":"")+(z==="eau"?" eau":"");
   el.innerHTML=`<span class="face"></span><span class="tag"></span>`;el.querySelector(".face").textContent=a.e;el.querySelector(".tag").textContent=a.n;
   const fromLeft=x<innerWidth/2;if(!fromLeft)el.classList.add("flip");
@@ -536,7 +698,7 @@ function flee(all){
   list.forEach(p=>{const el=p.el;el.classList.remove("shy");el.classList.add("flee");const x=parseFloat(el.style.left);
     el.classList.toggle("flip",x>=innerWidth/2);el.style.left=(x<innerWidth/2?-120:innerWidth+120)+"px";if(p.z==="air")el.style.top="-120px";setTimeout(()=>el.remove(),1000);});
   if(list.length){updateCount();chime([440,330],.05);
-    if(G.breath&&Date.now()-breathShown>45000){breathShown=Date.now();setTimeout(()=>doBreath(3),900);}}
+    if(G.breath&&Date.now()-breathShown>45000){breathShown=Date.now();setTimeout(()=>doCalm(),900);}}
 }
 function updateCount(){const n=present.length;$("#count").textContent=n+(n>1?" amis":" ami")+" 🐾";updateGoal();}
 function clearAnimals(){present.splice(0).forEach(p=>p.el.remove());updateCount();}
@@ -591,18 +753,40 @@ function endTimer(){
 }
 
 /* ================= RESPIRATION ================= */
-let breathing=false;
-const BREATH=[["Inspire","On gonfle le ventre comme un ballon… 🎈"],["Souffle","On souffle tout doux, comme sur une plume… 🪶"],
- ["Inspire","On sent l'air frais qui entre par le nez… 🌸"],["Souffle","On souffle longtemps, comme sur une bougie sans l'éteindre… 🕯️"],
- ["Inspire","On grandit comme un arbre, le dos bien droit… 🌳"],["Souffle","On se pose, les épaules toutes molles… 🍃"]];
-function doBreath(cycles){
-  if(breathing)return;breathing=true;const c=$("#breathCircle"),tx=$("#breathTxt");$("#breath").classList.add("on");
-  const off=Math.floor(Math.random()*3)*2;let i=0;
-  const step=()=>{if(i>=cycles*2){$("#breath").classList.remove("on");c.style.transform="scale(1)";breathing=false;calmTime=0;smooth=0;return;}
-    const b=BREATH[(off+i)%BREATH.length];const insp=i%2===0;c.style.transform=insp?"scale(1.6)":"scale(.8)";c.textContent=b[0];tx.textContent=b[1];
-    if(insp)chime([392],.03);i++;setTimeout(step,4200);};
-  c.style.transform="scale(1)";step();
+let breathing=false,calmT=null,calmCur=null;
+function activeCalms(){const l=(G.calms||[]).filter(c=>c.on!==0&&c.s&&c.s.length);return l.length?l:[defCalms()[0]];}
+function nextCalm(){const l=activeCalms();if(G.calmMode==="ordre"){G.calmIdx=((G.calmIdx||0)+1)%l.length;save();return l[G.calmIdx];}
+  let c=l[Math.floor(Math.random()*l.length)];if(l.length>1)while(c===calmCur)c=l[Math.floor(Math.random()*l.length)];return c;}
+function doCalm(c){
+  c=c||nextCalm();clearTimeout(calmT);breathing=true;calmCur=c;const ci=$("#breathCircle"),tx=$("#breathTxt"),st=Math.max(3,Math.min(20,+G.calmStep||6));
+  $("#breath").classList.add("on");$("#breathName").textContent=c.e+" "+c.n;ci.textContent=c.e;ci.style.transition="transform "+Math.max(1,st-1.5)+"s ease-in-out";
+  let i=0;const step=()=>{if(i>=c.s.length){endCalm();return;}
+    tx.textContent=c.s[i];ci.style.transform=c.b?(i%2===0?"scale(.85)":"scale(1.6)"):(i%2===0?"scale(1.25)":"scale(1.05)");
+    if(c.b&&i%2===1)chime([392],.03);i++;calmT=setTimeout(step,st*1000);};
+  ci.style.transform="scale(1)";step();
 }
+function endCalm(){clearTimeout(calmT);$("#breath").classList.remove("on");$("#breathCircle").style.transform="scale(1)";breathing=false;calmTime=0;smooth=0;}
+const doBreath=()=>doCalm();
+$("#calmNext").onclick=()=>doCalm(nextCalm());
+$("#calmStop").onclick=endCalm;
+function renderCalmPick(){const P=$("#calmPick");P.innerHTML="";activeCalms().forEach(c=>{const b=document.createElement("button");b.innerHTML="<span></span><b></b>";
+  b.querySelector("span").textContent=c.e;b.querySelector("b").textContent=c.n;b.onclick=()=>{close("pCalm");doCalm(c);};P.appendChild(b);});
+  const M=$("#calmMore");M.innerHTML="";if(!FULL){M.innerHTML=`<div class="lockline"><span>🔒 15 autres idées (l'arbre, le câlin papillon, la bougie, la vague…) dans la version complète.</span><button class="btn gold small">Découvrir</button></div>`;M.querySelector("button").onclick=needFull;}
+  $("#bCalmEdit").style.display=(FULL&&G.lock)?"none":"";}
+$("#bCalmRandom").onclick=()=>{close("pCalm");doCalm(nextCalm());};
+$("#bCalmEdit").onclick=()=>{openSettings();const t=document.querySelector('.tab[data-t="tCalm"]');t&&t.onclick();};
+
+/* sensibilité */
+function setSens(v){G.sens=Math.max(1,Math.min(10,Math.round(v)));save();$("#sensVal").textContent=G.sens;$("#sSens").value=G.sens;$("#sSensVal").textContent=G.sens+"/10";}
+$("#sMinus").onclick=()=>{setSens((G.sens||5)-1);toast("👂 Moins sensible : "+G.sens+"/10");};
+$("#sPlus").onclick=()=>{setSens((G.sens||5)+1);toast("👂 Plus sensible : "+G.sens+"/10");};
+$("#sSens").oninput=e=>setSens(+e.target.value);
+async function calibrate(b,label){if(!(await startMic()))return;b.disabled=true;let n=0,sum=0,mx=0;const t0=performance.now();
+  const iv=setInterval(()=>{const l=readLevel();sum+=l;n++;mx=Math.max(mx,l);b.textContent="🎧 Chut… "+Math.max(0,Math.ceil(5-(performance.now()-t0)/1000))+" s";
+    if(performance.now()-t0>5000){clearInterval(iv);const base=sum/n,old=G.sens||5;
+      const ns=Math.max(1,Math.min(10,old+Math.round((24-base)/5)));setSens(ns);const adj=base+(ns-old)*5,adjMx=mx+(ns-old)*5;
+      if(!(FULL&&G.voice>=0)){G.thr=Math.round(Math.min(85,Math.max(30,Math.max(adj+22,adjMx+8))));$("#sThr").value=G.thr;}
+      save();setMark();b.disabled=false;b.textContent=label;toast("C'est réglé pour cette pièce : sensibilité "+G.sens+"/10"+(FULL&&G.voice>=0?".":", limite "+G.thr+"."),4000);}},100);}
 
 /* ================= PANNEAUX ================= */
 function open(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===id));}
@@ -613,11 +797,11 @@ function needFull(){open("pFull");}
 
 function chipGroup(sel,key,num,after){const g=$(sel);
   g.querySelectorAll("button").forEach(b=>b.onclick=()=>{G[key]=num?+b.dataset.v:b.dataset.v;save();paintChips();after&&after();});}
-function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode","breath"],["#soundMode","sound"],["#sizeMode","size"],["#lockMode","lock"],["#goalMode","goalOn"]]
+function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode","breath"],["#calmModeC","calmMode"],["#soundMode","sound"],["#sizeMode","size"],["#lockMode","lock"],["#goalMode","goalOn"]]
   .forEach(([s,k])=>$(s).querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(G[k])===b.dataset.v)));
   $("#places").querySelectorAll("button").forEach(b=>b.classList.toggle("on",G.place===b.dataset.p));
-  document.body.classList.toggle("names",!!G.names);}
-chipGroup("#fleeMode","flee");chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#soundMode","sound",1);
+  document.body.classList.toggle("names",!!G.names);document.body.classList.toggle("locked",!!(FULL&&G.lock));}
+chipGroup("#fleeMode","flee");chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#calmModeC","calmMode");chipGroup("#soundMode","sound",1);
 chipGroup("#sizeMode","size",0,repositionAnimals);chipGroup("#goalMode","goalOn",1,updateGoal);
 $("#lockMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!FULL)return needFull();G.lock=+b.dataset.v;save();paintChips();});
 $("#places").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.place=b.dataset.p;G.thr=PLACES[G.place].thr;G.delay=PLACES[G.place].delay;save();paintChips();setMark();});
@@ -626,7 +810,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     b.innerHTML=`<span class="ti">${T.icon}</span><b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
-function setTheme(k){if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
+function setTheme(k){if(running)startMic();if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
@@ -639,7 +823,7 @@ $("#bInstall").onclick=()=>open("pInstall");
 $("#bGuide").onclick=()=>open("pGuide");
 $("#bHomeFull").onclick=needFull;
 $("#bPause").onclick=()=>{paused=!paused;$("#bPause .ic").textContent=paused?"▶":"⏸";$("#bPause .lb").textContent=paused?"Reprendre":"Pause";if(paused)$("#state").textContent="⏸ En pause";};
-$("#bBreath").onclick=()=>doBreath(3);
+$("#bBreath").onclick=()=>{renderCalmPick();open("pCalm");};
 $("#bTimer").onclick=()=>{renderPresets();open("pTimer");};
 $("#tPlay").onclick=()=>{if(timer.left<=0)timer.left=timer.total;timer.run=!timer.run;drawTimer();};
 $("#tReset").onclick=()=>{timer.left=timer.total;timer.run=false;timer.calm=0;drawTimer();};
@@ -697,9 +881,29 @@ function renderSettings(){
   const R=$("#presetRow");R.innerHTML="";G.presets.slice().sort((a,b)=>a-b).forEach(m=>{const s=document.createElement("span");s.className="aitem";s.style.padding="4px 6px 4px 12px";
     s.innerHTML=`<b>${m} min</b> <button class="x" style="width:28px;height:28px" aria-label="Retirer">✕</button>`;
     s.querySelector("button").onclick=()=>{if(G.presets.length<=1)return;G.presets=G.presets.filter(x=>x!==m);save();renderSettings();};R.appendChild(s);});
+  setSens(G.sens||5);$("#sCalmStep").value=G.calmStep||6;renderCalmList();
   if(FULL){renderGroups();renderStats();renderAlbum();}
   else{$("#goalMode").parentElement.style.opacity=.5;}
 }
+function renderCalmList(){const L=$("#calmList");L.innerHTML="";
+  G.calms.forEach((c,i)=>{const d=document.createElement("div");d.className="citem"+(c.on===0?" off":"");
+    d.innerHTML=`<div class="top"><input type="checkbox" aria-label="Utiliser cette idée"><input type="text" class="emi" aria-label="Image"><input type="text" class="nm" aria-label="Nom"><span class="acts"><button class="ib t" title="Essayer" aria-label="Essayer">▶</button><button class="ib e" title="Modifier les étapes" aria-label="Modifier">✏️</button><button class="ib u" title="Monter" aria-label="Monter">▲</button><button class="x" title="Retirer" aria-label="Retirer">✕</button></span></div>
+      <div class="ed"><span class="hint">Une étape par ligne :</span><textarea></textarea><label class="hint"><input type="checkbox" class="bb"> Animation de respiration (inspirer / souffler)</label></div>`;
+    const q=x=>d.querySelector(x);q('input[type=checkbox]').checked=c.on!==0;q('input[type=checkbox]').onchange=e=>{c.on=e.target.checked?1:0;save();d.classList.toggle("off",!c.on);};
+    q(".emi").value=c.e;q(".emi").oninput=e=>{c.e=e.target.value.trim()||"🌿";save();};
+    q(".nm").value=c.n;q(".nm").oninput=e=>{c.n=e.target.value;save();};
+    q("textarea").value=c.s.join("\n");q("textarea").oninput=e=>{c.s=e.target.value.split("\n").map(x=>x.trim()).filter(Boolean);save();};
+    q(".bb").checked=!!c.b;q(".bb").onchange=e=>{c.b=e.target.checked?1:0;save();};
+    q(".t").onclick=()=>{close("pSettings");doCalm(c);};q(".e").onclick=()=>d.classList.toggle("open");
+    q(".u").onclick=()=>{if(i===0)return;G.calms.splice(i-1,0,G.calms.splice(i,1)[0]);save();renderCalmList();};
+    q(".x").onclick=()=>{if(G.calms.length<=1){toast("Il faut garder au moins une idée.");return;}confirmInline(d,"Retirer « "+c.n+" » ?",()=>{G.calms.splice(i,1);save();renderCalmList();});};
+    L.appendChild(d);});}
+$("#bAddCalm").onclick=()=>{const n=$("#newCalmN").value.trim(),st=$("#newCalmSteps").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!n||!st.length)return toast("Écrivez un nom et au moins une étape.");
+  G.calms.push({e:$("#newCalmE").value.trim()||"🌿",n,b:$("#newCalmB").checked?1:0,s:st,on:1});save();renderCalmList();
+  $("#newCalmN").value="";$("#newCalmE").value="";$("#newCalmSteps").value="";$("#newCalmB").checked=false;toast("« "+n+" » a rejoint les idées !");};
+$("#bResetCalms").onclick=()=>{const have=G.calms.map(c=>c.n);let k=0;defCalms().forEach(c=>{if(!have.includes(c.n)){G.calms.push(c);k++;}});save();renderCalmList();toast(k?k+" idée(s) de départ remise(s).":"Toutes les idées de départ sont déjà là.");};
+$("#sCalmStep").onchange=e=>{G.calmStep=Math.max(3,Math.min(20,Math.round(+e.target.value)||6));e.target.value=G.calmStep;save();};
 function refreshTags(){present.forEach(p=>{p.el.querySelector(".face").textContent=p.a.e;p.el.querySelector(".tag").textContent=p.a.n;});}
 $("#sThr").oninput=e=>{G.thr=+e.target.value;if(FULL&&G.voice>=0){G.voice=-1;updateVoiceBadge();renderVoices($("#voiceList"),false);}save();setMark();};
 $("#sDelay").onchange=e=>{G.delay=Math.max(2,Math.min(300,+e.target.value||20));e.target.value=G.delay;save();};
@@ -710,11 +914,8 @@ $("#bAdd").onclick=()=>{const n=$("#newName").value.trim()||"Nouvel ami";animals
 $("#bResetAnimals").onclick=()=>{clearAnimals();G.animals[G.theme]=toAnimals(G.theme);save();renderSettings();};
 $("#bAddPreset").onclick=()=>{const m=Math.round(+$("#newPreset").value);if(m>=1&&m<=120&&!G.presets.includes(m)){G.presets.push(m);save();renderSettings();$("#newPreset").value="";}};
 function renderPresets(){const c=$("#presetChoices");c.innerHTML="";G.presets.slice().sort((a,b)=>a-b).forEach(m=>{const b=document.createElement("button");b.className="btn";b.textContent=m+" min";b.onclick=()=>{close("pTimer");setTimer(m);};c.appendChild(b);});}
-$("#bCalib").onclick=async()=>{if(!(await startMic()))return;const b=$("#bCalib");b.disabled=true;let n=0,sum=0,mx=0;const t0=performance.now();
-  const iv=setInterval(()=>{const l=readLevel();sum+=l;n++;mx=Math.max(mx,l);b.textContent="🎧 Mesure… "+Math.max(0,Math.ceil(5-(performance.now()-t0)/1000))+" s";
-    if(performance.now()-t0>5000){clearInterval(iv);const base=sum/n;G.thr=Math.round(Math.min(92,Math.max(15,Math.max(base+18,mx+6))));
-      if(FULL&&G.voice>=0){G.voice=-1;updateVoiceBadge();}save();$("#sThr").value=G.thr;setMark();
-      b.disabled=false;b.textContent="🎧 Mesurer le calme de la pièce (5 s)";toast("C'est réglé : la limite est à "+G.thr+".");}},100);};
+$("#bCalib").onclick=()=>calibrate($("#bCalib"),"🎧 Réglage automatique (5 s)");
+$("#sAuto").onclick=()=>calibrate($("#sAuto"),"🎧 Réglage auto");
 
 /* groupes */
 function renderGroups(){const box=$("#groupList");box.innerHTML="";
@@ -751,11 +952,13 @@ function renderAlbum(){const A=$("#album");A.innerHTML="";STICKERS.forEach(s=>{c
 
 /* écran allumé, redimensionnement */
 let wl=null;async function requestWake(){try{if("wakeLock" in navigator)wl=await navigator.wakeLock.request("screen");}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state==="suspended")ac.resume();}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(!micAlive())setTimeout(()=>{if(!micAlive())toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);},800);}});
+// contrôle régulier : si le micro s'est arrêté, on le signale
+setInterval(()=>{if(running&&!paused&&!micAlive()){$("#state").textContent="🎤 Touchez l'écran pour réveiller le micro";}},2000);
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawScene,150);});
 
 if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a");a.href=FULL_URL;a.className="btn gold";a.textContent="Obtenir la version complète";a.style.textDecoration="none";$("#fullCta").appendChild(a);}
-drawScene();refreshAll();renderHomeGroups();updateCount();requestAnimationFrame(loop);
+drawScene();refreshAll();renderHomeGroups();updateCount();setSens(G.sens||5);paintChips();requestAnimationFrame(loop);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
