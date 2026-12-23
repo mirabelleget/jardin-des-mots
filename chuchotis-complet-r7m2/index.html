@@ -176,6 +176,8 @@ body.locked #sensRow{display:none}
 .stars{font-size:46px;letter-spacing:6px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(29,61,68,.92);color:#fff;padding:10px 18px;border-radius:20px;font-weight:800;opacity:0;transition:opacity .4s;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
 #toast.on{opacity:1}
+#micWake{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:15;display:none;font-size:19px;padding:16px 24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#micWake.on{display:block}
 #holdRing{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;pointer-events:none}
 #holdRing.on{display:flex}
 #holdRing div{background:#fff;border-radius:20px;padding:14px 20px;font-weight:800;box-shadow:0 4px 20px rgba(0,0,0,.2)}
@@ -222,6 +224,7 @@ body.locked #sensRow{display:none}
 
 <div id="breath"><div id="breathCircle"></div><div id="breathName"></div><div id="breathTxt">On respire ensemble…</div><div id="breathBtns"><button class="btn soft small" id="calmNext">🔀 Une autre idée</button><button class="btn small" id="calmStop">✓ C'est bon</button></div></div>
 <div id="toast"></div>
+<button id="micWake" class="btn">🎤 Touchez ici pour réveiller le micro</button>
 <div id="holdRing"><div>✋ Gardez le doigt appuyé… (réglages réservés à l'adulte)</div></div>
 
 <!-- ACCUEIL -->
@@ -620,7 +623,13 @@ function drawMer(v){
 
 /* ================= POSITIONS DES AMIS ================= */
 // endroits en fractions de la zone visible, ou relatifs au repère / à l'eau
-function spotList(z){
+// aucune place cachée derrière les boutons du bas ou la barre de bruit
+function spotList(z){const L=spotListRaw(z),bb=$("#bottom").getBoundingClientRect(),mb=$("#meterBox").getBoundingClientRect(),
+  lim=(bb.top>0?bb.top:innerHeight)-8;
+  let out=L.map(([x,y])=>{const [sx,sy]=toScreen([x,y]);return sy>lim?[x,VIEW.y0+lim/VIEW.s]:[x,y];});
+  if(z==="air"||z==="perche"){const ok=out.filter(q=>{const [sx,sy]=toScreen(q);return !(sx>mb.left-40&&sx<mb.right+40&&sy-60<mb.bottom+8);});if(ok.length)out=ok;}
+  return out;}
+function spotListRaw(z){
   const v=VIEW;
   if(G.theme==="mer"){const P=f=>f.map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);
     if(z==="sol"){const c=innerHeight<520?.84:.95;return P([[.30,.80],[.52,.86],[.70,.79],[.14,.90],[.86,.88],[.40,.93],[.62,.94],[.24,.84],[.80,.82],[.46,.78],[.92,.95],[.08,.80]].map(([a,b])=>[a,Math.min(b,c)]));}
@@ -635,15 +644,17 @@ function spotList(z){
   if(z==="perche"){const s=LAND.sc,L=LAND;const pts={tree:[[-60,-150],[50,-110],[-100,-60],[90,-60]],pine:[[-60,-60],[60,-40],[0,-170],[-90,40]],rock:[[-40,-40],[60,-40],[-110,30],[120,40]],
       iceberg:[[0,-120],[-110,-20],[90,-50],[40,20]],barn:[[0,-170],[-90,-90],[90,-90],[0,-70]]}[THEMES[G.theme].land];return pts.map(([a,b])=>[L.x+a*s,L.y+b*s]);}
   if(z==="eau"){const W=WATER;return [[-.6,.1],[0,.45],[.6,.1],[-.25,-.25],[.3,-.3],[-.3,.5]].map(([a,b])=>[W.x+W.rx*a,W.y+W.ry*b+W.ry*.6]);}
-  return spotList("sol");
+  return spotListRaw("sol");
 }
 const toScreen=([x,y])=>[(x-VIEW.x0)*VIEW.s,(y-VIEW.y0)*VIEW.s];
 
 /* ================= AUDIO ================= */
 let ac=null,an=null,buf=null,running=false,paused=false,micStream=null;
-function micAlive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled))&&ac&&ac.state==="running";}
-async function startMic(){
-  if(running&&micAlive())return true;
+let zeroFrames=0,lastRestart=0;
+function micAlive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled&&!t.muted))&&ac&&ac.state==="running"&&zeroFrames<90;}
+async function startMic(force){
+  if(running&&!force&&micAlive())return true;
+  lastRestart=Date.now();zeroFrames=0;
   // micro coupé par l'iPhone (changement d'écran, appel, mise en veille) : on repart de zéro
   if(micStream){try{micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;}
   running=false;an=null;
@@ -660,9 +671,10 @@ async function startMic(){
 // si le micro ne renvoie rien (iPhone qui bloque le son), on le relance au prochain toucher
 let micDead=0;function micCheck(){setTimeout(()=>{if(!an)return;an.getFloatTimeDomainData(buf);let m=0;for(let i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]));
   if(m===0||ac.state!=="running"){micDead=1;toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);}},2500);}
-document.addEventListener("pointerdown",()=>{if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(running&&!micAlive())startMic();if(micDead){micDead=0;setTimeout(micCheck,500);}},true);
+document.addEventListener("pointerdown",()=>{if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(running&&!micAlive())startMic(true);if(micDead){micDead=0;setTimeout(micCheck,500);}},true);
 function readLevel(){
   if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  if(s===0)zeroFrames++;else zeroFrames=0;
   const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9)+((G.sens||5)-5)*3;return Math.max(0,Math.min(100,(db+80)*100/60));
 }
 function chime(freqs=[784,988,1175],vol=.07){
@@ -677,8 +689,18 @@ const present=[];let calmTime=0,loudTime=0,lastFlee=0,breathShown=0,sessionCalm=
 function freeSpot(z,a){const used=present.filter(p=>p.z===z).map(p=>p.spot);const n=spotList(z).length;
   let free=[...Array(n).keys()].filter(i=>!used.includes(i));
   if(G.theme==="mer"&&z==="eau"&&free.length){const L=spotList(z),big=a&&/🐳|🐋|🐬|🦈/.test(a.e);const pref=free.filter(i=>big?L[i][1]<VIEW.y0+VIEW.vh*.6:L[i][1]>=VIEW.y0+VIEW.vh*.6);if(pref.length)free=pref;}return free.length?free[Math.floor(Math.random()*free.length)]:Math.floor(Math.random()*n);}
+// taille réelle approximative (1 = un chat), resserrée pour rester lisible
+const REAL={"🐳":2.3,"🐋":2.3,"🐬":1.7,"🦈":1.9,"🦭":1.35,"🐙":.9,"🦞":.7,"🐠":.5,"🐟":.5,"🦀":.55,"🐚":.42,"🐢":.95,"🦩":1.35,"🕊️":.65,"🐦":.5,
+ "🦔":.6,"🐇":.8,"🦋":.38,"🐿️":.6,"🐸":.45,"🐞":.3,"🐝":.3,"🦊":1.05,"🐌":.32,"🦆":.75,"🦉":.75,"🦇":.5,"🦌":1.7,"🐭":.38,"🐱":.85,"🐈":.85,
+ "🐧":.9,"🐻‍❄️":1.9,"🦦":.85,"🦢":1.1,"🐑":1.25,"🐄":1.9,"🐖":1.35,"🐓":.75,"🐥":.4,"🐐":1.15,"🐴":2.1,"🐕":1.0,"🐶":1.0,"🐻":1.8,"🐼":1.6,"🐨":.8,
+ "🐹":.4,"🐛":.3,"🦄":2.0,"🐘":2.4,"🦒":2.4,"🦓":1.9,"🦁":1.8,"🐒":.9,"🦜":.6,"🦕":2.4,"🐉":2.2,"🧚":.5};
+const SIZES={xs:.35,s:.6,m:1,l:1.5,xl:2.1};
+function realSize(a){return a.sz&&SIZES[a.sz]?SIZES[a.sz]:(REAL[a.e]||1);}
 function placeEl(p,anim){const sp=spotList(p.z)[p.spot]||spotList(p.z)[0]||[800,800],[x,y]=toScreen(sp);p.el.style.left=x+"px";p.el.style.top=y+"px";
-  if(G.theme==="mer"&&(p.z==="eau"||p.z==="sol")){const fr=(sp[1]-VIEW.y0)/VIEW.vh;const f=p.z==="eau"?.62+(fr-.54)*2.4:.85+(fr-.76)*1.1;p.el.style.fontSize="calc(var(--asz,64px)*"+f.toFixed(2)+")";}else p.el.style.fontSize="";}
+  let f=realSize(p.a);
+  if(G.theme!=="mer"&&p.z==="eau"&&!p.a.sz)f=Math.min(f,.9);/* petite mare : pas de géant */
+  if(G.theme==="mer"&&(p.z==="eau"||p.z==="sol")){const fr=(sp[1]-VIEW.y0)/VIEW.vh;f*=p.z==="eau"?.8+(fr-.54)*1.3:.9+(fr-.76)*.6;}
+  p.el.style.fontSize="calc(var(--asz,64px)*"+f.toFixed(2)+")";}
 function repositionAnimals(){present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});
   const sz={s:.07,m:.095,l:.13}[G.size]||.095;document.documentElement.style.setProperty("--asz",Math.round(Math.max(34,Math.min(130,Math.min(innerWidth,innerHeight)*sz)))+"px");}
 function arrive(){
@@ -810,7 +832,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     b.innerHTML=`<span class="ti">${T.icon}</span><b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
-function setTheme(k){if(running)startMic();if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
+function setTheme(k){if(running)startMic(!micAlive());if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
@@ -870,9 +892,10 @@ function renderSettings(){
   paintChips();renderVoices($("#voiceList"),false);themeCards($("#setThemes"));
   const list=animalsOf(G.theme),L=$("#aList");L.innerHTML=`<b>${THEMES[G.theme].icon} ${THEMES[G.theme].name}</b>`;
   list.forEach((a,i)=>{const d=document.createElement("div");d.className="aitem";
-    d.innerHTML=`<button class="em" title="Changer l'image"></button><input type="text" aria-label="Prénom"><select aria-label="Endroit"><option value="sol">sol</option><option value="air">ciel</option><option value="perche">hauteur</option><option value="eau">eau</option></select><button class="x" title="Retirer" aria-label="Retirer">✕</button>`;
+    d.innerHTML=`<button class="em" title="Changer l'image"></button><input type="text" aria-label="Prénom"><select aria-label="Endroit"><option value="sol">sol</option><option value="air">ciel</option><option value="perche">hauteur</option><option value="eau">eau</option></select><select class="szs" aria-label="Taille"><option value="">taille réelle</option><option value="xs">tout petit</option><option value="s">petit</option><option value="m">moyen</option><option value="l">grand</option><option value="xl">très grand</option></select><button class="x" title="Retirer" aria-label="Retirer">✕</button>`;
     d.querySelector(".em").textContent=a.e;const inp=d.querySelector("input");inp.value=a.n;inp.oninput=()=>{a.n=inp.value;save();refreshTags();};
     const sel=d.querySelector("select");sel.value=a.z;sel.onchange=()=>{a.z=sel.value;save();const p=present.find(q=>q.a===a);if(p){p.z=a.z;p.spot=freeSpot(a.z);placeEl(p);}};
+    const zs=d.querySelector(".szs");zs.value=a.sz||"";zs.onchange=()=>{a.sz=zs.value;save();const p=present.find(q=>q.a===a);if(p)placeEl(p);};
     d.querySelector(".x").onclick=()=>{if(list.length<=1){toast("Il faut garder au moins un ami.");return;}
       const pi=present.findIndex(q=>q.a===a);if(pi>=0){present[pi].el.remove();present.splice(pi,1);updateCount();}list.splice(i,1);save();renderSettings();};
     d.querySelector(".em").onclick=()=>{a.e=pick;save();renderSettings();refreshTags();toast("Image changée : "+pick);};
@@ -952,9 +975,13 @@ function renderAlbum(){const A=$("#album");A.innerHTML="";STICKERS.forEach(s=>{c
 
 /* écran allumé, redimensionnement */
 let wl=null;async function requestWake(){try{if("wakeLock" in navigator)wl=await navigator.wakeLock.request("screen");}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(!micAlive())setTimeout(()=>{if(!micAlive())toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);},800);}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state!=="running")ac.resume().catch(()=>{});setTimeout(()=>{if(!micAlive())startMic(true).then(()=>setTimeout(()=>{if(!micAlive())toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);},1500));},400);}});
+addEventListener("pageshow",()=>{if(running)setTimeout(()=>{if(!micAlive())startMic(true);},400);});
 // contrôle régulier : si le micro s'est arrêté, on le signale
-setInterval(()=>{if(running&&!paused&&!micAlive()){$("#state").textContent="🎤 Touchez l'écran pour réveiller le micro";}},2000);
+setInterval(()=>{const dead=running&&!paused&&!breathing&&document.visibilityState==="visible"&&!micAlive();
+  if(dead&&Date.now()-lastRestart>5000)startMic(true);
+  $("#micWake").classList.toggle("on",dead&&Date.now()-lastRestart>1500&&!document.querySelector(".panel.on"));},1000);
+$("#micWake").onclick=async()=>{$("#micWake").classList.remove("on");if(ac)ac.resume().catch(()=>{});await startMic(true);toast(micAlive()?"🎤 Le micro écoute à nouveau.":"🎤 Toujours rien : fermez l'appli et rouvrez-la.",4000);};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawScene,150);});
 
 if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a");a.href=FULL_URL;a.className="btn gold";a.textContent="Obtenir la version complète";a.style.textDecoration="none";$("#fullCta").appendChild(a);}
