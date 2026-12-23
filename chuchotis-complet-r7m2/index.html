@@ -433,7 +433,7 @@ const THEMES={
  nuit:{name:"La forêt la nuit",icon:"🌙",sub:"hibou, renard, lucioles…",
   sky:["#1d2b5a","#3d4f8a"],far:"#2f4a5e",near:"#26503f",ground2:"#1f4434",astro:"moon",land:"pine",water:["#3b6a9a","#2a4f78"],deco:"stars",cloud:"#5a6aa0",
   animals:[["🦉","Hulotte","perche"],["🦊","Filou","sol"],["🦔","Piquant","sol"],["🦇","Zigzag","air"],["🐸","Rainette","eau"],["🦌","Bambou","sol"],
-   ["🐭","Grignote","sol"],["🐌","Escargot","sol"],["🦋","Papillon de nuit","air"],["🐿️","Écureuil","perche"],["🐱","Minuit","sol"],["🦆","Colvert","eau"]]},
+   ["🐭","Grignote","sol"],["🐌","Escargot","sol"],["🦋","Papillon de nuit","air"],["🐿️","Écureuil","perche"],["🐈‍⬛","Minuit","sol"],["🦆","Colvert","eau"]]},
  mer:{name:"Le bord de mer",icon:"🐚",sub:"crabe, tortue, dauphin…",
   sky:["#7fd0f0","#d8f3fb"],far:"#4bb3d9",near:"#f3dca5",ground2:"#e8cc8a",astro:"sun",land:"rock",water:["#5ec6e0","#2f9fc4"],deco:"shells",cloud:"#fff",
   animals:[["🦀","Pince-mi","sol"],["🐢","Caret","sol"],["🐬","Flip","eau"],["🐠","Arc-en-ciel","eau"],["🐙","Octave","eau"],["🦭","Galet","perche"],
@@ -445,7 +445,7 @@ const THEMES={
  ferme:{name:"La ferme",icon:"🐑",sub:"mouton, poussin, cochon…",
   sky:["#a9def5","#fff4d6"],far:"#b5d97a",near:"#8cc463",ground2:"#78b553",astro:"sun",land:"barn",water:["#8ed6e6","#5fbcd2"],deco:"hay",cloud:"#fff",
   animals:[["🐑","Frisette","sol"],["🐄","Marguerite","sol"],["🐖","Rosette","sol"],["🐓","Cocorico","perche"],["🐥","Piou","sol"],["🐐","Biquette","sol"],
-   ["🐴","Caramel","sol"],["🦆","Plouf","eau"],["🐈","Moustache","perche"],["🐕","Médor","sol"],["🐇","Jeannot","sol"],["🐝","Bzzz","air"]]}
+   ["🐎","Caramel","sol"],["🦆","Plouf","eau"],["🐈","Moustache","perche"],["🐕","Médor","sol"],["🐇","Jeannot","sol"],["🐝","Bzzz","air"]]}
 };
 const toAnimals=t=>THEMES[t].animals.map(([e,n,z])=>({e,n,z}));
 const PALETTE=["🦔","🐇","🐿️","🦊","🐻","🐼","🐨","🐱","🐶","🐭","🐹","🐢","🐸","🐌","🐞","🐝","🦋","🐛","🐦","🦉","🦆","🐥","🦢","🐓","🐑","🐐","🐴","🦄","🐘","🦒","🦓","🦁","🐒","🦜","🐠","🐬","🐳","🐙","🦀","🐧","🦭","🦕","🐉","🧚","🌻","⭐"];
@@ -489,6 +489,7 @@ if(!DB){DB={groups:[defGroup("Mon groupe")],cur:0};}
 DB.groups.forEach(g=>{const d=defGroup("");for(const k in d)if(g[k]===undefined)g[k]=d[k];});
 // mise à jour des listes déjà enregistrées (cohérence des animaux)
 DB.groups.forEach(g=>{const m=g.animals&&g.animals.mer;if(m)m.forEach(a=>{if(a.e==="⭐"){a.e="🐚";if(a.n==="Étoile de mer")a.n="Bernard l'ermite";a.z="sol";}if(a.e==="🦞"||a.e==="🐬"||a.e==="🐳"||a.e==="🐟"||a.e==="🐠"||a.e==="🐙")a.z="eau";if(a.e==="🐦"&&a.n==="Mouette"){a.e="🕊️";a.n="Colombe";}});
+  const f=g.animals&&g.animals.ferme;if(f)f.forEach(a=>{if(a.e==="🐴")a.e="🐎";});const n=g.animals&&g.animals.nuit;if(n)n.forEach(a=>{if(a.e==="🐱"&&a.n==="Minuit")a.e="🐈‍⬛";});
   const b=g.animals&&g.animals.banquise;if(b)b.forEach(a=>{if(a.e==="🦢"&&a.n==="Cygne"){a.e="🐻‍❄️";a.n="Nanouk";a.z="sol";}});});
 let G=DB.groups[DB.cur]||DB.groups[0];
 const save=()=>localStorage.setItem("chuchotis2",JSON.stringify(DB));
@@ -692,25 +693,46 @@ function freeSpot(z,a){const used=present.filter(p=>p.z===z).map(p=>p.spot);cons
 // taille réelle approximative (1 = un chat), resserrée pour rester lisible
 const REAL={"🐳":2.3,"🐋":2.3,"🐬":1.7,"🦈":1.9,"🦭":1.35,"🐙":.9,"🦞":.7,"🐠":.5,"🐟":.5,"🦀":.55,"🐚":.42,"🐢":.95,"🦩":1.35,"🕊️":.65,"🐦":.5,
  "🦔":.6,"🐇":.8,"🦋":.38,"🐿️":.6,"🐸":.45,"🐞":.3,"🐝":.3,"🦊":1.05,"🐌":.32,"🦆":.75,"🦉":.75,"🦇":.5,"🦌":1.7,"🐭":.38,"🐱":.85,"🐈":.85,
- "🐧":.9,"🐻‍❄️":1.9,"🦦":.85,"🦢":1.1,"🐑":1.25,"🐄":1.9,"🐖":1.35,"🐓":.75,"🐥":.4,"🐐":1.15,"🐴":2.1,"🐕":1.0,"🐶":1.0,"🐻":1.8,"🐼":1.6,"🐨":.8,
+ "🐧":.9,"🐻‍❄️":1.4,"🦦":.85,"🦢":1.1,"🐑":1.25,"🐄":1.9,"🐖":1.35,"🐓":.75,"🐥":.4,"🐐":1.15,"🐴":2.1,"🐎":2.1,"🐈‍⬛":.85,"🐕":1.0,"🐶":1.0,"🐻":1.8,"🐼":1.6,"🐨":.8,
  "🐹":.4,"🐛":.3,"🦄":2.0,"🐘":2.4,"🦒":2.4,"🦓":1.9,"🦁":1.8,"🐒":.9,"🦜":.6,"🦕":2.4,"🐉":2.2,"🧚":.5};
 const SIZES={xs:.35,s:.6,m:1,l:1.5,xl:2.1};
 function realSize(a){return a.sz&&SIZES[a.sz]?SIZES[a.sz]:(REAL[a.e]||1);}
-function placeEl(p,anim){const sp=spotList(p.z)[p.spot]||spotList(p.z)[0]||[800,800],[x,y]=toScreen(sp);p.el.style.left=x+"px";p.el.style.top=y+"px";
-  let f=realSize(p.a);
-  if(G.theme!=="mer"&&p.z==="eau"&&!p.a.sz)f=Math.min(f,.9);/* petite mare : pas de géant */
-  if(G.theme==="mer"&&(p.z==="eau"||p.z==="sol")){const fr=(sp[1]-VIEW.y0)/VIEW.vh;f*=p.z==="eau"?.8+(fr-.54)*1.3:.9+(fr-.76)*.6;}
-  p.el.style.fontSize="calc(var(--asz,64px)*"+f.toFixed(2)+")";}
-function repositionAnimals(){present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});
-  const sz={s:.07,m:.095,l:.13}[G.size]||.095;document.documentElement.style.setProperty("--asz",Math.round(Math.max(34,Math.min(130,Math.min(innerWidth,innerHeight)*sz)))+"px");}
+function sizeF(a,z,sp){let f=realSize(a);
+  if(G.theme!=="mer"&&z==="eau"&&!a.sz)f=Math.min(f,.9);/* petite mare : pas de géant */
+  if(G.theme==="mer"&&(z==="eau"||z==="sol")){const fr=(sp[1]-VIEW.y0)/VIEW.vh;f*=z==="eau"?.8+(fr-.54)*1.3:.9+(fr-.76)*.6;}
+  return f;}
+function aszPx(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--asz"))||64;}
+// boîte occupée à l'écran par un ami (image + prénom), pour éviter qu'ils se chevauchent
+function boxOf(a,z,sp,dx){const [x,y]=toScreen([sp[0]+dx,sp[1]]),f=aszPx()*sizeF(a,z,sp),tw=G.names?(a.n.length*7.2+20):0,w=Math.max(f*1.02,tw),h=f*1.04+(G.names?21:0);
+  return {l:x-w/2,r:x+w/2,t:y-h,b:y,w,x,y};}
+function ovl(A,B){const m=4,w=Math.min(A.r,B.r)-Math.max(A.l,B.l)+m,h=Math.min(A.b,B.b)-Math.max(A.t,B.t)+m;return w>0&&h>0?w*h:0;}
+function choosePlace(a,z,others){const L=spotList(z);if(!L.length)return {spot:0,dx:0};
+  const used=others.filter(q=>q.z===z).map(q=>q.spot),boxes=others.map(q=>q.box).filter(Boolean),big=/🐳|🐋|🐬|🦈/.test(a.e);
+  const r=MER_ROCK,mb=$("#meterBox").getBoundingClientRect();let best=null;
+  L.forEach((sp,i)=>{const b0=boxOf(a,z,sp,0),stepU=b0.w/VIEW.s,steps=z==="perche"?[0,.3,-.3]:[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6];
+    steps.forEach(k=>{const dx=k*stepU,B=boxOf(a,z,sp,dx);let sc=0;
+      if(B.l<6||B.r>innerWidth-6)sc+=1e6;
+      if(B.r>mb.left&&B.l<mb.right&&B.t<mb.bottom+6)sc+=5e5;
+      boxes.forEach(o=>sc+=ovl(B,o)*10);
+      if(G.theme==="mer"&&z==="eau"){const rx=toScreen([r.x,r.y]),rw=r.w*VIEW.s*.6;if(B.x>rx[0]-rw&&B.x<rx[0]+rw)sc+=2e5;
+        const deep=sp[1]<VIEW.y0+VIEW.vh*.6;if(big!==deep)sc+=3000;}
+      if(G.theme!=="mer"&&z!=="eau"&&z!=="air"){const [wx,wy]=toScreen([WATER.x,WATER.y+WATER.ry*.6]),wrx=WATER.rx*VIEW.s+B.w*.3,wry=WATER.ry*VIEW.s*1.6;const ex=(B.x-wx)/wrx,ey=(B.b-wy)/wry;if(ex*ex+ey*ey<1)sc+=4e5;}
+      if(used.includes(i))sc+=8000;sc+=Math.abs(k)*120+Math.random()*60;
+      if(!best||sc<best.sc)best={sc,spot:i,dx};});});
+  return best;}
+function placeEl(p,anim){const L=spotList(p.z),sp=L[p.spot]||L[0]||[800,800],dx=p.dx||0,[x,y]=toScreen([sp[0]+dx,sp[1]]);p.el.style.left=x+"px";p.el.style.top=y+"px";
+  p.el.style.fontSize="calc(var(--asz,64px)*"+sizeF(p.a,p.z,sp).toFixed(2)+")";p.box=boxOf(p.a,p.z,sp,dx);}
+function relayout(){const done=[];present.forEach(p=>{const c=choosePlace(p.a,p.z,done);p.spot=c.spot;p.dx=c.dx;const L=spotList(p.z);p.box=boxOf(p.a,p.z,L[p.spot]||L[0],p.dx);done.push(p);});}
+function repositionAnimals(){const sz={s:.07,m:.095,l:.13}[G.size]||.095;document.documentElement.style.setProperty("--asz",Math.round(Math.max(34,Math.min(130,Math.min(innerWidth,innerHeight)*sz)))+"px");
+  relayout();present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});}
 function arrive(){
   const list=animalsOf(G.theme);const away=list.filter(a=>!present.some(p=>p.a===a));if(!away.length)return;
-  const a=away[0];const z=a.z;const spot=freeSpot(z,a);const [x,y]=toScreen(spotList(z)[spot]);
+  const a=away[0];const z=a.z;const c=choosePlace(a,z,present),spot=c.spot;const [x,y]=toScreen([spotList(z)[spot][0]+c.dx,spotList(z)[spot][1]]);
   const el=document.createElement("div");el.className="animal"+(z==="air"?" air":"")+(z==="eau"?" eau":"");
   el.innerHTML=`<span class="face"></span><span class="tag"></span>`;el.querySelector(".face").textContent=a.e;el.querySelector(".tag").textContent=a.n;
   const fromLeft=x<innerWidth/2;if(!fromLeft)el.classList.add("flip");
   el.style.left=(fromLeft?-80:innerWidth+80)+"px";el.style.top=(z==="air"?y-60:y)+"px";
-  $("#animals").appendChild(el);const p={a,el,spot,z};present.push(p);
+  $("#animals").appendChild(el);const p={a,el,spot,z,dx:c.dx};p.box=boxOf(a,z,spotList(z)[spot],c.dx);present.push(p);
   requestAnimationFrame(()=>requestAnimationFrame(()=>placeEl(p)));
   chime();updateCount();
   if(present.length===list.length)toast("Tous les amis sont venus ! 🌟");
