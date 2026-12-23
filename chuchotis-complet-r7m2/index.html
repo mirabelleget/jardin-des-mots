@@ -176,6 +176,8 @@ body.locked #sensRow{display:none}
 .stars{font-size:46px;letter-spacing:6px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(29,61,68,.92);color:#fff;padding:10px 18px;border-radius:20px;font-weight:800;opacity:0;transition:opacity .4s;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
 #toast.on{opacity:1}
+#micWake{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:15;display:none;font-size:19px;padding:16px 24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#micWake.on{display:block}
 #holdRing{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;pointer-events:none}
 #holdRing.on{display:flex}
 #holdRing div{background:#fff;border-radius:20px;padding:14px 20px;font-weight:800;box-shadow:0 4px 20px rgba(0,0,0,.2)}
@@ -222,6 +224,7 @@ body.locked #sensRow{display:none}
 
 <div id="breath"><div id="breathCircle"></div><div id="breathName"></div><div id="breathTxt">On respire ensemble…</div><div id="breathBtns"><button class="btn soft small" id="calmNext">🔀 Une autre idée</button><button class="btn small" id="calmStop">✓ C'est bon</button></div></div>
 <div id="toast"></div>
+<button id="micWake" class="btn">🎤 Touchez ici pour réveiller le micro</button>
 <div id="holdRing"><div>✋ Gardez le doigt appuyé… (réglages réservés à l'adulte)</div></div>
 
 <!-- ACCUEIL -->
@@ -647,9 +650,11 @@ const toScreen=([x,y])=>[(x-VIEW.x0)*VIEW.s,(y-VIEW.y0)*VIEW.s];
 
 /* ================= AUDIO ================= */
 let ac=null,an=null,buf=null,running=false,paused=false,micStream=null;
-function micAlive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled))&&ac&&ac.state==="running";}
-async function startMic(){
-  if(running&&micAlive())return true;
+let zeroFrames=0,lastRestart=0;
+function micAlive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled&&!t.muted))&&ac&&ac.state==="running"&&zeroFrames<90;}
+async function startMic(force){
+  if(running&&!force&&micAlive())return true;
+  lastRestart=Date.now();zeroFrames=0;
   // micro coupé par l'iPhone (changement d'écran, appel, mise en veille) : on repart de zéro
   if(micStream){try{micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;}
   running=false;an=null;
@@ -666,9 +671,10 @@ async function startMic(){
 // si le micro ne renvoie rien (iPhone qui bloque le son), on le relance au prochain toucher
 let micDead=0;function micCheck(){setTimeout(()=>{if(!an)return;an.getFloatTimeDomainData(buf);let m=0;for(let i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]));
   if(m===0||ac.state!=="running"){micDead=1;toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);}},2500);}
-document.addEventListener("pointerdown",()=>{if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(running&&!micAlive())startMic();if(micDead){micDead=0;setTimeout(micCheck,500);}},true);
+document.addEventListener("pointerdown",()=>{if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(running&&!micAlive())startMic(true);if(micDead){micDead=0;setTimeout(micCheck,500);}},true);
 function readLevel(){
   if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  if(s===0)zeroFrames++;else zeroFrames=0;
   const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9)+((G.sens||5)-5)*3;return Math.max(0,Math.min(100,(db+80)*100/60));
 }
 function chime(freqs=[784,988,1175],vol=.07){
@@ -826,7 +832,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     b.innerHTML=`<span class="ti">${T.icon}</span><b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
-function setTheme(k){if(running)startMic();if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
+function setTheme(k){if(running)startMic(!micAlive());if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
@@ -969,9 +975,13 @@ function renderAlbum(){const A=$("#album");A.innerHTML="";STICKERS.forEach(s=>{c
 
 /* écran allumé, redimensionnement */
 let wl=null;async function requestWake(){try{if("wakeLock" in navigator)wl=await navigator.wakeLock.request("screen");}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state!=="running")ac.resume().catch(()=>{});if(!micAlive())setTimeout(()=>{if(!micAlive())toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);},800);}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running){requestWake();if(ac&&ac.state!=="running")ac.resume().catch(()=>{});setTimeout(()=>{if(!micAlive())startMic(true).then(()=>setTimeout(()=>{if(!micAlive())toast("🎤 Touchez l'écran une fois pour réveiller le micro.",6000);},1500));},400);}});
+addEventListener("pageshow",()=>{if(running)setTimeout(()=>{if(!micAlive())startMic(true);},400);});
 // contrôle régulier : si le micro s'est arrêté, on le signale
-setInterval(()=>{if(running&&!paused&&!micAlive()){$("#state").textContent="🎤 Touchez l'écran pour réveiller le micro";}},2000);
+setInterval(()=>{const dead=running&&!paused&&!breathing&&document.visibilityState==="visible"&&!micAlive();
+  if(dead&&Date.now()-lastRestart>5000)startMic(true);
+  $("#micWake").classList.toggle("on",dead&&Date.now()-lastRestart>1500&&!document.querySelector(".panel.on"));},1000);
+$("#micWake").onclick=async()=>{$("#micWake").classList.remove("on");if(ac)ac.resume().catch(()=>{});await startMic(true);toast(micAlive()?"🎤 Le micro écoute à nouveau.":"🎤 Toujours rien : fermez l'appli et rouvrez-la.",4000);};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawScene,150);});
 
 if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a");a.href=FULL_URL;a.className="btn gold";a.textContent="Obtenir la version complète";a.style.textDecoration="none";$("#fullCta").appendChild(a);}
