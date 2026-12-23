@@ -170,6 +170,10 @@ body.sea .animal.eau::after{content:"";position:absolute;left:10%;right:10%;bott
 .animal .face.pic img{height:100%;width:auto;display:block;margin:0 auto;-webkit-user-drag:none}
 .animal.flip .face.pic{transform:none}.animal.flip .face.pic img{transform:scaleX(-1)}
 .animal.shy .face{animation:tremble .18s linear infinite}
+.animal.new .face{animation:popin 1.1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{0%{transform:scale(.3)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.burst{position:absolute;pointer-events:none;z-index:3;font-size:22px;transform:translate(-50%,-50%);animation:burst 1.3s ease-out forwards}
+@keyframes burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
 .animal.flee{transition:left .9s ease-in,top .9s ease-in,opacity .9s;opacity:0}
 .animal .tag{display:block;font:800 clamp(10px,1.6vmin,15px) var(--body);color:var(--ink);background:rgba(255,255,255,.88);
   border-radius:99px;padding:1px 8px;margin:3px auto 0;width:max-content;opacity:0;transition:opacity .4s}
@@ -270,6 +274,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 .credit{margin-top:16px;font-size:12px;color:var(--muted);text-align:center;line-height:1.4}
 .hist{font-size:14px;margin:0;padding-left:18px}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.theme .tpic{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:78px;border-radius:12px;background-size:cover;background-position:center 70%;margin:-4px -2px 6px;padding-bottom:4px;overflow:hidden}.theme .tpic img{height:44px;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .theme{border-radius:16px;padding:10px 6px;text-align:center;border:3px solid transparent;background:#f1f7f6;position:relative}
 .theme.on{border-color:var(--teal)}
 .theme .ti{font-size:32px;display:block}
@@ -428,7 +433,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 
 <!-- ACCUEIL -->
 <div class="panel on" id="pHome"><div class="card">
-  <h1>🌼 Le jardin des chuchotis</h1>
+  <h1 style="display:flex;align-items:center;justify-content:center;gap:8px"><img src="img/jardin/j00.webp" alt="" style="height:54px">Le jardin des chuchotis</h1>
   <div class="bubble" id="homeBubble">Les petits amis du jardin adorent le calme.<br>Quand on parle doucement, ils viennent un par un.<br>Si on fait trop de bruit… ils retournent se cacher&nbsp;!</div>
   <div id="homeGroups"></div>
   <h3 class="center">Où êtes-vous&nbsp;?</h3>
@@ -655,7 +660,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const THEMES={
  jardin:{name:"Le jardin",icon:"🌼",sub:"hérisson, lapin, papillon…",free:true,
   sky:["#9fdcf0","#e9f8fb"],far:"#8fd18a",near:"#5fb56e",ground2:"#4ea566",astro:"sun",land:"tree",water:["#8ed6e6","#5fbcd2"],deco:"flowers",cloud:"#fff",
-  animals:[["🦔","Pique","sol",.45],["🐇","Noisette","sol",.7],["🦋","Plume","air",.3],["🐿️","Caramel","perche",.55],["🐸","Gribouille","eau",.5],["🐞","Pois","sol",.2],["🐦","Rubis","perche",.4],["🐢","Tranquille","sol",.5],["🐝","Mielle","air",.28],["🦊","Roux","sol",1.1],["🐌","Lambin","sol",.24],["🦆","Coin-coin","eau",.7]]},
+  animals:[["🦔","Pique","sol",.45],["🐇","Noisette","sol",.7],["🦋","Plume","air",.3],["🐿️","Caramel","perche",.55],["🐸","Gribouille","perche",.5],["🐞","Pois","sol",.2],["🐦","Rubis","perche",.4],["🐢","Tranquille","sol",.5],["🐝","Mielle","air",.28],["🦊","Roux","sol",1.1],["🐌","Lambin","sol",.24],["🦆","Coin-coin","eau",.7]]},
  nuit:{name:"La forêt la nuit",icon:"🌙",sub:"hibou, renard, lucioles…",
   sky:["#1d2b5a","#3d4f8a"],far:"#2f4a5e",near:"#26503f",ground2:"#1f4434",astro:"moon",land:"pine",water:["#3b6a9a","#2a4f78"],deco:"stars",cloud:"#5a6aa0",
   animals:[["🦉","Lune","perche",.65],["🦊","Filou","sol",.9],["🦔","Piquant","sol",.45],["🦇","Zigzag","air",.4],["🐸","Rainette","eau",.5],["🦌","Bambou","sol",1.8],["🐭","Grignote","sol",.25],["🐌","Velours","sol",.2],["🦋","Poudrée","air",.3],["🐿️","Pirouette","perche",.55],["🐈‍⬛","Minuit","sol",.85],["🦆","Ondine","eau",.7]]},
@@ -677,7 +682,7 @@ const ASPECT={};function preloadImgs(){animalsOf(G.theme).forEach(a=>{const src=
 function setFace(el,a){const f=el.querySelector(".face"),src=imgOf(a);if(src){f.innerHTML="";const i=document.createElement("img");i.src=src;i.alt=a.n;i.draggable=false;f.appendChild(i);f.classList.add("pic");}else{f.textContent=a.e;f.classList.remove("pic");}}
 // décors peints : image + places des amis (fractions de l'image : u de gauche à droite, v de haut en bas)
 const PAINT={
- jardin:{src:"img/bg/jardin.webp",ar:1672/941,focus:.68,
+ jardin:{scale:1.3,src:"img/bg/jardin.webp",ar:1672/941,focus:.68,
   air:[[.62,.12],[.70,.20],[.76,.10],[.55,.25],[.86,.15],[.45,.30],[.35,.27],[.72,.33],[.80,.30],[.66,.38]],
   perche:[[.43,.36],[.50,.37],[.555,.36],[.30,.32],[.20,.36],[.66,.30],[.74,.31],[.72,.645],[.88,.715]],
   eau:[[.80,.61],[.86,.64],[.92,.60],[.95,.66],[.82,.67],[.89,.675],[.76,.625],[.78,.665]],
@@ -689,20 +694,20 @@ const PAINT={
   eau:[[.68,.56],[.74,.60],[.80,.57],[.86,.60],[.70,.625],[.82,.63],[.66,.59]],
   pond:{u:.76,v:.58,ru:.16,rv:.07},fx:{moon:[.783,.11,.06],spark:[[.78,.57],[.79,.61],[.77,.64],[.70,.58],[.86,.6]],flies:1,stars:1},
   sol:[[.30,.74],[.40,.70],[.50,.66],[.45,.80],[.58,.76],[.66,.70],[.72,.80],[.36,.86],[.52,.90],[.64,.88],[.42,.62],[.76,.70],[.60,.68]]},
- mer:{src:"img/bg/mer.webp",ar:1672/941,focus:.55,
+ mer:{band:1,src:"img/bg/mer.webp",ar:1672/941,focus:.55,
   air:[[.30,.13],[.45,.21],[.60,.11],[.64,.27],[.40,.31],[.88,.32],[.53,.33]],
   perche:[[.14,.355],[.255,.46],[.40,.445],[.37,.515],[.21,.565],[.38,.47]],
   eau:[[.55,.53],[.62,.535],[.72,.52],[.85,.535],[.56,.56],[.68,.58],[.80,.56],[.46,.62],[.60,.645],[.75,.635],[.66,.60],[.52,.59]],
   sol:[[.40,.76],[.50,.80],[.60,.76],[.70,.80],[.45,.88],[.58,.90],[.68,.88],[.35,.84],[.76,.76],[.52,.73],[.64,.72]],
   fx:{sun:[.775,.15,.07],spark:[[.76,.44],[.78,.50],[.75,.56],[.80,.61],[.60,.52],[.90,.55],[.45,.58]]}},
- banquise:{src:"img/bg/banquise.webp",ar:1672/941,focus:.6,free:1,
+ banquise:{band:1,src:"img/bg/banquise.webp",ar:1672/941,focus:.6,free:1,
   air:[[.40,.22],[.55,.32],[.68,.36],[.86,.30],[.62,.20],[.48,.42],[.30,.14]],
   perche:[[.465,.575],[.735,.605],[.905,.545],[.28,.585],[.585,.64],[.19,.505],[.88,.785]],
   eau:[[.55,.53],[.65,.555],[.82,.575],[.40,.55],[.62,.615],[.72,.785],[.60,.80],[.80,.765],[.66,.745]],
   pond:{u:.70,v:.775,ru:.22,rv:.08},
   sol:[[.12,.72],[.25,.70],[.38,.72],[.20,.82],[.32,.88],[.45,.92],[.60,.93],[.78,.92],[.92,.88],[.40,.80],[.96,.70],[.30,.76]],
   fx:{sun:[.77,.45,.05],spark:[[.77,.52],[.78,.57],[.76,.62],[.755,.775],[.70,.795]],stars:1}},
- ferme:{src:"img/bg/ferme.webp",ar:1672/941,focus:.5,
+ ferme:{band:1,src:"img/bg/ferme.webp",ar:1672/941,focus:.5,
   air:[[.40,.15],[.50,.22],[.60,.12],[.45,.30],[.62,.30],[.88,.10],[.30,.30]],
   perche:[[.27,.395],[.35,.40],[.43,.40],[.51,.40],[.59,.40],[.14,.435],[.86,.475],[.21,.44]],
   eau:[[.925,.535]],
@@ -908,13 +913,17 @@ function drawMer(v){
 // aucune place cachée derrière les boutons du bas ou la barre de bruit
 function spotList(z){const L=spotListRaw(z),bb=$("#bottom").getBoundingClientRect(),mb=$("#meterBox").getBoundingClientRect(),
   lim=Math.min((bb.top>0?bb.top:innerHeight),G.manual?$("#manualBar").getBoundingClientRect().top||innerHeight:innerHeight)-30;
-  let out=L.map(([x,y])=>{const [sx,sy]=toScreen([x,y]);return sy>lim?[x,VIEW.y0+lim/VIEW.s]:[x,y];});
+  const wb=toScreen([0,WORLD.h])[1],t0=lim-170;let out=L.map(([x,y])=>{const [sx,sy]=toScreen([x,y]);if(wb>lim&&sy>t0){const ny=t0+(Math.min(sy,wb)-t0)*(lim-t0)/(wb-t0);return [x,y+(ny-sy)/VIEW.s];}return sy>lim?[x,VIEW.y0+lim/VIEW.s]:[x,y];});/* le bas du décor caché par les boutons : on resserre les places au lieu de les empiler */
   {const vis=out.filter(([x,y])=>{const [sx,sy]=toScreen([x,y]);return sx>30&&sx<innerWidth-30&&sy>40;});if(vis.length)out=vis;}
   if(z==="air"||z==="perche"){const ok=out.filter(q=>{const [sx,sy]=toScreen(q);return !(sx>mb.left-40&&sx<mb.right+40&&sy-60<mb.bottom+8);});if(ok.length)out=ok;}
   return out;}
+const DENSE={};function densify(P,z){const B=P[z]||P.sol;if(!(z==="sol"||(z==="eau"&&P.free))||B.length<3)return B;const key=G.theme+z;if(DENSE[key])return DENSE[key];
+  const us=B.map(p=>p[0]),vs=B.map(p=>p[1]),u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs),out=B.slice();
+  for(let i=0;i<=10;i++)for(let j=0;j<=6;j++){const u=u0+(u1-u0)*i/10,v=v0+(v1-v0)*j/6;let d=9;B.forEach(p=>{d=Math.min(d,Math.hypot((p[0]-u)*1.6,p[1]-v));});if(d<.09&&!out.some(p=>Math.hypot(p[0]-u,p[1]-v)<.035))out.push([u,v]);}
+  return DENSE[key]=out;}
 function spotListRaw(z){
   const v=VIEW;
-  if(PAINT[G.theme]){const P=PAINT[G.theme],lb=(G.names?20:0)/(VIEW.s||1);return (P[z]||P.sol).map(([u,q])=>[u*WORLD.w,q*WORLD.h+lb]);}/* les pattes sur la place, le prénom dessous */
+  if(PAINT[G.theme]){const P=PAINT[G.theme],lb=(G.names?20:0)/(VIEW.s||1);const band=P.band&&VIEW.vw<WORLD.w*.7&&(z==="sol"||z==="air"||(z==="eau"&&P.free));return densify(P,z).map(([u,q])=>[band?VIEW.x0+VIEW.vw*(.06+.88*u):u*WORLD.w,q*WORLD.h+lb]);}/* téléphone debout : les bandes horizontales (plage, mer, banquise, pré) sont réparties sur toute la largeur visible *//* les pattes sur la place, le prénom dessous */
   if(G.theme==="mer"){const P=f=>f.map(([a,b])=>[v.x0+v.vw*a,v.y0+v.vh*b]);
     if(z==="sol"){const c=innerHeight<520?.84:.95;return P([[.30,.80],[.52,.86],[.70,.79],[.14,.90],[.86,.88],[.40,.93],[.62,.94],[.24,.84],[.80,.82],[.46,.78],[.92,.95],[.08,.80]].map(([a,b])=>[a,Math.min(b,c)]));}
     if(z==="eau"){const r=MER_ROCK,far=[[.60,.545],[.80,.55],[.94,.56],[.48,.55]],near=[[.52,.64],[.70,.66],[.86,.645],[.62,.69],[.96,.68],[.44,.69]];
@@ -984,11 +993,11 @@ const REAL={"🐳":2.3,"🐋":2.3,"🐬":1.7,"🦈":1.9,"🦭":1.35,"🐙":.9,"�
  "🐹":.4,"🐛":.3,"🦄":2.0,"🐘":2.4,"🦒":2.4,"🦓":1.9,"🦁":1.8,"🐒":.9,"🦜":.6,"🦕":2.4,"🐉":2.2,"🧚":.5};
 const SIZES={xs:.35,s:.6,m:1,l:1.5,xl:2.1};
 function realSize(a){if(a.sz&&SIZES[a.sz])return SIZES[a.sz];return a.r||REAL[a.e]||1;}
-function sizeF(a,z,sp){let f=realSize(a);
+function sizeF(a,z,sp){let f=realSize(a);if(!a.sz){f=Math.pow(f,.85);if(innerWidth<600&&innerHeight>innerWidth)f=Math.min(f,1.4);}/* proportions naturelles, à peine resserrées */
   if(G.theme!=="mer"&&z==="eau"&&!a.sz)f=Math.min(f,.9);/* petite mare : pas de géant */
   if(G.theme==="mer"&&!PAINT.mer&&(z==="eau"||z==="sol")){const fr=(sp[1]-VIEW.y0)/VIEW.vh;f*=z==="eau"?.8+(fr-.54)*1.3:.9+(fr-.76)*.6;}
-  if(PAINT[G.theme]){const q=sp[1]/WORLD.h;f*=z==="sol"?.82+(q-.6)*.7:z==="eau"?.85+(q-.58)*.8:.85;}
-  const m=14/aszPx();return f>=m?f:m*(.7+.3*f/m);}
+  if(PAINT[G.theme]){const q=sp[1]/WORLD.h;f*=PAINT[G.theme].scale||1;f*=z==="sol"?.82+(q-.6)*.7:z==="eau"?.85+(q-.58)*.8:.85;}
+  const m=30/aszPx();return f>=m?f:m*(.7+.3*f/m);}
 function aszPx(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--asz"))||64;}
 // boîte occupée à l'écran par un ami (image + prénom), pour éviter qu'ils se chevauchent
 function boxOf(a,z,sp,dx){const [x,y]=toScreen([sp[0]+dx,sp[1]]),f=aszPx()*sizeF(a,z,sp),src=imgOf(a),ih=src?f*1.2:f*1.04,iw=src?ih*(ASPECT[src]||1.1):f*1.02,tw=G.names?(a.n.length*7.2+20):0,w=Math.max(iw,tw),h=ih+(G.names?21:0);
@@ -1010,10 +1019,12 @@ function choosePlace(a,z,others){const L=spotList(z);if(!L.length)return {spot:0
       if(!best||sc<best.sc)best={sc,spot:i,dx};});});
   return best;}
 function placeEl(p,anim){const L=spotList(p.z),sp=L[p.spot]||L[0]||[800,800],dx=p.dx||0,[x,y]=toScreen([sp[0]+dx,sp[1]]);p.el.style.left=x+"px";p.el.style.top=y+"px";
-  p.el.style.fontSize="calc(var(--asz,64px)*"+sizeF(p.a,p.z,sp).toFixed(2)+")";p.box=boxOf(p.a,p.z,sp,dx);}
+  p.el.style.fontSize="calc(var(--asz,64px)*"+sizeF(p.a,p.z,sp).toFixed(2)+")";p.box=boxOf(p.a,p.z,sp,dx);p.el.style.zIndex=Math.round(p.box.b);}
 function relayout(){const done=[];present.forEach(p=>{const c=choosePlace(p.a,p.z,done);p.spot=c.spot;p.dx=c.dx;const L=spotList(p.z);p.box=boxOf(p.a,p.z,L[p.spot]||L[0],p.dx);done.push(p);});}
-function repositionAnimals(){const sz={s:.065,m:.085,l:.115}[G.size]||.085;document.documentElement.style.setProperty("--asz",Math.round(Math.max(40,Math.min(130,Math.sqrt(innerWidth*innerHeight)*sz)))+"px");
-  relayout();present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});}
+function crowdOvl(){let w=0;present.forEach(p=>{const B=p.box;if(!B)return;const A=(B.r-B.l)*(B.b-B.t);let o=0;present.forEach(q=>{if(q!==p&&q.box&&q.box.b>B.b)o+=ovl(B,q.box);});w=Math.max(w,o/A);});return w;}/* part la plus cachée d'un animal par ceux devant lui */
+function baseAsz(){const sz={s:.065,m:.085,l:.115}[G.size]||.085;return Math.max(64,Math.min(180,Math.sqrt(innerWidth*innerHeight)*sz*(Math.min(innerWidth,innerHeight)<600?2.1:1.45)));}
+function fitLayout(){const b=baseAsz();let bk=1,bo=9;for(const k of [1,.92,.85,.78,.72,.66]){document.documentElement.style.setProperty("--asz",Math.round(b*k)+"px");let o=9;for(let t=0;t<3;t++){relayout();o=crowdOvl();if(o<.25)break;}if(o<bo-.02){bo=o;bk=k;}if(o<.25)break;}if(crowdOvl()>bo+.02){document.documentElement.style.setProperty("--asz",Math.round(b*bk)+"px");relayout();}}
+function repositionAnimals(){fitLayout();present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});}
 function arrive(){
   const list=animalsOf(G.theme);const away=list.filter(a=>!present.some(p=>p.a===a));if(!away.length)return;
   const a=away[0];const z=a.z;const c=choosePlace(a,z,present),spot=c.spot;const [x,y]=toScreen([spotList(z)[spot][0]+c.dx,spotList(z)[spot][1]]);
@@ -1022,13 +1033,16 @@ function arrive(){
   const fromLeft=x<innerWidth/2;if(!fromLeft)el.classList.add("flip");
   el.style.left=(fromLeft?-80:innerWidth+80)+"px";el.style.top=(z==="air"?y-60:y)+"px";
   $("#animals").appendChild(el);const p={a,el,spot,z,dx:c.dx};p.box=boxOf(a,z,spotList(z)[spot],c.dx);present.push(p);
+  if(crowdOvl()>.25){fitLayout();present.forEach(q=>{if(q!==p)placeEl(q);});}
   requestAnimationFrame(()=>requestAnimationFrame(()=>placeEl(p)));
+  setTimeout(()=>{el.classList.add("new");fxBurst(p,["✨","⭐","✨","💛","✨","⭐"]);setTimeout(()=>el.classList.remove("new"),1200);},1900);
   chime();updateCount();
   if(present.length===list.length)toast("Tous les amis sont venus ! 🌟");
 }
+function fxBurst(p,em){const B=p.box;if(!B)return;const cx=(B.l+B.r)/2,cy=(B.t+B.b)/2,f=$("#animals");em.forEach((e,i)=>{const d=document.createElement("span");d.className="burst";d.textContent=e;const a=i/em.length*Math.PI*2,r=40+Math.max(B.r-B.l,40)*.5;d.style.left=cx+"px";d.style.top=cy+"px";d.style.setProperty("--dx",(Math.cos(a)*r).toFixed(0)+"px");d.style.setProperty("--dy",(Math.sin(a)*r).toFixed(0)+"px");f.appendChild(d);setTimeout(()=>d.remove(),1400);});}
 function flee(all){
   const list=all?present.splice(0):[present.pop()].filter(Boolean);
-  list.forEach(p=>{const el=p.el;el.classList.remove("shy");el.classList.add("flee");const x=parseFloat(el.style.left);
+  list.forEach(p=>{fxBurst(p,["💨","💨","💨","💨"]);const el=p.el;el.classList.remove("shy");el.classList.add("flee");const x=parseFloat(el.style.left);
     el.classList.toggle("flip",x>=innerWidth/2);el.style.left=(x<innerWidth/2?-120:innerWidth+120)+"px";if(p.z==="air")el.style.top="-120px";setTimeout(()=>el.remove(),1000);});
   if(list.length){updateCount();chime([440,330],.05);
     if(G.breath&&!G.manual&&Date.now()-breathShown>45000){breathShown=Date.now();setTimeout(()=>doCalm(),900);}}
@@ -1228,7 +1242,7 @@ $("#places").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.place=b.data
 
 function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
-    b.innerHTML=`<span class="ti">${T.icon}</span><b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
+    const P=PAINT[k],A=animalsOf(k).filter(a=>imgOf(a)).slice(0,3);b.innerHTML=(P?`<span class="tpic" style="background-image:url(${P.src})">${A.map(a=>`<img src="${imgOf(a)}" alt="">`).join("")}</span>`:`<span class="ti">${T.icon}</span>`)+`<b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
 function setTheme(k){if(session&&!micAlive())startMic(true);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
