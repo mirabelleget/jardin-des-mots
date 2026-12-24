@@ -367,6 +367,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 @media (prefers-reduced-motion:reduce){#breathCircle.sway{animation:none}#calmFx b{animation-duration:.01s}}
 #breathName{margin-top:0;background:var(--teal);color:#fff;border-radius:99px;padding:4px 16px;font:800 16px var(--display)}
 #calmRec{pointer-events:auto;all:unset;display:block;margin:6px auto 2px;padding:6px 12px;border-radius:99px;background:#fff8ec;color:#7a5200;font-size:14px;font-weight:700;cursor:pointer;text-align:center;max-width:92%}#calmRec.on{background:#e3f4ef;color:#1f6b5c}#calmRec:empty{display:none}#calmDurRow .chip.rec{box-shadow:0 0 0 2px #e0702e inset;color:#b4531a}#calmDurRow .chip.rec.on{color:#fff;background:#e0702e;box-shadow:none}#calmRec .rt{color:#fff;background:#e0702e;border-radius:99px;padding:1px 9px;font-weight:800}
+#gate{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:linear-gradient(#e9f8fb,#dff1ec);padding:16px}#gate .gcard{background:#fff;border-radius:28px;box-shadow:0 20px 60px rgba(0,40,50,.18);padding:24px 22px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}#gate h2{margin:0}#gate p{margin:0;line-height:1.45}#gCode{font:800 20px var(--body,inherit);text-align:center;letter-spacing:1px;padding:12px;border-radius:14px;border:2px solid #cfe6e0;width:100%;box-sizing:border-box;text-transform:uppercase}#trialBadge{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:9;background:#fff8ec;color:#8a5a00;font:800 13px var(--body,inherit);padding:5px 12px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.12);pointer-events:none}
 .calmDur{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px;font-size:14px}.calmDur .chip{padding:5px 10px}.calmDur .dlb{opacity:.8}
 .calmDur .dbr{flex-basis:100%;height:0}.calmDur .dfree{display:inline-flex;align-items:center;gap:4px}.calmDur input{width:58px;padding:4px 6px;border-radius:10px;border:1px solid #cfd8d6;font-size:14px}.calmDur input.on{border:2px solid #2a9d8f}
 #breathBtns{pointer-events:auto;margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -1719,7 +1720,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v28";
+const APP_V="chuchotis-v29";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
@@ -1760,6 +1761,52 @@ function setDur(d){G.calmTimes=0;G.calmDur=Math.max(15,Math.min(600,Math.round(d
 document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip[data-d]").forEach(b=>b.onclick=()=>setDur(+b.dataset.d));r.querySelectorAll(".chip[data-t]").forEach(b=>b.onclick=()=>setTimes(+b.dataset.t));
   const i=r.querySelector("input");i.onchange=()=>{const v=parseFloat(String(i.value).replace(",","."));if(v>0)setDur(v*60);else paintDur();};});
 paintDur();
+</script>
+<div id="gate" style="display:none"><div class="gcard">
+  <img src="icon-192.png?v=4" alt="" style="width:84px;height:84px;border-radius:22px">
+  <h2>Le jardin des chuchotis</h2>
+  <p id="gMsg">Bienvenue ! Entrez le code d'essai que vous avez reçu par e-mail.</p>
+  <input id="gCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ESSAI-…" aria-label="Code d'essai">
+  <button class="btn" id="gGo">Commencer l'essai</button>
+  <p class="hint" id="gInfo">L'essai dure 3 semaines, sur 2 appareils au maximum (par exemple l'ordinateur de la classe et un autre).</p>
+  <p class="hint">Une question ? Juliette Rigaut, psychomotricienne : <span style="white-space:nowrap">06 62 16 69 25</span></p>
+</div></div>
+<div id="trialBadge" style="display:none"></div>
+<script>
+/* ===== CODES D'ESSAI (version essai seulement) : 1 code par enseignant, durée et nombre d'appareils limités, vérifiés sur Firebase ===== */
+(function(){const TRIAL=/*TRIAL*/false;if(!TRIAL)return;
+const FS="https://firestore.googleapis.com/v1/projects/avenir-psychomot/databases/(default)/documents/essais/",KEY="AIzaSyAjoKze49iDclwBKQyiyBln_SSQGcvXBIA",DAY=864e5;
+const g=document.getElementById("gate"),msg=document.getElementById("gMsg"),inp=document.getElementById("gCode"),go=document.getElementById("gGo"),badge=document.getElementById("trialBadge");
+let dev=localStorage.getItem("chu_dev");if(!dev){dev=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");localStorage.setItem("chu_dev",dev);}
+const lic=()=>{try{return JSON.parse(localStorage.getItem("chu_lic")||"null");}catch(e){return null;}};
+const num=f=>f?+(f.integerValue??f.doubleValue??0):0;
+function show(m){msg.textContent=m;g.style.display="flex";document.body.classList.add("gated");}
+function hide(){g.style.display="none";document.body.classList.remove("gated");}
+function paintBadge(end){const d=Math.ceil((end-Date.now())/DAY);badge.style.display=d<=5?"":"none";badge.textContent=d<=1?"⏳ Dernier jour d'essai":"⏳ Essai : encore "+d+" jours";}
+async function fetchDoc(code){const r=await fetch(FS+encodeURIComponent(code)+"?key="+KEY,{cache:"no-store"});if(r.status===404||r.status===403)return null;if(!r.ok)throw new Error("net");return r.json();}
+function state(doc){const f=doc.fields||{},act=num(f.act),days=num(f.days)||21,max=num(f.max)||2,devs=(f.devs&&f.devs.mapValue&&f.devs.mapValue.fields)||{},off=!!(f.off&&f.off.booleanValue);
+  return {act,days,max,devs,off,end:act?act+days*DAY:0,nom:(f.nom&&f.nom.stringValue)||""};}
+async function activate(code,silent){code=code.trim().toUpperCase().replace(/\s+/g,"");if(!code){show("Écrivez d'abord votre code.");return false;}
+  let doc;try{doc=await fetchDoc(code);}catch(e){const L=lic();if(L&&L.code===code&&L.end>Date.now()){paintBadge(L.end);hide();return true;}show("Pas de connexion Internet : reconnectez-vous une première fois pour activer le code.");return false;}
+  if(!doc){localStorage.removeItem("chu_lic");show(silent?"Ce code n'est plus valable. Entrez un autre code :":"Ce code n'existe pas. Vérifiez-le (les lettres et les chiffres) et réessayez.");return false;}
+  const s=state(doc),now=Date.now();
+  if(s.off){localStorage.removeItem("chu_lic");show("Ce code a été arrêté. Contactez Juliette Rigaut si besoin.");return false;}
+  if(s.act&&now>s.end){localStorage.removeItem("chu_lic");show("Votre essai de "+s.days+" jours est terminé. Merci beaucoup d'avoir essayé Le jardin des chuchotis ! Votre avis compte : vous pouvez répondre à l'e-mail de Juliette.");return false;}
+  if(!s.devs[dev]){if(Object.keys(s.devs).length>=s.max){localStorage.removeItem("chu_lic");show("Ce code est déjà utilisé sur "+s.max+" appareils. Pour changer d'appareil, demandez à Juliette de libérer une place.");return false;}
+    const devs={};for(const k in s.devs)devs[k]=s.devs[k];devs[dev]={integerValue:String(now)};const fields={devs:{mapValue:{fields:devs}}};let mask="updateMask.fieldPaths=devs";
+    if(!s.act){fields.act={integerValue:String(now)};mask+="&updateMask.fieldPaths=act";s.act=now;s.end=now+s.days*DAY;}
+    const r=await fetch(FS+encodeURIComponent(code)+"?key="+KEY+"&"+mask,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields})});
+    if(!r.ok){show("L'activation n'a pas marché. Réessayez dans un instant.");return false;}}
+  localStorage.setItem("chu_lic",JSON.stringify({code,end:s.end,t:now}));paintBadge(s.end);hide();if(!silent)try{toast("✅ Code activé : bon essai ! Il reste "+Math.ceil((s.end-now)/DAY)+" jours.",4500);}catch(e){}return true;}
+go.onclick=async()=>{go.disabled=true;go.textContent="Vérification…";await activate(inp.value,false);go.disabled=false;go.textContent="Commencer l'essai";};
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")go.click();});
+const q=new URLSearchParams(location.search).get("code");
+const L=lic();
+if(q){inp.value=q.toUpperCase();activate(q,false);}
+else if(L&&L.code){if(L.end>Date.now()){paintBadge(L.end);hide();}else show("Votre essai est terminé.");activate(L.code,true);}
+else show("Bienvenue ! Entrez le code d'essai que vous avez reçu par e-mail.");
+setInterval(()=>{const L=lic();if(L&&L.code)activate(L.code,true);else if(g.style.display!=="flex")show("Entrez votre code d'essai.");},6*3600e3);
+})();
 </script>
 </body>
 </html>
