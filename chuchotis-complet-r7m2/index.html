@@ -372,6 +372,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 #sensRow #sAuto{width:auto;height:auto;min-height:34px;padding:3px 11px;border-radius:99px;font-size:13px;margin-left:auto;line-height:1.15;text-align:center}#sensRow #sAuto small{display:block;font-size:10.5px;font-weight:600;opacity:.75}
 #autoHelp{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:rgba(20,60,70,.35)}#autoHelp.on{display:grid}#autoHelp>div{background:#fff;border-radius:22px;padding:20px 22px;max-width:min(420px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.25);font:600 15px/1.45 var(--body);color:#24434a}#autoHelp h3{margin:0 0 8px;font:800 19px var(--title,inherit);color:var(--teal)}#autoHelp ol{margin:6px 0 14px;padding-left:20px}#autoHelp .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #bMic.off{background:#fde3df}
+#bMic{position:relative}#bMic.dead::after{content:"";position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:#e05a47;border:2px solid #fff}
 #pipBtn{display:none}body.canpip #pipBtn{display:grid}
 #sensRow b{color:var(--teal);font-size:15px}
 body.locked #sensRow{display:none}
@@ -433,7 +434,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   </div>
   <div id="topRight">
     <div id="voiceBadge" title="Niveau de voix"><div class="vi" id="vbIcon"></div><div class="vt" id="vbText"></div></div>
-    <button class="round" id="bMic" title="Micro : toucher pour le couper ou le rallumer" aria-label="Micro">🎤</button><button class="round" id="bFull" title="Plein écran" aria-label="Plein écran">⛶</button><button class="round" id="pipBtn" title="Petite fenêtre : l'appli continue pendant que vous travaillez sur autre chose" aria-label="Petite fenêtre">🪟</button>
+    <button class="round" id="bScene" title="Changer de paysage" aria-label="Changer de paysage">🏞️</button><button class="round" id="bMic" title="Micro : toucher pour le couper ou le rallumer" aria-label="Micro">🎤</button><button class="round" id="bFull" title="Plein écran" aria-label="Plein écran">⛶</button><button class="round" id="pipBtn" title="Petite fenêtre : l'appli continue pendant que vous travaillez sur autre chose" aria-label="Petite fenêtre">🪟</button>
   </div>
 </div>
 <div id="goalBox"></div>
@@ -471,6 +472,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <div id="toast"></div>
 <button id="micWake" class="btn">🎤 Touchez ici pour réveiller le micro</button>
 <div id="holdRing"><div>✋ Gardez le doigt appuyé… (réglages réservés à l'adulte)</div></div>
+
+<div class="panel" id="pScene"><div class="card">
+  <h2 class="center">🏞️ Choisir le paysage</h2>
+  <div class="themes" id="quickThemes"></div>
+  <div class="center" style="margin-top:12px"><button class="btn" data-close="pScene">Fermer</button></div>
+</div></div>
 
 <!-- ACCUEIL -->
 <div class="panel on" id="pHome"><div class="card">
@@ -654,7 +661,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <div class="panel" id="pFull"><div class="card">
   <h2>⭐ La version complète</h2>
   <p>Tout ce qu'il faut pour une classe ou une famille au quotidien&nbsp;:</p>
-  <p>🏞️ <b>5 décors</b> et plus de 50 animaux : jardin, forêt la nuit, bord de mer, banquise, ferme.<br>
+  <p>🏞️ <b>9 paysages</b> et 108 animaux dessinés : jardin, forêt la nuit, bord de mer, banquise, ferme, savane, montagne, jungle, sous la mer.<br>
   🗣️ <b>Niveaux de voix</b> avec pictogrammes (silence, chuchoter, voix d'équipe, voix de classe…).<br>
   👥 <b>Plusieurs groupes</b> : une liste par classe, par groupe ou par enfant.<br>
   📈 <b>Suivi</b> : graphique des moments calmes, temps de calme cumulé, record.<br>
@@ -1020,7 +1027,7 @@ async function startMic(force,hard){
   ns.getAudioTracks().forEach(t=>{t.onended=()=>{running=false;showMicState();};t.onmute=()=>showMicState();t.onunmute=()=>showMicState();});
   if(ac.state!=="running")await ac.resume().catch(()=>{});
   wire(ns);/* Safari : le graphe doit aller jusqu'à la sortie pour tourner */
-  running=true;session=true;showMicState();return true;
+  running=true;session=true;wakeTries=0;wakeTaps=0;showMicState();return true;
 }
 function wire(ns){const src=ac.createMediaStreamSource(ns);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const mute=ac.createGain();mute.gain.value=0;an.connect(mute);mute.connect(ac.destination);buf=new Float32Array(an.fftSize);zeroFrames=0;}
 function trackLive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"));}
@@ -1035,15 +1042,15 @@ async function wakeMic(tap){if(G.manual||!session||micOff())return false;if(micA
 function micOff(){return !!G.manual;}
 // gros bouton permanent tant que le micro n'écoute pas
 function showMicState(){const dead=!G.manual&&session&&!paused&&!breathing&&document.visibilityState==="visible"&&!micAlive()&&!document.querySelector(".panel.on");
-  const b=$("#micWake");b.classList.toggle("on",dead);
+  const b=$("#micWake");b.classList.remove("on");$("#bMic").classList.toggle("dead",dead);/* plus de gros bouton (sa demande) : un simple message discret dans le bandeau */
   if(dead&&!wakeT&&wakeTries<8&&micErr!=="NotAllowedError")autoWake();
-  if(dead){try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(e){}b.textContent=micErr==="NotAllowedError"?"🎤 Le micro est refusé : touchez ici pour réessayer":wakeT?"🎤 Je réveille le micro…":wakeTaps>=2?"🔄 Relancer l'appli (les amis restent)":"🎤 Touchez ici pour réveiller le micro";$("#state").textContent="🎤 Micro en pause";$("#meterFill").style.width="0";}
+  if(dead){try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(e){}$("#state").textContent=micErr==="NotAllowedError"?"🎤 Micro refusé":wakeT||wakeBusy?"🎤 Le micro revient…":"🎤 Touchez l'écran : le micro repart";$("#meterFill").style.width="0";}
 }
 /* L'iPhone met parfois quelques secondes à rendre le micro : on réessaie tout seul (8 fois, toutes les 1,5 s) */
 function autoWake(){wakeT=setTimeout(async()=>{wakeTries++;await wakeMic(false);wakeT=null;if(micAlive()){wakeTries=0;wakeTaps=0;}showMicState();},1500);}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wakeTries=0;}});
 // tout toucher de l'écran relance le micro si besoin (iPhone : seulement possible pendant un toucher)
-document.addEventListener("pointerdown",e=>{if(!session||G.manual)return;unlockAudio();if(!micAlive()&&e.target.id!=="micWake")wakeMic(false);},true);
+document.addEventListener("pointerdown",e=>{if(!session||G.manual)return;unlockAudio();if(!micAlive()&&e.target.id!=="micWake"&&e.target.closest("#bMic")===null)wakeMic(!wakeBusy&&(wakeTries>=2||micErr==="NotAllowedError"));},true);
 /* Gain du micro selon le lieu. Classe : comme avant (3 dB par cran). Maison et cabinet : le téléphone est près des voix,
    on baisse le gain et on élargit la plage (6 dB par cran) : à 1 seuls les cris passent au rouge, à 10 un chuchotement compte.
    « Écouter la pièce » ajoute un réglage fin (G.cal) mesuré sur la voix normale. */
@@ -1423,6 +1430,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     const P=PAINT[k],A=animalsOf(k).filter(a=>imgOf(a)).slice(0,3);b.innerHTML=(P?`<span class="tpic" style="background-image:url(${P.src})">${A.map(a=>`<img src="${imgOf(a)}" alt="">`).join("")}</span>`:`<span class="ti">${T.icon}</span>`)+`<b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
+$("#bScene").onclick=()=>{themeCards($("#quickThemes"),()=>close("pScene"));open("pScene");};
 function setTheme(k){try{mistV=0;$("#mist").style.opacity=0;clearPrints();}catch(e){}if(session&&!micAlive())wakeMic(false);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
@@ -1612,7 +1620,7 @@ function savePresent(){try{localStorage.setItem("chu_present",JSON.stringify({t:
 setInterval(savePresent,3000);addEventListener("pagehide",savePresent);document.addEventListener("visibilitychange",()=>{if(document.hidden)savePresent();});
 (()=>{try{const o=JSON.parse(localStorage.getItem("chu_present")||"null");if(!o||o.th!==G.theme||Date.now()-o.t>3*3600e3||!o.n.length)return;
   const list=animalsOf(G.theme);o.n.forEach((nm,k)=>{const a=list.find(x=>x.n===nm);if(a)setTimeout(()=>arrive(a,true),300+k*120);});}catch(e){}})();
-$("#bMic").onclick=async()=>{if(!G.manual){G.manual=1;localStorage.setItem("chu_micOff","1");save();session=true;applyManual();paintChips();toast("🔇 Micro coupé : l'appli n'écoute plus et ne demandera plus le micro. Faites venir les amis avec « Un ami arrive ». Touchez 🔇 pour le rallumer.",6000);}
+$("#bMic").onclick=async()=>{if(!G.manual&&$("#bMic").classList.contains("dead")){await wakeMic(true);showMicState();return;}if(!G.manual){G.manual=1;localStorage.setItem("chu_micOff","1");save();session=true;applyManual();paintChips();toast("🔇 Micro coupé : l'appli n'écoute plus et ne demandera plus le micro. Faites venir les amis avec « Un ami arrive ». Touchez 🔇 pour le rallumer.",6000);}
   else{G.manual=0;localStorage.removeItem("chu_micOff");save();session=true;applyManual();paintChips();const ok=await startMic(true,true);toast(ok?"🎤 Le micro écoute à nouveau.":"🎤 Le micro n'a pas répondu : touchez encore 🎤.",3500);}};
 /* Le défi et le minuteur se placent SOUS le panneau du haut (plus rien ne se cache). Le minuteur se déplace au doigt ou à la souris ; sa place est gardée. */
 function layoutTop(){try{const tb=$("#top").getBoundingClientRect().bottom+8;const g=$("#goalBox");g.style.top=tb+"px";
@@ -1627,7 +1635,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v13";
+const APP_V="chuchotis-v14";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
