@@ -219,6 +219,8 @@ body.locked #bKids{display:none}
 @keyframes pjump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
 #kidPick{font:800 34px var(--display);color:var(--teal);text-align:center;margin:8px 0}#kidPick:empty{display:none}
 #topRight{margin-left:auto;display:flex;gap:8px;align-items:flex-start}
+@media (max-width:700px){#topRight{flex-direction:column;align-items:flex-end}}
+#sensRow .sgrp{display:flex;align-items:center;gap:6px;white-space:nowrap}
 #voiceBadge{background:rgba(255,255,255,.94);border-radius:18px;padding:6px 12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.12);display:none;cursor:pointer}
 #voiceBadge.on{display:block}
 #voiceBadge .vi{font-size:30px;line-height:1}
@@ -233,7 +235,7 @@ body.locked #bKids{display:none}
 
 #timerBox{position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:rgba(255,255,255,.95);border-radius:20px;
   padding:8px 12px;text-align:center;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.12);display:none;min-width:120px}
-#timerBox.on{display:block}
+#timerBox.on{display:block}#timerBox{touch-action:none;cursor:grab}#timerBox.drag{cursor:grabbing;opacity:.9}#timerBox .grip{display:block;width:34px;height:4px;border-radius:3px;background:#c9d9d6;margin:0 auto 4px}
 #timerTime{font:800 32px var(--display);line-height:1}
 #hourglass{width:44px;height:62px;margin:4px auto}
 #timerBtns{display:flex;gap:6px;justify-content:center}
@@ -347,9 +349,12 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 @media (prefers-reduced-motion:reduce){#breathCircle.sway{animation:none}#calmFx b{animation-duration:.01s}}
 #breathName{margin-top:0;background:var(--teal);color:#fff;border-radius:99px;padding:4px 16px;font:800 16px var(--display)}
 #breathBtns{pointer-events:auto;margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#sensRow{display:flex;align-items:center;gap:6px;margin-top:6px;font:700 13px var(--body);color:var(--muted)}
+#sensRow{display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:6px;margin-top:6px;font:700 13px var(--body);color:var(--muted)}
 #sensRow button{width:34px;height:34px;padding:0;border-radius:50%;background:#e7f3f1;color:var(--teal);font-size:20px;flex:none}
-#sensRow #sAuto{width:auto;padding:0 10px;border-radius:99px;font-size:13px;margin-left:auto}
+#sensRow #sAuto{width:auto;height:auto;min-height:34px;padding:3px 11px;border-radius:99px;font-size:13px;margin-left:auto;line-height:1.15;text-align:center}#sensRow #sAuto small{display:block;font-size:10.5px;font-weight:600;opacity:.75}
+#autoHelp{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:rgba(20,60,70,.35)}#autoHelp.on{display:grid}#autoHelp>div{background:#fff;border-radius:22px;padding:20px 22px;max-width:min(420px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.25);font:600 15px/1.45 var(--body);color:#24434a}#autoHelp h3{margin:0 0 8px;font:800 19px var(--title,inherit);color:var(--teal)}#autoHelp ol{margin:6px 0 14px;padding-left:20px}#autoHelp .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#bMic.off{background:#fde3df}
+#pipBtn{display:none}body.canpip #pipBtn{display:grid}
 #sensRow b{color:var(--teal);font-size:15px}
 body.locked #sensRow{display:none}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
@@ -374,7 +379,7 @@ body.locked #sensRow{display:none}
 body.manual #manualBar{display:flex}
 #manualBar .btn{white-space:nowrap;font-size:16px;padding:12px 18px;border-radius:99px}
 body.manual #sensRow,body.manual #meter{display:none}
-#micWake{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:15;display:none;font-size:19px;padding:16px 24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#micWake{position:fixed;left:50%;top:calc(var(--topH,190px) + 14px);transform:translateX(-50%);z-index:15;display:none;font-size:16px;padding:11px 20px;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:88vw;white-space:normal;line-height:1.25}
 #micWake.on{display:block}
 .nowrap{white-space:nowrap}
 #startBar{position:sticky;bottom:-20px;background:#fff;padding:10px 0 12px;margin:10px -20px 0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.15);z-index:2}
@@ -397,6 +402,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 </head>
 <body class="names">
 
+<div id="autoHelp" role="dialog" aria-modal="true"><div><h3>🎧 Écouter la pièce</h3>L'appli s'adapte au bruit de fond de votre pièce, pour que vous n'ayez pas à chercher le bon réglage avec − et ＋.<ol><li>Tout le monde se tait.</li><li>L'appli écoute pendant 5 secondes (« Chut… 5 s, 4 s… »).</li><li>Elle règle seule la sensibilité et le trait noir, la limite à ne pas dépasser.</li></ol>À refaire quand vous changez de pièce ou d'appareil. Ensuite, si les animaux partent trop vite, touchez − ; s'ils ne partent pas assez, touchez ＋.<div class="r" style="margin-top:14px"><button class="btn soft small" id="autoNo">Plus tard</button><button class="btn small" id="autoGo">🤫 C'est parti</button></div></div></div>
 <div id="scene"><svg id="bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"></svg><div id="animals"></div></div>
 
 <div id="top">
@@ -404,16 +410,16 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
     <div id="meterLabel"><span id="state">🤫 Micro en attente</span><span id="count">0 ami</span></div>
     <div id="meter"><div id="meterFill"></div><div id="meterMark"></div></div>
     <div id="groupName"><span id="gName"></span><span id="calmClock"></span><button id="bKids" title="Points de calme et idées de la classe">⭐ La classe</button></div>
-    <div id="sensRow"><button id="sMinus" aria-label="Moins sensible">−</button><span>👂 Sensibilité <b id="sensVal">5</b>/10</span><button id="sPlus" aria-label="Plus sensible">＋</button><button id="sAuto" title="Réglage automatique : 5 secondes de calme">🎧 Réglage auto</button></div>
+    <div id="sensRow"><span class="sgrp"><button id="sMinus" aria-label="Moins sensible">−</button><span>👂 Sensibilité <b id="sensVal">5</b>/10</span><button id="sPlus" aria-label="Plus sensible">＋</button></span><button id="sAuto" title="Écouter la pièce : 5 secondes de silence, puis la sensibilité se règle seule">🎧 Écouter la pièce<small>5 s de silence</small></button></div>
   </div>
   <div id="topRight">
     <div id="voiceBadge" title="Niveau de voix"><div class="vi" id="vbIcon"></div><div class="vt" id="vbText"></div></div>
-    <button class="round" id="bFull" title="Plein écran" aria-label="Plein écran">⛶</button>
+    <button class="round" id="bMic" title="Micro : toucher pour le couper ou le rallumer" aria-label="Micro">🎤</button><button class="round" id="bFull" title="Plein écran" aria-label="Plein écran">⛶</button><button class="round" id="pipBtn" title="Petite fenêtre : l'appli continue pendant que vous travaillez sur autre chose" aria-label="Petite fenêtre">🪟</button>
   </div>
 </div>
 <div id="goalBox"></div>
 
-<div id="timerBox">
+<div id="timerBox" title="Glissez pour déplacer le minuteur"><i class="grip"></i>
   <svg id="hourglass" viewBox="0 0 54 76">
     <rect x="2" y="0" width="50" height="6" rx="3" fill="#9a6b47"/><rect x="2" y="70" width="50" height="6" rx="3" fill="#9a6b47"/>
     <path d="M8 6 H46 Q46 30 27 38 Q8 30 8 6Z M8 70 H46 Q46 46 27 38 Q8 46 8 70Z" fill="#eaf6f8" stroke="#8bbfc5" stroke-width="2"/>
@@ -480,10 +486,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   </div>
 
   <div class="sec on" id="tBruit">
-    <div class="row"><label>Sans micro <span class="hint">(ordinateur ou TBI sans micro : l'adulte fait venir ou partir les amis, aussi avec les flèches du clavier)</span></label><div class="choices" style="margin:0" id="manualMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label>Micro coupé <span class="hint">(aussi avec le bouton 🎤 en haut : l'appli n'écoute plus et ne demande plus le micro ; l'adulte fait venir ou partir les amis, aussi avec les flèches du clavier)</span></label><div class="choices" style="margin:0" id="manualMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label for="sSens">Sensibilité du micro <span class="hint">(plus à droite = il entend mieux les petits bruits ; aussi réglable sur l'écran du jardin avec − et ＋)</span></label><input type="range" id="sSens" min="1" max="10"> <b id="sSensVal"></b></div>
     <div class="row"><label for="sThr">Jusqu'où c'est calme <span class="hint">(plus à droite = plus tolérant)</span></label><input type="range" id="sThr" min="15" max="92"></div>
-    <div class="row"><button class="btn soft small" id="bCalib">🎧 Réglage automatique (5 s)</button><span class="hint">Restez silencieux pendant la mesure : l'appli règle seule la sensibilité et la limite pour cette pièce.</span></div>
+    <div class="row"><button class="btn soft small" id="bCalib">🎧 Écouter la pièce (5 s)</button><span class="hint">Tout le monde se tait 5 secondes : l'appli écoute le bruit de fond et règle seule la sensibilité et la limite pour cette pièce.</span></div>
     <div class="row"><label for="sDelay">Un nouvel ami arrive toutes les</label><input type="number" id="sDelay" min="2" max="300" style="width:80px"> <span>secondes de calme</span></div>
     <div class="row"><label for="sGrace">Bruit toléré avant qu'un ami parte</label><input type="number" id="sGrace" min="0.3" max="5" step="0.1" style="width:80px"> <span>secondes</span></div>
     <div class="row"><label>Quand c'est trop fort</label><div class="choices" style="margin:0" id="fleeMode"><button class="chip" data-v="one">un ami s'en va</button><button class="chip" data-v="all">tous s'en vont</button></div></div>
@@ -514,7 +520,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 
   <div class="sec" id="tCalm">
     <p class="hint">Les idées pour retrouver le calme par le corps. Touchez ▶ pour essayer, ✏️ pour changer les étapes, ✕ pour retirer. Décochez une idée pour la mettre de côté sans l'effacer.</p>
-    <div class="row"><label>Proposer une idée quand les amis partent</label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label>« Se calmer » s'ouvre tout seul quand les amis partent <span class="hint">(non conseillé en classe ou devant des invités : l'adulte ouvre 🌿 Se calmer quand il le souhaite)</span></label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label>Quelle idée proposer</label><div class="choices" style="margin:0" id="calmModeC"><button class="chip" data-v="hasard">au hasard</button><button class="chip" data-v="ordre">chacune son tour</button></div></div>
     <div class="row"><label for="sCalmStep">Temps de chaque étape</label><input type="number" id="sCalmStep" min="3" max="20" style="width:80px"> <span>secondes</span></div>
     <div class="alist" id="calmList"></div>
@@ -655,10 +661,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <h2>📘 Mode d'emploi</h2>
   <p><b>Le principe.</b> L'appli écoute le niveau de bruit (sans rien enregistrer). Tant que c'est calme, un petit animal arrive dans le décor toutes les quelques secondes. Si le bruit dépasse la limite, un animal (ou tous) repart se cacher.</p>
   <p><b>La barre en haut</b> montre le bruit : vert = calme, orange = attention, rouge = trop fort. Le trait noir est la limite.</p>
-  <p><b>Bien régler.</b> Dans ⚙️ Réglages › Bruit, touchez « 🎧 Réglage automatique » en silence : la sensibilité et la limite se règlent toutes seules. Ajustez ensuite avec − et ＋.</p>
+  <p><b>Bien régler.</b> Dans ⚙️ Réglages › Bruit, touchez « 🎧 Écouter la pièce » en silence : la sensibilité et la limite se règlent toutes seules. Ajustez ensuite avec − et ＋.</p>
   <p><b>Le minuteur-sablier</b> donne un temps de calme à tenir. À la fin, des étoiles récompensent le groupe.</p>
-  <p><b>Sensibilité.</b> Si les animaux ne partent pas assez vite (ou trop vite), touchez − ou ＋ sous la barre de bruit, ou « 🎧 Réglage auto » : restez 5 secondes au calme, l'appli s'adapte seule à la pièce et au téléphone.</p>
-  <p><b>Se calmer par le corps.</b> Quand les animaux partent, l'appli propose une idée pour retrouver le calme : le ballon, la statue, la tortue, le citron pressé, le spaghetti, l'arbre, le câlin papillon… Le corps se calme d'abord, la voix suit. « 🔀 Une autre idée » passe à la suivante. Le bouton 🌿 Se calmer permet d'en choisir une à tout moment, et la liste se modifie dans ⚙️ Réglages › Se calmer (ajouter, modifier, retirer).</p>
+  <p><b>Micro sur iPhone et iPad.</b> Quand l'appli est installée sur l'écran d'accueil, l'iPhone redemande l'autorisation du micro à chaque retour dans l'appli. C'est une règle d'Apple que l'appli ne peut pas changer. Pour ne plus avoir la question, ouvrez l'appli dans Safari, touchez « aA » à gauche de l'adresse, puis Réglages du site web › Micro › Autoriser. Pour que l'appli n'écoute plus du tout, touchez 🎤 en haut : il devient 🔇.</p>
+  <p><b>Sensibilité.</b> Si les animaux ne partent pas assez vite (ou trop vite), touchez − ou ＋ sous la barre de bruit, ou « 🎧 Écouter la pièce » : restez 5 secondes au calme, l'appli s'adapte seule à la pièce et au téléphone.</p>
+  <p><b>Se calmer par le corps.</b> Touchez 🌿 Se calmer quand vous le souhaitez pour une idée qui aide à retrouver le calme. Si vous le voulez, elle peut aussi s'ouvrir toute seule quand les animaux partent (⚙️ Réglages) : le ballon, la statue, la tortue, le citron pressé, le spaghetti, l'arbre, le câlin papillon… Le corps se calme d'abord, la voix suit. « 🔀 Une autre idée » passe à la suivante. Le bouton 🌿 Se calmer permet d'en choisir une à tout moment, et la liste se modifie dans ⚙️ Réglages › Se calmer (ajouter, modifier, retirer).</p>
   <p><b>Pourquoi ça marche.</b> Le retour visuel immédiat aide l'enfant à percevoir son propre bruit et à se réguler, sans gronder : c'est le groupe qui « fait venir » les animaux. On travaille l'écoute, l'attention partagée et le contrôle du tonus et de la voix.</p>
   <div class="center"><button class="btn" data-close="pGuide">Fermer</button></div>
   <div class="credit">Juliette Rigaut, psychomotricienne · 51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine · <span class="nowrap">06 62 16 69 25</span></div>
@@ -761,7 +768,7 @@ const defCalms=()=>CALMS.slice(0,FULL?CALMS.length:5).map(c=>({e:c.e,n:c.n,b:c.b
 const STICKERS=["🌈","🍓","🌻","🍄","🌟","🎈","🍀","🌸","🐚","🍭","🦄","🎵","🪁","🍉","🌙","☀️","🌷","🧁","🎨","🍒","🪶","💎","🌊","🍯","🦋","🐞","🌰","🍎","🥕","🪺","🏵️","🎀","🧸","🪐","🌼","🔔","🍩","🐳","🦜","🌺"];
 
 function defGroup(name){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,place:"classe",thr:55,delay:20,grace:0.8,flee:"one",
-  names:1,breath:1,sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[],sens:5,drawn:1,removed:{},calms:defCalms(),calmMode:"hasard",calmStep:6,calmIdx:0,kids:[],kidGoal:50,kidReward:"",kidHide:0,ideas:[],manual:0,classDays:0};}
+  names:1,breath:0,sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[],sens:5,drawn:1,removed:{},calms:defCalms(),calmMode:"hasard",calmStep:6,calmIdx:0,kids:[],kidGoal:50,kidReward:"",kidHide:0,ideas:[],manual:0,classDays:0};}
 let DB=JSON.parse(localStorage.getItem("chuchotis2")||"null");
 if(!DB){DB={groups:[defGroup("Mon groupe")],cur:0};}
 DB.groups.forEach(g=>{const d=defGroup("");for(const k in d)if(g[k]===undefined)g[k]=d[k];});
@@ -958,8 +965,12 @@ let zeroFrames=0,lastRestart=0,session=false,micErr="";
 // session = l'adulte a lancé le jardin ; running = le micro donne vraiment du son
 function micAlive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled&&!t.muted))&&ac&&ac.state==="running"&&zeroFrames<90;}
 function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{});}catch(e){}}
-async function startMic(force){
+function resetAudio(){try{if(micStream)micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;an=null;running=false;
+  try{if(ac&&ac.close)ac.close().catch(()=>{});}catch(e){}ac=null;unlockAudio();}
+let wakeTries=0,wakeTaps=0,wakeT=null;
+async function startMic(force,hard){
   if(running&&!force&&micAlive())return true;
+  if(hard)resetAudio();
   lastRestart=Date.now();zeroFrames=0;unlockAudio();
   let ns=null;
   try{
@@ -971,15 +982,31 @@ async function startMic(force){
   micStream=ns;micErr="";
   ns.getAudioTracks().forEach(t=>{t.onended=()=>{running=false;showMicState();};t.onmute=()=>showMicState();t.onunmute=()=>showMicState();});
   if(ac.state!=="running")await ac.resume().catch(()=>{});
-  const src=ac.createMediaStreamSource(ns);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const mute=ac.createGain();mute.gain.value=0;an.connect(mute);mute.connect(ac.destination);/* Safari : le graphe doit aller jusqu'à la sortie pour tourner */
-  buf=new Float32Array(an.fftSize);running=true;session=true;showMicState();return true;
+  wire(ns);/* Safari : le graphe doit aller jusqu'à la sortie pour tourner */
+  running=true;session=true;showMicState();return true;
 }
+function wire(ns){const src=ac.createMediaStreamSource(ns);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const mute=ac.createGain();mute.gain.value=0;an.connect(mute);mute.connect(ac.destination);buf=new Float32Array(an.fftSize);zeroFrames=0;}
+function trackLive(){return !!(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"));}
+/* Réveil SANS nouvelle demande d'autorisation : on garde le flux du micro et on refait seulement le circuit audio.
+   Une nouvelle demande (getUserMedia) n'a lieu que sur un toucher, et seulement si l'iPhone a vraiment fermé le micro. */
+let wakeBusy=false;
+async function wakeMic(tap){if(G.manual||!session||micOff())return false;if(micAlive())return true;if(wakeBusy)return false;wakeBusy=true;
+  try{unlockAudio();if(trackLive()){if(ac&&ac.state!=="running")await ac.resume().catch(()=>{});await new Promise(r=>setTimeout(r,250));
+      if(!micAlive()){try{if(ac&&ac.close)ac.close().catch(()=>{});}catch(e){}ac=null;unlockAudio();await ac.resume().catch(()=>{});wire(micStream);running=true;await new Promise(r=>setTimeout(r,350));}
+      if(micAlive()||!tap)return micAlive();}
+    if(!tap)return false;return await startMic(true,true);}finally{wakeBusy=false;showMicState();}}
+function micOff(){return !!G.manual;}
 // gros bouton permanent tant que le micro n'écoute pas
 function showMicState(){const dead=!G.manual&&session&&!paused&&!breathing&&document.visibilityState==="visible"&&!micAlive()&&!document.querySelector(".panel.on");
   const b=$("#micWake");b.classList.toggle("on",dead);
-  if(dead){b.textContent=micErr==="NotAllowedError"?"🎤 Le micro est refusé : touchez ici pour réessayer":"🎤 Micro en pause : touchez ici";$("#state").textContent="🎤 Micro en pause";$("#meterFill").style.width="0";}}
+  if(dead&&!wakeT&&wakeTries<8&&micErr!=="NotAllowedError")autoWake();
+  if(dead){try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(e){}b.textContent=micErr==="NotAllowedError"?"🎤 Le micro est refusé : touchez ici pour réessayer":wakeT?"🎤 Je réveille le micro…":wakeTaps>=2?"🔄 Relancer l'appli (les amis restent)":"🎤 Touchez ici pour réveiller le micro";$("#state").textContent="🎤 Micro en pause";$("#meterFill").style.width="0";}
+}
+/* L'iPhone met parfois quelques secondes à rendre le micro : on réessaie tout seul (8 fois, toutes les 1,5 s) */
+function autoWake(){wakeT=setTimeout(async()=>{wakeTries++;await wakeMic(false);wakeT=null;if(micAlive()){wakeTries=0;wakeTaps=0;}showMicState();},1500);}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wakeTries=0;}});
 // tout toucher de l'écran relance le micro si besoin (iPhone : seulement possible pendant un toucher)
-document.addEventListener("pointerdown",e=>{if(!session||G.manual)return;unlockAudio();if(!micAlive()&&e.target.id!=="micWake")startMic(true);},true);
+document.addEventListener("pointerdown",e=>{if(!session||G.manual)return;unlockAudio();if(!micAlive()&&e.target.id!=="micWake")wakeMic(false);},true);
 function readLevel(){
   if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
   if(s===0)zeroFrames++;else zeroFrames=0;
@@ -1024,10 +1051,12 @@ function habitatOK(z,B){if(!MASK[G.theme]||(z!=="sol"&&z!=="eau"))return true;co
 function placeIn(a,z,others){const L=spotList(z);if(!L.length)return {spot:0,dx:0,ov:0,sc:0};
   const used=others.filter(q=>q.z===z).map(q=>q.spot),boxes=others.map(q=>q.box).filter(Boolean),big=/🐳|🐋|🐬|🦈/.test(a.e);
   const r=MER_ROCK,mb=$("#meterBox").getBoundingClientRect();let best=null;
+  const ui=["#topRight","#goalBox.on","#timerBox.on"].map(q=>document.querySelector(q)).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(x=>x.width>0);
   L.forEach((sp,i)=>{const b0=boxOf(a,z,sp,0),stepU=b0.w/VIEW.s,steps=z==="perche"?[0,.3,-.3]:[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6];
     steps.forEach(k=>{const dx=k*stepU,B=boxOf(a,z,sp,dx);let sc=0;
       if(B.l<6||B.r>innerWidth-6||B.t<4)sc+=1e6;
       if(B.r>mb.left-8&&B.l<mb.right+8&&B.t<mb.bottom+(z==="air"?22:8))sc+=5e5;
+      ui.forEach(u=>{if(B.r>u.left-6&&B.l<u.right+6&&B.t<u.bottom+6&&B.b>u.top-6)sc+=5e5;});
       let ov=0;boxes.forEach(o=>ov+=ovl(B,o));sc+=ov*40;
       if(G.theme==="mer"&&z==="eau"){const rx=toScreen([r.x,r.y]),rw=r.w*VIEW.s*.6;if(!PAINT.mer&&B.x>rx[0]-rw&&B.x<rx[0]+rw)sc+=2e5;
         const deep=sp[1]<VIEW.y0+VIEW.vh*.6;if(PAINT.mer){if(big&&sp[1]<WORLD.h*.56)sc+=3000;if(B.l<toScreen([.40*WORLD.w,0])[0])sc+=2e5;}else if(big!==deep)sc+=3000;}
@@ -1046,8 +1075,8 @@ function baseAsz(){const sz={s:.065,m:.085,l:.115}[G.size]||.085;return Math.max
 function fitLayout(){const b=baseAsz();let bk=1,bo=9;for(const k of [1,.92,.85,.78,.72,.66]){document.documentElement.style.setProperty("--asz",Math.round(b*k)+"px");let o=9;for(let t=0;t<3;t++){relayout();o=crowdOvl();if(o<.1)break;}if(o<bo-.02){bo=o;bk=k;}if(o<.1)break;}if(crowdOvl()>bo+.02){document.documentElement.style.setProperty("--asz",Math.round(b*bk)+"px");relayout();}}
 function repositionAnimals(){document.documentElement.style.setProperty("--asz",Math.round(baseAsz())+"px");relayout();for(let k=present.length-1;k>0;k--){const p=present[k];if(present.some(q=>q!==p&&q.box&&p.box&&ovl(p.box,q.box)>0)){p.el.remove();present.splice(k,1);}}updateCount();present.forEach(p=>{p.el.style.transition="none";placeEl(p);requestAnimationFrame(()=>p.el.style.transition="");});}
 let fullShown=false;
-function arrive(){
-  const list=animalsOf(G.theme);const away=list.filter(a=>!present.some(p=>p.a===a));if(!away.length)return;
+function arrive(pref,quiet){
+  const list=animalsOf(G.theme);let away=list.filter(a=>!present.some(p=>p.a===a));if(pref&&pref.n){away=away.filter(a=>a===pref);}if(!away.length)return;
   let a=null,c=null;for(const q of away){const t=choosePlace(q,q.z,present);if(t.ov<=0&&t.sc<4e5){a=q;c=t;break;}}
   if(!a){fullShown=true;return;}
   const z=c.z,spot=c.spot;const [x,y]=toScreen([spotList(z)[spot][0]+c.dx,spotList(z)[spot][1]]);
@@ -1058,8 +1087,8 @@ function arrive(){
   $("#animals").appendChild(el);const p={a,el,spot,z,dx:c.dx};p.box=boxOf(a,z,spotList(z)[spot],c.dx);present.push(p);
   requestAnimationFrame(()=>requestAnimationFrame(()=>placeEl(p)));
   setTimeout(()=>{el.classList.add("new");fxBurst(p,["✨","⭐","✨","💛","✨","⭐"]);setTimeout(()=>el.classList.remove("new"),1200);},1900);
-  chime();updateCount();
-  if(present.length===list.length)toast("Tous les amis sont venus ! 🌟");
+  if(!quiet)chime();updateCount();
+  if(!quiet&&present.length===list.length)toast("Tous les amis sont venus ! 🌟");
 }
 function fxBurst(p,em){const B=p.box;if(!B)return;const cx=(B.l+B.r)/2,cy=(B.t+B.b)/2,f=$("#animals");em.forEach((e,i)=>{const d=document.createElement("span");d.className="burst";d.textContent=e;const a=i/em.length*Math.PI*2,r=40+Math.max(B.r-B.l,40)*.5;d.style.left=cx+"px";d.style.top=cy+"px";d.style.setProperty("--dx",(Math.cos(a)*r).toFixed(0)+"px");d.style.setProperty("--dy",(Math.sin(a)*r).toFixed(0)+"px");f.appendChild(d);setTimeout(()=>d.remove(),1400);});}
 function flee(all){fullShown=false;
@@ -1075,8 +1104,10 @@ function clearAnimals(){present.splice(0).forEach(p=>p.el.remove());updateCount(
 /* ================= BOUCLE ================= */
 let last=performance.now(),smooth=0;
 function curThr(){return (FULL&&G.voice>=0)?G.voiceThr[G.voice]:G.thr;}
-function loop(t){
-  const dt=Math.min(.25,(t-last)/1000);last=t;
+function loop(t){step(t);requestAnimationFrame(loop);}
+let lastStep=0;
+function step(t){lastStep=performance.now();
+  const dt=Math.min(document.hidden||pipWin?1.2:.25,Math.max(0,(t-last)/1000));last=t;
   const recre=FULL&&G.voice===4;
   if(!G.manual&&running&&micAlive()&&!paused&&!breathing&&!recre){
     smooth=smooth*.85+readLevel()*.15;const lv=smooth,thr=curThr();
@@ -1091,8 +1122,7 @@ function loop(t){
     if(timer.run){if(st!=="loud")timer.calm+=dt;}
     $("#calmClock").textContent="calme : "+fmt(sessionCalm);
   }else if(recre){$("#state").textContent="📣 Voix de récré : pause";$("#meterFill").style.width="0";}
-  tickTimer(dt);
-  requestAnimationFrame(loop);
+  tickTimer(dt);pipUpdate();
 }
 function setMark(){$("#meterMark").style.left="calc("+Math.min(99,curThr())+"% - 2px)";}
 
@@ -1103,7 +1133,7 @@ function drawTimer(){$("#timerTime").textContent=fmt(timer.left);const f=timer.t
   $("#sandTop").setAttribute("y",6+32*(1-f));$("#sandTop").setAttribute("height",32*f);
   $("#sandBot").setAttribute("y",70-32*(1-f));$("#sandBot").setAttribute("height",32*(1-f));$("#tPlay").textContent=timer.run?"⏸":"▶";}
 function tickTimer(dt){if(!timer.run||paused||breathing)return;timer.left-=dt;if(timer.left<=0){timer.left=0;timer.run=false;drawTimer();endTimer();}else drawTimer();}
-function setTimer(min){timer.total=timer.left=min*60;timer.run=true;timer.calm=0;$("#timerBox").classList.add("on");drawTimer();updateGoal();}
+function setTimer(min){timer.total=timer.left=min*60;timer.run=true;timer.calm=0;$("#timerBox").classList.add("on");drawTimer();updateGoal();try{layoutTop();}catch(e){}}
 function goalActive(){return FULL&&G.goalOn&&$("#timerBox").classList.contains("on");}
 function updateGoal(){const b=$("#goalBox");if(goalActive()){b.classList.add("on");const n=present.length;b.textContent=(n>=G.goal?"🎯 Défi réussi ! ":"🎯 Défi : ")+Math.min(n,G.goal)+" / "+G.goal+" amis";}else b.classList.remove("on");}
 function endTimer(){
@@ -1254,7 +1284,7 @@ async function calibrate(b,label){if(!(await startMic()))return;b.disabled=true;
     if(performance.now()-t0>5000){clearInterval(iv);const base=sum/n,old=G.sens||5;
       const ns=Math.max(1,Math.min(10,old+Math.round((24-base)/5)));setSens(ns);const adj=base+(ns-old)*5,adjMx=mx+(ns-old)*5;
       if(!(FULL&&G.voice>=0)){G.thr=Math.round(Math.min(85,Math.max(30,Math.max(adj+22,adjMx+8))));$("#sThr").value=G.thr;}
-      save();setMark();b.disabled=false;b.textContent=label;toast("C'est réglé pour cette pièce : sensibilité "+G.sens+"/10"+(FULL&&G.voice>=0?".":", limite "+G.thr+"."),4000);}},100);}
+      save();setMark();b.disabled=false;b.innerHTML=label;toast("C'est réglé pour cette pièce : sensibilité "+G.sens+"/10"+(FULL&&G.voice>=0?".":", limite "+G.thr+"."),4000);}},100);}
 
 /* ================= PANNEAUX ================= */
 function open(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===id));}
@@ -1269,7 +1299,7 @@ function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode
   .forEach(([s,k])=>$(s).querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(G[k])===b.dataset.v)));
   $("#places").querySelectorAll("button").forEach(b=>b.classList.toggle("on",G.place===b.dataset.p));
   document.body.classList.toggle("names",!!G.names);document.body.classList.toggle("locked",!!(FULL&&G.lock));}
-chipGroup("#fleeMode","flee");chipGroup("#manualMode","manual",1,()=>{applyManual();if(G.manual)session=true;else if(session)startMic(true);});chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#calmModeC","calmMode");chipGroup("#drawnMode","drawn",1,()=>{refreshTags();repositionAnimals();renderSettings();});chipGroup("#soundMode","sound",1);
+chipGroup("#fleeMode","flee");chipGroup("#manualMode","manual",1,()=>{if(G.manual)localStorage.setItem("chu_micOff","1");else localStorage.removeItem("chu_micOff");applyManual();if(G.manual)session=true;else if(session)startMic(true,true);});chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#calmModeC","calmMode");chipGroup("#drawnMode","drawn",1,()=>{refreshTags();repositionAnimals();renderSettings();});chipGroup("#soundMode","sound",1);
 chipGroup("#sizeMode","size",0,repositionAnimals);chipGroup("#goalMode","goalOn",1,updateGoal);
 $("#lockMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!FULL)return needFull();G.lock=+b.dataset.v;save();paintChips();});
 $("#places").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.place=b.dataset.p;G.thr=PLACES[G.place].thr;G.delay=PLACES[G.place].delay;save();paintChips();setMark();});
@@ -1278,7 +1308,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     const P=PAINT[k],A=animalsOf(k).filter(a=>imgOf(a)).slice(0,3);b.innerHTML=(P?`<span class="tpic" style="background-image:url(${P.src})">${A.map(a=>`<img src="${imgOf(a)}" alt="">`).join("")}</span>`:`<span class="ti">${T.icon}</span>`)+`<b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
-function setTheme(k){if(session&&!micAlive())startMic(true);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
+function setTheme(k){if(session&&!micAlive())wakeMic(false);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
@@ -1286,7 +1316,7 @@ function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.lengt
 function switchGroup(i){DB.cur=i;G=DB.groups[i];save();applyManual&&applyManual();clearAnimals();sessionCalm=0;drawScene();refreshAll();}
 function refreshAll(){paintChips();setMark();themeCards($("#homeThemes"));themeCards($("#setThemes"));updateVoiceBadge();$("#gName").textContent=FULL?"👥 "+G.name:"";updateGoal();}
 
-function applyManual(){document.body.classList.toggle("manual",!!G.manual);if(G.manual){$("#state").textContent="✋ Sans micro";$("#micWake").classList.remove("on");}}
+function applyManual(){document.body.classList.toggle("manual",!!G.manual);try{$("#bMic").textContent=G.manual?"🔇":"🎤";$("#bMic").classList.toggle("off",!!G.manual);}catch(e){}if(G.manual){try{if(micStream)micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;an=null;running=false;}if(G.manual){$("#state").textContent="✋ Sans micro";$("#micWake").classList.remove("on");}}
 $("#bStartManual").onclick=()=>{G.manual=1;save();session=true;close("pHome");applyManual();repositionAnimals();paintChips();toast("Touchez « Un ami arrive » (sur ordinateur : flèche →)",3500);requestWake();};
 $("#mArrive").onclick=()=>{arrive();};$("#mFlee").onclick=()=>{flee(false);};
 document.addEventListener("keydown",e=>{if(!G.manual||document.querySelector(".panel.on")||$("#breath").classList.contains("on")||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||""))return;if(e.key==="ArrowRight"||e.key==="ArrowUp"){arrive();e.preventDefault();}else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){flee(false);e.preventDefault();}});
@@ -1401,8 +1431,10 @@ $("#editTheme").onchange=e=>{editTheme=e.target.value;renderSettings();};
 $("#bResetPresets").onclick=()=>{G.presets=[1,3,5,10,15];save();renderSettings();toast("Durées de départ remises.");};
 $("#bAddPreset").onclick=()=>{const m=Math.round(+$("#newPreset").value);if(m>=1&&m<=120&&!G.presets.includes(m)){G.presets.push(m);save();renderSettings();$("#newPreset").value="";}};
 function renderPresets(){const c=$("#presetChoices");c.innerHTML="";G.presets.slice().sort((a,b)=>a-b).forEach(m=>{const b=document.createElement("button");b.className="btn";b.textContent=m+" min";b.onclick=()=>{close("pTimer");setTimer(m);};c.appendChild(b);});}
-$("#bCalib").onclick=()=>calibrate($("#bCalib"),"🎧 Réglage automatique (5 s)");
-$("#sAuto").onclick=()=>calibrate($("#sAuto"),"🎧 Réglage auto");
+function autoAsk(b,label){if(localStorage.getItem("chu_autoHelp")){calibrate(b,label);return;}const h=$("#autoHelp");h.classList.add("on");
+  $("#autoGo").onclick=()=>{h.classList.remove("on");localStorage.setItem("chu_autoHelp","1");calibrate(b,label);};$("#autoNo").onclick=()=>h.classList.remove("on");}
+$("#bCalib").onclick=()=>autoAsk($("#bCalib"),"🎧 Écouter la pièce (5 s)");
+$("#sAuto").onclick=()=>autoAsk($("#sAuto"),'🎧 Écouter la pièce<small>5 s de silence</small>');
 
 /* groupes */
 function renderGroups(){const box=$("#groupList");box.innerHTML="";
@@ -1439,15 +1471,59 @@ function renderAlbum(){const A=$("#album");A.innerHTML="";STICKERS.forEach(s=>{c
 
 /* écran allumé, redimensionnement */
 let wl=null;async function requestWake(){try{if("wakeLock" in navigator)wl=await navigator.wakeLock.request("screen");}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session){requestWake();unlockAudio();setTimeout(()=>{if(!micAlive())startMic(true);},400);}});
-addEventListener("pageshow",()=>{if(session)setTimeout(()=>{if(!micAlive())startMic(true);},400);});
-setInterval(()=>{if(session&&!G.manual&&!paused&&!breathing&&document.visibilityState==="visible"&&!micAlive()&&Date.now()-lastRestart>6000)startMic(true);showMicState();},1000);
-$("#micWake").onclick=async()=>{unlockAudio();const ok=await startMic(true);toast(ok&&micAlive()?"🎤 Le micro écoute à nouveau.":(micErr==="NotAllowedError"?"🎤 Le micro est refusé : autorisez-le dans Réglages › Safari › Micro, puis rouvrez l'appli.":"🎤 Toujours rien : fermez complètement l'appli et rouvrez-la."),5000);};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session){requestWake();unlockAudio();setTimeout(()=>{if(!micAlive())wakeMic(false);},400);}});
+addEventListener("pageshow",()=>{if(session)setTimeout(()=>{if(!micAlive())wakeMic(false);},400);});
+setInterval(()=>{showMicState();},1000);
+$("#micWake").onclick=async()=>{if(wakeTaps>=2&&micErr!=="NotAllowedError"){try{savePresent();sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();return;}
+  wakeTaps++;clearTimeout(wakeT);wakeT=null;const b=$("#micWake");b.textContent="🎤 Je réveille le micro…";
+  await wakeMic(true);await new Promise(r=>setTimeout(r,500));
+  if(micAlive()){wakeTaps=0;wakeTries=0;toast("🎤 Le micro écoute à nouveau.",3000);}else if(micErr==="NotAllowedError")toast("🎤 Le micro est refusé : autorisez-le dans Réglages › Safari › Micro, puis rouvrez l'appli.",6000);
+  showMicState();};
+/* Après un rechargement de secours : on revient directement au jardin, un toucher relance le micro */
+try{if(sessionStorage.getItem("chu_resume")){sessionStorage.removeItem("chu_resume");if(!G.manual){session=true;close("pHome");wakeTries=99;setTimeout(showMicState,300);}}}catch(e){}
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawScene,150);});
 
 if(FULL){$("#fullCta").textContent="✅ Vous avez la version complète. Merci pour votre confiance !";}
 else if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a");a.href=FULL_URL;a.className="btn gold";a.textContent="Obtenir la version complète";a.style.textDecoration="none";$("#fullCta").appendChild(a);}
+try{if(!localStorage.getItem("chu_breath0")){localStorage.setItem("chu_breath0","1");(DB.groups||[]).forEach(g=>g.breath=0);G.breath=0;save();}}catch(e){}
 drawScene();refreshAll();renderHomeGroups();updateCount();setSens(G.sens||5);paintChips();applyManual();requestAnimationFrame(loop);
+/* L'appli continue quand la fenêtre est cachée ou réduite : un minuteur dans un « worker » relance le calcul (requestAnimationFrame s'arrête). */
+try{const tw=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),250)"],{type:"text/javascript"})));tw.onmessage=()=>{const n=performance.now();if(n-lastStep>500)step(n);};}catch(e){setInterval(()=>{const n=performance.now();if(n-lastStep>500)step(n);},250);}
+/* Retrouver les animaux déjà arrivés quand on rouvre l'appli (moins de 3 h après, même décor). */
+function savePresent(){try{localStorage.setItem("chu_present",JSON.stringify({t:Date.now(),th:G.theme,n:present.map(p=>p.a.n)}));}catch(e){}}
+setInterval(savePresent,3000);addEventListener("pagehide",savePresent);document.addEventListener("visibilitychange",()=>{if(document.hidden)savePresent();});
+(()=>{try{const o=JSON.parse(localStorage.getItem("chu_present")||"null");if(!o||o.th!==G.theme||Date.now()-o.t>3*3600e3||!o.n.length)return;
+  const list=animalsOf(G.theme);o.n.forEach((nm,k)=>{const a=list.find(x=>x.n===nm);if(a)setTimeout(()=>arrive(a,true),300+k*120);});}catch(e){}})();
+$("#bMic").onclick=async()=>{if(!G.manual){G.manual=1;localStorage.setItem("chu_micOff","1");save();session=true;applyManual();paintChips();toast("🔇 Micro coupé : l'appli n'écoute plus et ne demandera plus le micro. Faites venir les amis avec « Un ami arrive ». Touchez 🔇 pour le rallumer.",6000);}
+  else{G.manual=0;localStorage.removeItem("chu_micOff");save();session=true;applyManual();paintChips();const ok=await startMic(true,true);toast(ok?"🎤 Le micro écoute à nouveau.":"🎤 Le micro n'a pas répondu : touchez encore 🎤.",3500);}};
+/* Le défi et le minuteur se placent SOUS le panneau du haut (plus rien ne se cache). Le minuteur se déplace au doigt ou à la souris ; sa place est gardée. */
+function layoutTop(){try{const tb=$("#top").getBoundingClientRect().bottom+8;const g=$("#goalBox");g.style.top=tb+"px";
+  const t=$("#timerBox");const pos=JSON.parse(localStorage.getItem("chu_tpos")||"null");
+  if(pos){const w=t.offsetWidth||130,h=t.offsetHeight||160;t.style.right="auto";t.style.left=Math.max(4,Math.min(innerWidth-w-4,pos.x*innerWidth))+"px";t.style.top=Math.max(4,Math.min(innerHeight-h-4,pos.y*innerHeight))+"px";}
+  else{t.style.left="auto";t.style.right="10px";t.style.top=tb+"px";}}catch(e){}}
+addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
+(()=>{const t=$("#timerBox");let d=null;
+  t.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=t.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};t.setPointerCapture(e.pointerId);t.classList.add("drag");e.preventDefault();});
+  t.addEventListener("pointermove",e=>{if(!d)return;const w=t.offsetWidth,h=t.offsetHeight;t.style.right="auto";t.style.left=Math.max(4,Math.min(innerWidth-w-4,e.clientX-d.dx))+"px";t.style.top=Math.max(4,Math.min(innerHeight-h-4,e.clientY-d.dy))+"px";});
+  const up=()=>{if(!d)return;d=null;t.classList.remove("drag");localStorage.setItem("chu_tpos",JSON.stringify({x:parseFloat(t.style.left)/innerWidth,y:parseFloat(t.style.top)/innerHeight}));};
+  t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
+/* Petite fenêtre toujours au premier plan (ordinateur, Chrome et Edge) */
+let pipWin=null,pipT=0;
+if("documentPictureInPicture" in window&&!matchMedia("(pointer:coarse)").matches)document.body.classList.add("canpip");
+$("#pipBtn").onclick=async()=>{if(pipWin){pipWin.close();return;}
+  try{if(session&&!micAlive())wakeMic(false);pipWin=await documentPictureInPicture.requestWindow({width:380,height:250});}catch(e){toast("Petite fenêtre impossible ici : mettez l'appli d'un côté de l'écran (touche Windows + flèche).",6000);return;}
+  const d=pipWin.document;d.title="Le jardin des chuchotis";
+  d.body.innerHTML=`<style>body{margin:0;font:700 15px system-ui,sans-serif;color:#1f4a52;background:linear-gradient(#eef8f6,#dff1ec);height:100vh;display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box}
+  #ps{font-size:17px}#pm{height:16px;border-radius:9px;background:#dfe9e7;position:relative;overflow:hidden}#pf{height:100%;width:0;border-radius:9px;background:#3fae6a;transition:width .2s}#pk{position:absolute;top:0;bottom:0;width:4px;background:#1f4a52}
+  #pc{font-size:14px;color:#4d6d72}#pa{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;flex:1;overflow:hidden}#pa img{height:46px}#pa span{font-size:34px}
+  body.loud{background:linear-gradient(#ffe9e4,#ffd7cf)}</style>
+  <div id="ps">🤫</div><div id="pm"><div id="pf"></div><div id="pk"></div></div><div id="pc"></div><div id="pa"></div>`;
+  pipWin.addEventListener("pagehide",()=>{pipWin=null;});pipUpdate(true);};
+function pipUpdate(force){if(!pipWin)return;const n=performance.now();if(!force&&n-pipT<250)return;pipT=n;const d=pipWin.document;
+  try{d.getElementById("ps").textContent=$("#state").textContent;const f=d.getElementById("pf");f.style.width=$("#meterFill").style.width||"0";f.style.background=$("#meterFill").style.background||"#3fae6a";
+  d.getElementById("pk").style.left=$("#meterMark").style.left||(curThr()+"%");d.getElementById("pc").textContent=$("#count").textContent+"  ·  "+$("#calmClock").textContent;
+  d.body.classList.toggle("loud",/Trop fort/.test($("#state").textContent));
+  const key=present.map(p=>p.a.n).join("|");const pa=d.getElementById("pa");if(pa.dataset.k!==key){pa.dataset.k=key;pa.innerHTML=present.map(p=>{const u=imgOf(p.a);return u?`<img src="${new URL(u,location.href).href}" alt="${p.a.n}" title="${p.a.n}">`:`<span title="${p.a.n}">${p.a.e||"🐾"}</span>`;}).join("");}}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
