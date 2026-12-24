@@ -1290,8 +1290,11 @@ function calmAnim(c,oi,ph,st){cancelAnimationFrame(animRaf);const F=$("#calmAnim
   if(im.complete&&im.naturalWidth)requestAnimationFrame(go);else im.addEventListener("load",go,{once:true});}
 /* Brume : monte quand c'est trop fort, se lève doucement au calme */
 let mistV=0,mistTheme="";const prints=[];
+let mistLoud=0;
 function mistTick(st,dt){if(!G.mist){if(mistV){mistV=0;$("#mist").style.opacity=0;clearPrints();}return;}
-  if(st==="loud")mistV=Math.min(1,mistV+dt*.45);else if(st==="calm")mistV=Math.max(0,mistV-dt*.12);
+  /* les animaux partent d'abord ; la brume ne vient qu'ensuite, si le bruit continue */
+  if(st==="loud")mistLoud+=dt;else mistLoud=Math.max(0,mistLoud-dt*2);
+  if(st==="loud"&&(present.length===0||mistLoud>(G.grace||2)+5))mistV=Math.min(1,mistV+dt*.45);else if(st==="calm")mistV=Math.max(0,mistV-dt*.12);
   const m=$("#mist");if(mistTheme!==G.theme){mistTheme=G.theme;m.className="t-"+G.theme;const fx=m.querySelector(".fx");const n=/banquise|montagne|sousmer|savane|ferme/.test(G.theme)?(G.theme==="sousmer"?22:34):0;
     fx.innerHTML=Array.from({length:n},()=>{const z=(G.theme==="sousmer"?6+Math.random()*12:3+Math.random()*5).toFixed(1);return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*15).toFixed(1)}s"></i>`;}).join("");}
   m.style.opacity=(mistV*.88).toFixed(3);
@@ -1704,7 +1707,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v24";
+const APP_V="chuchotis-v25";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
