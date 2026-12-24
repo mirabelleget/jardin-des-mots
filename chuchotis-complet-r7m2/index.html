@@ -1067,7 +1067,8 @@ function showMicState(){const dead=!G.manual&&session&&!paused&&!breathing&&docu
   if(dead){try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(e){}$("#state").textContent=micErr==="NotAllowedError"?"🎤 Micro refusé":wakeT||wakeBusy?"🎤 Le micro revient…":"🎤 Touchez l'écran : le micro repart";$("#meterFill").style.width="0";}
 }
 /* L'iPhone met parfois quelques secondes à rendre le micro : on réessaie tout seul (8 fois, toutes les 1,5 s) */
-function autoWake(){wakeT=setTimeout(async()=>{wakeTries++;await wakeMic(false);wakeT=null;if(micAlive()){wakeTries=0;wakeTaps=0;}showMicState();},1500);}
+const DESK=!matchMedia("(pointer:coarse)").matches;
+function autoWake(){wakeT=setTimeout(async()=>{wakeTries++;await wakeMic(DESK&&micErr!=="NotAllowedError");wakeT=null;if(micAlive()){wakeTries=0;wakeTaps=0;}showMicState();},1500);}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wakeTries=0;}});
 // tout toucher de l'écran relance le micro si besoin (iPhone : seulement possible pendant un toucher)
 document.addEventListener("pointerdown",e=>{if(!session||G.manual)return;unlockAudio();if(!micAlive()&&e.target.id!=="micWake"&&e.target.closest("#bMic")===null)wakeMic(!wakeBusy&&(wakeTries>=2||micErr==="NotAllowedError"));},true);
@@ -1667,6 +1668,8 @@ let wl=null;async function requestWake(){try{if("wakeLock" in navigator)wl=await
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session){requestWake();unlockAudio();setTimeout(()=>{if(!micAlive())wakeMic(false);},400);}});
 addEventListener("pageshow",()=>{if(session)setTimeout(()=>{if(!micAlive())wakeMic(false);},400);});
 setInterval(()=>{showMicState();},1000);
+/* Ordinateur : si une autre appli (dictée, visio) a pris le micro, on le reprend tout seul, même quand la fenêtre est derrière */
+setInterval(()=>{if(DESK&&session&&!G.manual&&!paused&&!breathing&&!micAlive()&&!wakeBusy&&micErr!=="NotAllowedError")wakeMic(true);},6000);
 $("#micWake").onclick=async()=>{if(wakeTaps>=2&&micErr!=="NotAllowedError"){try{savePresent();sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();return;}
   wakeTaps++;clearTimeout(wakeT);wakeT=null;const b=$("#micWake");b.textContent="🎤 Je réveille le micro…";
   await wakeMic(true);await new Promise(r=>setTimeout(r,500));
@@ -1707,7 +1710,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v25";
+const APP_V="chuchotis-v26";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
