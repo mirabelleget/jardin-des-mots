@@ -7,7 +7,7 @@ main{max-width:760px;margin:0 auto;padding:18px 14px 60px}h1{font-size:24px;marg
 .card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(0,40,50,.08);padding:16px;margin:0 0 14px}
 input,select{font:inherit;padding:10px 12px;border:2px solid #cfe6e0;border-radius:12px;box-sizing:border-box}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input{flex:1;min-width:160px}
-button{font:700 15px inherit;font-family:inherit;border:0;border-radius:99px;padding:10px 16px;cursor:pointer;background:#1f7a6a;color:#fff}
+button{font:700 15px/1.2 inherit;font-family:inherit;border:0;border-radius:99px;padding:10px 16px;cursor:pointer;background:#1f7a6a;color:#fff}
 button.soft{background:#e3f4ef;color:#1f6b5c}button.warn{background:#fde8e1;color:#a8431f}button:disabled{opacity:.5}
 .hint{color:#5d7c80;font-size:14px;margin:4px 0}.msg{min-height:20px;font-weight:700}
 .code{border:2px solid #e6f1ee;border-radius:16px;padding:12px;margin:10px 0}.code b.c{font-size:18px;letter-spacing:.5px}
@@ -55,7 +55,7 @@ const $=s=>document.querySelector(s);let tok=null,tokT=0;
 const ERR={EMAIL_EXISTS:"Cet accès existe déjà : touchez « Me connecter ».",INVALID_LOGIN_CREDENTIALS:"Adresse ou mot de passe incorrect.",INVALID_PASSWORD:"Mot de passe incorrect.",EMAIL_NOT_FOUND:"Aucun accès avec cette adresse : touchez « Créer mon accès ».",OPERATION_NOT_ALLOWED:"La connexion par e-mail n'est pas encore activée dans Firebase (étape 1 du mode d'emploi).",WEAK_PASSWORD:"Mot de passe trop court : 6 caractères au moins.",TOO_MANY_ATTEMPTS_TRY_LATER:"Trop d'essais : attendez quelques minutes."};
 async function it(path,body){const r=await fetch(IT+path+"?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok){const c=(j.error&&j.error.message||"").split(" ")[0];throw new Error(ERR[c]||("Erreur : "+c));}return j;}
 async function refresh(){const rt=localStorage.getItem("cod_rt");if(!rt)return false;const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(rt)});if(!r.ok){localStorage.removeItem("cod_rt");return false;}const j=await r.json();tok=j.id_token;tokT=Date.now();localStorage.setItem("cod_rt",j.refresh_token);return true;}
-async function T(){if(!tok||Date.now()-tokT>50*60e3)await refresh();return tok;}
+async function T(){if(!tok||Date.now()-tokT>50*60e3){if(!await refresh()){tok=null;$("#cApp").style.display="none";$("#cLogin").style.display="";$("#mLogin").textContent="Votre connexion a expiré : reconnectez-vous.";throw new Error("Reconnectez-vous.");}}return tok;}
 async function fs(method,path,body){const r=await fetch(FS+path,{method,headers:{"Authorization":"Bearer "+await T(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(!r.ok){const j=await r.json().catch(()=>({}));const m=(j.error&&j.error.status)||r.status;throw new Error(m==="PERMISSION_DENIED"?"Accès refusé : vérifiez que votre adresse est confirmée (lien reçu par e-mail) et que les règles Firebase sont publiées.":"Erreur Firebase : "+m);}return r.status===200?r.json():{};}
 function sess(j){tok=j.idToken;tokT=Date.now();localStorage.setItem("cod_rt",j.refreshToken);}
 $("#bUp").onclick=async()=>{const m=$("#mLogin");try{const j=await it("signUp",{email:$("#em").value.trim(),password:$("#pw").value,returnSecureToken:true});sess(j);await it("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:j.idToken});m.textContent="✅ Accès créé. Ouvrez l'e-mail de confirmation reçu (regardez aussi les spams), touchez le lien, puis revenez ici et touchez « Me connecter ».";}catch(e){m.textContent=e.message;}};
@@ -77,7 +77,7 @@ Pour commencer :
 2. Votre code est : ${code}
 3. Autorisez le micro quand le navigateur le demande.
 
-Votre essai dure ${days===21?"3 semaines":days===14?"2 semaines":"4 semaines"} à partir de la première ouverture, sur ${max} appareil${max>1?"s":""} au maximum.
+Votre essai dure ${days%7===0?(days/7)+(days===7?" semaine":" semaines"):days+" jours"} à partir de la première ouverture, sur ${max} appareil${max>1?"s":""} au maximum.
 
 Ce qui m'aiderait beaucoup à la fin : est-ce que le micro a bien marché dans votre classe ? L'affichage au tableau était-il assez grand ? Les enfants ont-ils aimé ? Le réseau de l'école a-t-il bloqué quelque chose ?
 
@@ -103,6 +103,7 @@ async function load(){const L=$("#list");try{const j=await fs("GET","?pageSize=3
     el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;try{
       if(a==="mail"){$("#mailTxt").value=mail(code,str(f.nom),days,max);$("#cMail").style.display="";$("#cMail").scrollIntoView({behavior:"smooth"});return;}
       if(a==="ren"){const n=prompt("Nom de la personne :",str(f.nom));if(!n||!n.trim())return;await fs("PATCH","/"+code+"?updateMask.fieldPaths=nom",{fields:{nom:{stringValue:n.trim().slice(0,80)}}});}
+      if(a==="free"){if(!confirm("Libérer les appareils ?\n\nLa personne pourra activer son code sur un nouvel appareil. Attention : un ancien appareil encore ouvert reprendra une place à sa prochaine vérification. Demandez-lui de ne plus l'utiliser."))return;}
       if(a==="free")await fs("PATCH","/"+code+"?updateMask.fieldPaths=devs",{fields:{devs:{mapValue:{fields:{}}}}});
       if(a==="plus")await fs("PATCH","/"+code+"?updateMask.fieldPaths=days",{fields:{days:{integerValue:String(days+7)}}});
       if(a==="dev")await fs("PATCH","/"+code+"?updateMask.fieldPaths=max",{fields:{max:{integerValue:String(max+1)}}});
