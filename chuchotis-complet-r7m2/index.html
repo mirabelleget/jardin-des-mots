@@ -1489,8 +1489,11 @@ function themeCards(box,onPick){box.innerHTML="";
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
 $("#bRew").onclick=()=>{rewTab=null;kidTab("r");renderKids();renderIdeas();open("pKids");};
 $("#bScene").onclick=()=>{themeCards($("#quickThemes"),()=>close("pScene"));open("pScene");};
+/* Réduire/agrandir le cadre : les animaux restent où ils sont ; seuls ceux que le cadre recouvre se déplacent. */
+function keepAnimalsTop(){const t=$("#meterBox").getBoundingClientRect(),tb={l:t.left,r:t.right,t:t.top,b:t.bottom},keep=present.filter(p=>!(p.box&&ovl(p.box,tb)>0)),move=present.filter(p=>!keep.includes(p));
+  move.forEach(p=>{const c=choosePlace(p.a,p.a.z,keep);p.spot=c.spot;p.dx=c.dx;p.z=c.z;const L=spotList(p.z);p.box=boxOf(p.a,p.z,L[p.spot]||L[0],p.dx);keep.push(p);placeEl(p);});}
 function paintTopMin(){document.body.classList.toggle("topmin",!!G.topMin);const b=$("#bTopMin");b.textContent=G.topMin?"▾":"▴";b.title=G.topMin?"Agrandir le cadre":"Réduire le cadre";}
-$("#bTopMin").onclick=e=>{e.stopPropagation();G.topMin=G.topMin?0:1;save();paintTopMin();try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(_){}try{repositionAnimals();}catch(_){}};
+$("#bTopMin").onclick=e=>{e.stopPropagation();G.topMin=G.topMin?0:1;save();paintTopMin();try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(_){}try{keepAnimalsTop();}catch(_){}};
 paintTopMin();
 function paintMode(){document.body.classList.toggle("simple",!!G.simple);document.querySelectorAll(".modeC .chip").forEach(b=>b.classList.toggle("on",+b.dataset.m===(G.simple?1:0)));}
 document.querySelectorAll(".modeC .chip").forEach(b=>b.onclick=()=>{G.simple=+b.dataset.m;save();paintMode();toast(G.simple?"🌱 Mode simple : juste les animaux qui viennent au calme.":"🌳 Mode complet : se calmer, récompenses, la classe…",3000);});
@@ -1701,7 +1704,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v23";
+const APP_V="chuchotis-v24";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
