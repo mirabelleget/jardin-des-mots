@@ -1720,7 +1720,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v29";
+const APP_V="chuchotis-v30";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
@@ -1780,30 +1780,43 @@ const g=document.getElementById("gate"),msg=document.getElementById("gMsg"),inp=
 let dev=localStorage.getItem("chu_dev");if(!dev){dev=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");localStorage.setItem("chu_dev",dev);}
 const lic=()=>{try{return JSON.parse(localStorage.getItem("chu_lic")||"null");}catch(e){return null;}};
 const num=f=>f?+(f.integerValue??f.doubleValue??0):0;
+let skew=0;const now=()=>Date.now()+skew;
 function show(m){msg.textContent=m;g.style.display="flex";document.body.classList.add("gated");}
 function hide(){g.style.display="none";document.body.classList.remove("gated");}
-function paintBadge(end){const d=Math.ceil((end-Date.now())/DAY);badge.style.display=d<=5?"":"none";badge.textContent=d<=1?"⏳ Dernier jour d'essai":"⏳ Essai : encore "+d+" jours";}
-async function fetchDoc(code){const r=await fetch(FS+encodeURIComponent(code)+"?key="+KEY,{cache:"no-store"});if(r.status===404||r.status===403)return null;if(!r.ok)throw new Error("net");return r.json();}
+function paintBadge(end){const d=Math.ceil((end-now())/DAY);badge.style.display=d<=5?"":"none";badge.textContent=d<=1?"⏳ Dernier jour d'essai":"⏳ Essai : encore "+d+" jours";}
+const ENDMSG=d=>"Votre essai"+(d?" de "+d+" jours":"")+" est terminé. Merci beaucoup d'avoir essayé Le jardin des chuchotis ! Votre avis compte : vous pouvez répondre à l'e-mail de Juliette.";
+async function fetchDoc(code){const r=await fetch(FS+encodeURIComponent(code)+"?key="+KEY,{cache:"no-store"});
+  const sd=Date.parse(r.headers.get("date")||"");if(sd)skew=sd-Date.now();
+  if(r.status===404||r.status===403)return null;if(!r.ok)throw new Error("net");return r.json();}
 function state(doc){const f=doc.fields||{},act=num(f.act),days=num(f.days)||21,max=num(f.max)||2,devs=(f.devs&&f.devs.mapValue&&f.devs.mapValue.fields)||{},off=!!(f.off&&f.off.booleanValue);
-  return {act,days,max,devs,off,end:act?act+days*DAY:0,nom:(f.nom&&f.nom.stringValue)||""};}
-async function activate(code,silent){code=code.trim().toUpperCase().replace(/\s+/g,"");if(!code){show("Écrivez d'abord votre code.");return false;}
-  let doc;try{doc=await fetchDoc(code);}catch(e){const L=lic();if(L&&L.code===code&&L.end>Date.now()){paintBadge(L.end);hide();return true;}show("Pas de connexion Internet : reconnectez-vous une première fois pour activer le code.");return false;}
-  if(!doc){localStorage.removeItem("chu_lic");show(silent?"Ce code n'est plus valable. Entrez un autre code :":"Ce code n'existe pas. Vérifiez-le (les lettres et les chiffres) et réessayez.");return false;}
-  const s=state(doc),now=Date.now();
-  if(s.off){localStorage.removeItem("chu_lic");show("Ce code a été arrêté. Contactez Juliette Rigaut si besoin.");return false;}
-  if(s.act&&now>s.end){localStorage.removeItem("chu_lic");show("Votre essai de "+s.days+" jours est terminé. Merci beaucoup d'avoir essayé Le jardin des chuchotis ! Votre avis compte : vous pouvez répondre à l'e-mail de Juliette.");return false;}
-  if(!s.devs[dev]){if(Object.keys(s.devs).length>=s.max){localStorage.removeItem("chu_lic");show("Ce code est déjà utilisé sur "+s.max+" appareils. Pour changer d'appareil, demandez à Juliette de libérer une place.");return false;}
-    const devs={};for(const k in s.devs)devs[k]=s.devs[k];devs[dev]={integerValue:String(now)};const fields={devs:{mapValue:{fields:devs}}};let mask="updateMask.fieldPaths=devs";
-    if(!s.act){fields.act={integerValue:String(now)};mask+="&updateMask.fieldPaths=act";s.act=now;s.end=now+s.days*DAY;}
+  return {act,days,max,devs,off,end:act?act+days*DAY:0};}
+async function activate(code,silent,retry){code=code.trim().toUpperCase().replace(/\s+/g,"");if(!code){show("Écrivez d'abord votre code.");return false;}
+  const L=lic(),mine=!!(L&&L.code===code),drop=()=>{if(mine)localStorage.removeItem("chu_lic");};
+  let doc;try{doc=await fetchDoc(code);}catch(e){
+    if(mine&&L.end>Date.now()){paintBadge(L.end);hide();return true;}
+    if(mine){show(ENDMSG(0));return false;}
+    show("Pas de connexion Internet : reconnectez-vous une première fois pour activer le code.");return false;}
+  if(!doc){drop();show(silent?"Ce code n'est plus valable. Entrez un autre code :":"Ce code n'existe pas. Vérifiez-le (les lettres et les chiffres) et réessayez.");return false;}
+  const s=state(doc),t=now();
+  if(s.off){drop();show("Ce code a été arrêté. Contactez Juliette Rigaut si besoin.");return false;}
+  if(s.act&&t>s.end){drop();show(ENDMSG(s.days));return false;}
+  let fresh=false;
+  if(!s.devs[dev]){if(Object.keys(s.devs).length>=s.max){drop();show("Ce code est déjà utilisé sur "+s.max+" appareils. Pour changer d'appareil, demandez à Juliette de libérer une place.");return false;}
+    const df={};df[dev]={integerValue:String(Math.round(t))};const fields={devs:{mapValue:{fields:df}}};let mask="updateMask.fieldPaths="+encodeURIComponent("devs.`"+dev+"`");
+    if(!s.act){fields.act={integerValue:String(Math.round(t))};mask+="&updateMask.fieldPaths=act";}
     const r=await fetch(FS+encodeURIComponent(code)+"?key="+KEY+"&"+mask,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields})});
-    if(!r.ok){show("L'activation n'a pas marché. Réessayez dans un instant.");return false;}}
-  localStorage.setItem("chu_lic",JSON.stringify({code,end:s.end,t:now}));paintBadge(s.end);hide();if(!silent)try{toast("✅ Code activé : bon essai ! Il reste "+Math.ceil((s.end-now)/DAY)+" jours.",4500);}catch(e){}return true;}
+    if(!r.ok){if(!retry)return activate(code,silent,true);show("L'activation n'a pas marché. Réessayez dans un instant.");return false;}
+    if(!s.act){s.act=t;s.end=t+s.days*DAY;}fresh=true;}
+  localStorage.setItem("chu_lic",JSON.stringify({code,end:s.end,t}));paintBadge(s.end);hide();
+  if(!silent&&(fresh||!mine))try{toast("✅ Code activé : bon essai ! Il reste "+Math.ceil((s.end-t)/DAY)+" jours.",4500);}catch(e){}
+  return true;}
 go.onclick=async()=>{go.disabled=true;go.textContent="Vérification…";await activate(inp.value,false);go.disabled=false;go.textContent="Commencer l'essai";};
 inp.addEventListener("keydown",e=>{if(e.key==="Enter")go.click();});
-const q=new URLSearchParams(location.search).get("code");
+const P=new URLSearchParams(location.search),q=P.get("code");
+if(q){P.delete("code");try{history.replaceState(null,"",location.pathname+(P.toString()?"?"+P:"")+location.hash);}catch(e){}}
 const L=lic();
-if(q){inp.value=q.toUpperCase();activate(q,false);}
-else if(L&&L.code){if(L.end>Date.now()){paintBadge(L.end);hide();}else show("Votre essai est terminé.");activate(L.code,true);}
+if(q){inp.value=q.toUpperCase();activate(q,false).then(ok=>{if(!ok){const M=lic();if(M&&M.code&&M.code!==q.trim().toUpperCase().replace(/\s+/g,"")&&M.end>Date.now())activate(M.code,true);}});}
+else if(L&&L.code){if(L.end>Date.now()){paintBadge(L.end);hide();}else show(ENDMSG(0));activate(L.code,true);}
 else show("Bienvenue ! Entrez le code d'essai que vous avez reçu par e-mail.");
 setInterval(()=>{const L=lic();if(L&&L.code)activate(L.code,true);else if(g.style.display!=="flex")show("Entrez votre code d'essai.");},6*3600e3);
 })();
