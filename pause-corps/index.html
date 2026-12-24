@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pause corps">
+<meta name="theme-color" content="#0e6b74">
+<meta name="description" content="Ma pause corps : 3 à 5 minutes pour redresser votre axe, respirer et vous faire du bien, selon votre humeur. Par Juliette Rigaut, psychomotricienne à Croissy-sur-Seine.">
+<title>Ma pause corps</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* « Ma pause corps » : accueil (choix selon l'humeur), note avant, lecteur guidé (voix + illustration + cercle de respiration), note après et message de fin. */
+:root{
+  --bg:#e3f5f3; --surface:#fff; --surface2:#f2fbfa; --ink:#1d3d44; --muted:#5b7a80;
+  --teal:#0e6b74; --teal-soft:#cfeeea; --rose:#f6d5dc; --rose-ink:#9b3d55; --line:#bfe2de;
+  --sun:#f4b400; --sun-soft:#fff3c4; --accent:#0e6b74;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f2427; --surface:#163236; --surface2:#1b3a3f; --ink:#e3f2f0; --muted:#9dbcbf; --teal:#6fd0d6; --teal-soft:#1f474c; --rose:#4a2a33; --rose-ink:#f3b8c6; --line:#24484c; --sun-soft:#3a3313; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f2427; --surface:#163236; --surface2:#1b3a3f; --ink:#e3f2f0; --muted:#9dbcbf; --teal:#6fd0d6; --teal-soft:#1f474c; --rose:#4a2a33; --rose-ink:#f3b8c6; --line:#24484c; --sun-soft:#3a3313; color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:hidden;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto;position:relative}
+.bubbles{position:absolute;top:-4px;left:-6px;width:80px;height:60px;pointer-events:none}
+.bubbles span{position:absolute;border-radius:50%;border:3px solid var(--rose-ink);opacity:.45}
+.bubbles span:nth-child(2){border-color:var(--teal)}
+h1{font:800 2.3rem/1.05 var(--display);color:var(--teal);margin:.1rem 0 .3rem}
+h2{font:800 1.45rem/1.15 var(--display);color:var(--teal);margin:0 0 .4rem}
+p{margin:0 0 .7rem}
+.eyebrow{font:800 .78rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--rose-ink);margin:0;padding-top:62px}
+.lede{color:var(--muted)}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{font:800 1.05rem var(--body);border:0;border-radius:999px;padding:14px 22px;cursor:pointer;background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.soft{background:var(--teal-soft);color:var(--teal)}
+.btn.ghost{background:transparent;color:var(--muted);padding:12px 14px}
+.btn.big{width:100%;font-size:1.2rem;padding:16px}
+.q{font:800 1.15rem var(--display);color:var(--ink);margin:18px 0 10px}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mood{background:var(--surface);border:0;border-radius:22px;padding:14px 12px 12px;text-align:left;cursor:pointer;box-shadow:0 0 0 2px var(--line);display:flex;flex-direction:column;gap:2px;min-height:118px}
+.mood:active{transform:scale(.98)}
+.mood .em{font-size:1.9rem;line-height:1}
+.mood b{font:800 1.15rem/1.15 var(--display);color:var(--c,var(--teal));margin-top:6px}
+.mood small{color:var(--muted);font-size:.88rem;line-height:1.25}
+.mood .min{margin-top:auto;font-size:.8rem;font-weight:800;color:var(--muted)}
+.card{background:var(--surface);border-radius:22px;padding:16px 18px;margin:16px 0;box-shadow:0 0 0 2px var(--line)}
+.card.rose{box-shadow:0 0 0 3px var(--rose)}
+details.card summary{font:800 1.1rem var(--display);color:var(--teal);cursor:pointer;list-style:none}
+details.card summary::after{content:" +";color:var(--rose-ink)}
+details[open].card summary::after{content:" –"}
+details.card ul{padding-left:1.1rem;margin:.6rem 0}
+details.card li{margin:.35rem 0}
+.ref{font-size:.82rem;color:var(--muted)}
+.sig{background:var(--surface);border-left:6px solid var(--teal);border-radius:12px;padding:12px 16px;margin-top:18px;font-size:.95rem}
+.safe{font-size:.86rem;color:var(--muted);margin-top:14px}
+.safe a{color:var(--rose-ink);font-weight:800}
+.stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stat{background:var(--teal-soft);color:var(--teal);border-radius:14px;padding:6px 12px;font-weight:800}
+.hist{list-style:none;padding:0;margin:.6rem 0 0;font-size:.92rem}
+.hist li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.hist .gain{font-weight:800;color:var(--teal)}
+/* Écran note */
+.scr{min-height:calc(100svh - 60px);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chipname{white-space:nowrap;font:800 .95rem var(--body);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 12px;box-shadow:0 0 0 2px var(--line)}
+.face{font-size:4.2rem;text-align:center;margin:18px 0 4px;line-height:1}
+.val{text-align:center;font:800 2rem var(--display);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:40px}
+.scale{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);font-weight:700}
+.grow{flex:1}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+/* Lecteur */
+.prog{display:flex;gap:5px;margin:6px 0 2px}
+.prog i{flex:1;height:6px;border-radius:4px;background:var(--line)}
+.prog i.done{background:var(--accent)}
+.prog i.now{background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+.stage{position:relative;width:min(70vw,280px,34svh);aspect-ratio:1;max-width:100%;margin:6px auto 0}
+.stage.long{width:min(60vw,230px,30svh)}
+.stage svg{width:100%;height:100%;display:block}
+.fig{stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .head{fill:#fff}
+.soft{fill:var(--teal-soft)}
+.stitle{font:800 1.4rem/1.15 var(--display);color:var(--accent);text-align:center;margin:12px 0 4px}
+.stext{text-align:center;font-size:1rem;line-height:1.45;color:var(--ink);margin:4px 2px 0}
+.count{text-align:center;font:800 1rem var(--body);color:var(--muted);min-height:1.5em}
+.ctrl{display:flex;gap:10px;justify-content:center;margin-top:4px;flex-wrap:wrap;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.ctrl .btn{padding:11px 16px}
+.ctrl .btn.ghost{padding:6px 10px;color:var(--accent)}
+.icon{width:20px;height:20px}
+/* Cercle de respiration */
+.breath{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ring{width:84%;aspect-ratio:1;transform:scale(.5);transition-property:transform;transition-timing-function:ease-in-out}
+.ring svg{width:100%;height:100%;overflow:visible}
+.blab{position:absolute;bottom:2%;left:0;right:0;text-align:center;font:800 1.35rem var(--display);color:var(--accent)}
+.halo{position:absolute;width:88%;aspect-ratio:1;border-radius:50%;border:3px dashed var(--accent);opacity:.35}
+/* Animations des illustrations */
+@keyframes grow{0%,100%{transform:scaleY(.96)}50%{transform:scaleY(1.04)}}
+@keyframes shake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes push{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes up{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes glow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@keyframes roots{0%,100%{opacity:.35}50%{opacity:1}}
+.a-grow{animation:grow 4s ease-in-out infinite;transform-origin:100px 172px}
+.a-shake{animation:shake .5s ease-in-out infinite}
+.a-sway{animation:sway 3s ease-in-out infinite;transform-origin:100px 172px}
+.a-push{animation:push 2.4s ease-in-out infinite}
+.a-pulse{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.a-up{animation:up 3s ease-in-out infinite}
+.a-blink{animation:blink 1.2s ease-in-out infinite}
+.a-glow{animation:glow 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.a-roots{animation:roots 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+/* Fin */
+.heart{font-size:3.4rem;text-align:center;margin:12px 0 0}
+.msg{background:var(--rose);color:var(--rose-ink);border-radius:20px;padding:16px 18px;font:800 1.15rem/1.35 var(--display);text-align:center;margin:12px 0}
+.gainbig{text-align:center;font:800 1.2rem var(--display);color:var(--teal);margin:8px 0}
+.call{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.srow b{color:var(--accent);min-width:1.4em;padding-top:5px}
+.sopts{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip{font:700 .9rem var(--body);border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+#steps h2{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ========== ACCUEIL ========== -->
+<section id="home">
+  <div class="bubbles" aria-hidden="true"><span style="width:34px;height:34px;left:4px;top:4px"></span><span style="width:20px;height:20px;left:40px;top:22px"></span><span style="width:12px;height:12px;left:30px;top:0"></span></div>
+  <div class="eyebrow">Adultes et seniors · gratuit</div>
+  <h1>Ma pause corps</h1>
+  <p class="lede">3 à 5 minutes pour vous. On commence toujours par le corps : redresser votre axe, bouger, respirer… puis on s'accorde un moment de visualisation. Les exercices changent à chaque pause.</p>
+  <p class="q">Comment vous sentez-vous, là, maintenant ?</p>
+  <div class="moods" id="moods"></div>
+
+  <div class="card" id="journal" hidden>
+    <h2>Mes pauses</h2>
+    <div class="stats" id="stats"></div>
+    <ul class="hist" id="hist"></ul>
+  </div>
+
+  <details class="card">
+    <summary>Pourquoi commencer par le corps ?</summary>
+    <p style="margin-top:.6rem">Le corps, les émotions et les pensées sont reliés en permanence. Quand on va mal, le corps s'enroule, le regard se baisse, le souffle se raccourcit… et ces signaux entretiennent le mal-être. On peut agir dans l'autre sens :</p>
+    <ul>
+      <li><b>Se redresser</b> : chez des personnes stressées ou au moral bas, une posture droite améliore l'humeur, l'énergie et l'estime de soi, par rapport à une posture affaissée.</li>
+      <li><b>Souffler longtemps</b> : une respiration lente, avec une expiration plus longue que l'inspiration, active le système nerveux parasympathique (le nerf vague, le « frein » du corps). Le cœur ralentit, l'anxiété baisse.</li>
+      <li><b>Bouger avec plaisir</b> : le mouvement, la marche, la danse diminuent les symptômes dépressifs et redonnent de l'élan.</li>
+      <li><b>Visualiser</b> : imaginer une scène active en partie les mêmes zones du cerveau que la vivre. On peut s'en servir pour s'apaiser ou se préparer.</li>
+    </ul>
+    <p>En psychomotricité, je pars du corps pour aider la personne à se sentir plus forte, retrouver du plaisir, de la détente et des projets. Cette petite pause en est un avant-goût, à refaire aussi souvent que vous voulez.</p>
+    <p class="ref">Références : Nair et coll., Health Psychology, 2015 ; Wilkes et coll., J. Behav. Ther. Exp. Psychiatry, 2017 ; Zaccaro et coll., Frontiers in Human Neuroscience, 2018 ; Noetel et coll., BMJ, 2024 ; Jeannerod, NeuroImage, 2001.</p>
+  </details>
+
+  <div class="card rose">
+    <h2>Aller plus loin, avec moi</h2>
+    <p>Je reçois aussi les <b>adultes et les seniors</b> au cabinet : stress, burn-out, moral bas, colère, manque de confiance, corps douloureux ou fatigué… Ensemble, avec le corps, la parole, la détente et la visualisation, on vous aide à retrouver de la force, du plaisir et de l'élan.</p>
+    <div class="call"><a class="btn big" href="tel:+33662166925">📞 M'appeler : 06 62 16 69 25</a></div>
+  </div>
+
+  <div class="sig"><b>Juliette Rigaut</b>, psychomotricienne<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br><a href="tel:+33662166925" style="color:inherit">06 62 16 69 25</a></div>
+  <p class="safe">Faites seulement ce qui est confortable pour vous ; tout peut se faire assis. Ces exercices ne remplacent pas un avis médical. Si vous allez très mal, parlez-en à votre médecin ou appelez le <a href="tel:3114">3114</a> (gratuit, 24 h/24).</p>
+</section>
+
+<!-- ========== NOTE AVANT / APRÈS ========== -->
+<section id="rate" class="scr" hidden>
+  <div class="top"><button class="btn ghost" id="rateBack" type="button">‹ Retour</button><span class="chipname" id="rateName"></span></div>
+  <div class="grow"></div>
+  <h2 id="rateQ" style="text-align:center"></h2>
+  <p class="lede" style="text-align:center" id="rateSub"></p>
+  <div class="face" id="face">🙂</div>
+  <div class="val" id="val">5</div>
+  <input type="range" id="range" min="0" max="10" step="1" value="5" aria-label="Note de 0 à 10">
+  <div class="scale"><span>0 · très mal</span><span>10 · très bien</span></div>
+  <div class="stack">
+    <button class="btn big" id="rateGo" type="button"></button>
+    <button class="btn ghost" id="rateSkip" type="button">Passer cette question</button>
+  </div>
+  <div class="grow"></div>
+</section>
+
+<!-- ========== LECTEUR ========== -->
+<section id="player" hidden>
+  <div class="top">
+    <button class="btn ghost" id="stop" type="button" aria-label="Arrêter">✕</button>
+    <span class="chipname" id="pName"></span>
+    <button class="btn ghost" id="snd" type="button" aria-pressed="true" title="Voix">🔊</button>
+  </div>
+  <div class="prog" id="prog"></div>
+  <div class="stitle" id="sTitle"></div>
+  <div class="stage" id="stage"></div>
+  <div class="count" id="count"></div>
+  <div class="ctrl">
+    <button class="btn soft" id="pp" type="button">⏸ Pause</button>
+    <button class="btn soft" id="next" type="button">Étape suivante ›</button>
+    <button class="btn ghost" id="other" type="button">🔄 Autre exercice</button>
+    <button class="btn ghost" id="menu" type="button">☰ Étapes</button>
+  </div>
+  <p class="stext" id="sText"></p>
+  <div class="card" id="steps" hidden>
+    <h2>Aller directement à…</h2>
+    <p class="lede" style="font-size:.92rem">Touchez l'exercice que vous voulez faire. Rien n'oblige à tout faire.</p>
+    <div id="slist"></div>
+    <button class="btn soft big" id="closeSteps" type="button" style="margin-top:10px">Continuer où j'en étais</button>
+  </div>
+</section>
+
+<!-- ========== FIN ========== -->
+<section id="end" hidden>
+  <div class="heart">💗</div>
+  <h1 style="text-align:center;font-size:2rem">Merci pour vous</h1>
+  <div class="gainbig" id="gain"></div>
+  <div class="msg">Prendre soin de soi n'est pas égoïste.<br>Vous comptez autant que les autres, parfois même plus.<br>Vous méritez le bonheur.</div>
+  <p class="safe" id="endSafe" hidden style="text-align:center">Si le moral reste bas plusieurs jours, n'attendez pas : parlez-en à votre médecin. En cas de détresse, le <a href="tel:3114">3114</a> répond gratuitement, 24 h/24.</p>
+  <div class="stack">
+    <button class="btn big" id="again" type="button">Refaire une pause</button>
+    <button class="btn soft" id="home2" type="button">Choisir une autre pause</button>
+  </div>
+  <div class="card rose">
+    <h2>Envie d'aller plus loin ?</h2>
+    <p>En séance, je vous accompagne avec le corps, la parole, la détente et la visualisation, pour retrouver de la force et de l'élan. Adultes et seniors bienvenus.</p>
+    <a class="btn big" href="tel:+33662166925">📞 06 62 16 69 25</a>
+  </div>
+  <div class="sig"><b>Juliette Rigaut</b>, psychomotricienne<br>51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine<br>06 62 16 69 25</div>
+</section>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const P=window.PAUSES||[];
+let cur=null, before=null, stage='avant';
+const VOIX={}; window.VOIX_ADD=o=>Object.assign(VOIX,o);
+const loaded={};
+function loadVoix(id){ if(loaded[id])return; loaded[id]=1; const s=document.createElement('script'); s.src='voix/'+id+'.js'; document.head.appendChild(s); }
+loadVoix('commun');
+
+/* ---------- Mémoire locale ---------- */
+const KEY='pauseCorps.v1';
+function getLog(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function addLog(x){try{const l=getLog();l.push(x);localStorage.setItem(KEY,JSON.stringify(l.slice(-200)))}catch(e){}}
+let soundOn=true; try{soundOn=localStorage.getItem('pauseCorps.son')!=='0'}catch(e){}
+
+function dur(e){return e.duree+(e.temps||0)+1.5+(e.type==='souffle'?e.cycles*(e.inspir+e.expir):0)}
+function minutes(p){let lo=0,hi=0;for(const e of p.etapes){const d=Array.isArray(e)?e.map(dur):[dur(e)];lo+=Math.min(...d);hi+=Math.max(...d)}lo=Math.round(lo/60);hi=Math.round(hi/60);return lo===hi?'≈ '+lo:lo+' à '+hi}
+/* Variantes : chaque nouvelle pause prend les exercices suivants, pour que ça change à chaque fois */
+const memN={};
+function nbFois(id){try{const v=localStorage.getItem('pauseCorps.n.'+id);if(v!=null)return +v}catch(e){}return memN[id]||0}
+function compter(id){const n=nbFois(id)+1;memN[id]=n;try{localStorage.setItem('pauseCorps.n.'+id,n)}catch(e){}}
+function composer(p){const n=nbFois(p.id);return Object.assign({},p,{slots:p.etapes,etapes:p.etapes.map(e=>Array.isArray(e)?e[n%e.length]:e)})}
+function show(id){for(const s of ['home','rate','player','end'])$('#'+s).hidden=s!==id;window.scrollTo(0,0)}
+
+/* ---------- Accueil ---------- */
+function renderHome(){
+  $('#moods').innerHTML=P.map(p=>`<button class="mood" type="button" data-id="${p.id}" style="--c:${p.couleur}"><span class="em" aria-hidden="true">${p.emoji}</span><b>${p.nom}</b><small>${p.sous}</small><span class="min">${minutes(p)} min</span></button>`).join('');
+  const log=getLog();
+  $('#journal').hidden=!log.length;
+  if(log.length){
+    const g=log.filter(x=>x.avant!=null&&x.apres!=null);
+    const moy=g.length?(g.reduce((a,x)=>a+(x.apres-x.avant),0)/g.length):null;
+    $('#stats').innerHTML=`<span class="stat">${log.length} pause${log.length>1?'s':''}</span>`+(moy!=null?`<span class="stat">bien-être ${moy>=0?'+':''}${moy.toFixed(1).replace('.',',')} en moyenne</span>`:'');
+    $('#hist').innerHTML=log.slice(-6).reverse().map(x=>{const p=P.find(q=>q.id===x.id)||{nom:x.id,emoji:''};const d=new Date(x.t);const g=(x.avant!=null&&x.apres!=null)?`${x.avant} → ${x.apres}`:'';return `<li><span>${p.emoji} ${p.nom} · ${d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span><span class="gain">${g}</span></li>`}).join('');
+  }
+}
+$('#moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(b)openRate(b.dataset.id)});
+
+/* ---------- Note ---------- */
+const FACES=['😣','😣','😟','😟','😕','😐','🙂','🙂','😊','😊','😄'];
+function setVal(v){$('#val').textContent=v;$('#face').textContent=FACES[v]}
+$('#range').addEventListener('input',e=>setVal(+e.target.value));
+function openRate(id){
+  cur=composer(P.find(p=>p.id===id)); stage='avant'; before=null;
+  document.documentElement.style.setProperty('--accent',cur.couleur);
+  loadVoix(cur.id);
+  $('#rateName').textContent=cur.emoji+' '+cur.nom;
+  $('#rateQ').textContent='Avant de commencer, comment vous sentez-vous ?';
+  $('#rateSub').textContent=cur.but+'. Faites seulement ce qui est confortable pour vous.';
+  $('#rateGo').textContent='▶ Commencer ma pause';
+  $('#rateSkip').textContent='Commencer sans noter';
+  $('#rateBack').hidden=false;
+  $('#range').value=5;setVal(5);show('rate');
+}
+function rateDone(v){
+  if(stage==='avant'){before=v;compter(cur.id);startPlayer();}
+  else{ addLog({id:cur.id,t:Date.now(),avant:before,apres:v}); showEnd(v); }
+}
+$('#rateGo').addEventListener('click',()=>rateDone(+$('#range').value));
+$('#rateSkip').addEventListener('click',()=>rateDone(null));
+$('#rateBack').addEventListener('click',()=>{renderHome();show('home')});
+
+/* ---------- Illustrations : une image différente pour chaque étape de chaque pause ---------- */
+const H=(x=100,y=50)=>`<circle class="head" cx="${x}" cy="${y}" r="15"/>`;
+const T=(x=100)=>`<path d="M${x} 66V126"/>`;
+const L=(x=100)=>`<path d="M${x} 126L${x-14} 170M${x} 126L${x+14} 170"/>`;
+const LW=(x=100)=>`<path d="M${x} 126L${x-24} 170M${x} 126L${x+24} 170"/>`;
+const A=(x=100)=>`<path d="M${x} 82L${x-20} 116M${x} 82L${x+20} 116"/>`;
+const F=(inner,cls='',st='')=>`<g class="fig ${cls}" style="${st}">${inner}</g>`;
+function sc(bg,body,top=''){return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="cl"><circle cx="100" cy="100" r="96"/></clipPath></defs><circle cx="100" cy="100" r="96" fill="${bg}"/><g clip-path="url(#cl)">${body}</g>${top}</svg>`}
+const G=(c='#bfe2de',y=172)=>`<rect x="0" y="${y}" width="200" height="40" fill="${c}"/>`;
+const ART={
+ /* --- Stress --- */
+ 'stress-axe':()=>sc('#dff3f6',G('#9fd3c7')+'<path d="M82 160v10M118 160v10" stroke="#0e6b74" stroke-width="4" stroke-linecap="round" class="a-blink"/><path d="M76 176l6 6 6-6M112 176l6 6 6-6" stroke="#0e6b74" stroke-width="3" fill="none" class="a-blink"/><path d="M100 8V28" stroke="#0e6b74" stroke-width="3" stroke-dasharray="3 5" class="a-blink"/>'+F(H()+T()+L()+A(),'a-grow')+'<path d="M76 74a8 8 0 1 1 10 -8M124 74a8 8 0 1 0 -10 -8" stroke="#f4b400" stroke-width="3" fill="none"/>'),
+ 'stress-secouer':()=>sc('#e7f6fb',G('#cfeeea')+F(H()+T()+L()+'<g class="a-shake" style="transform-origin:100px 82px"><path d="M100 82L72 112"/></g><g class="a-shake" style="transform-origin:100px 82px;animation-direction:reverse"><path d="M100 82L128 112"/></g>')+'<g fill="#5fb7d6"><path d="M58 118q-4 7 0 9q4-2 0-9z" class="a-blink"/><path d="M62 132q-4 7 0 9q4-2 0-9z" class="a-blink" style="animation-delay:.3s"/><path d="M142 118q-4 7 0 9q4-2 0-9z" class="a-blink" style="animation-delay:.5s"/><path d="M138 134q-4 7 0 9q4-2 0-9z" class="a-blink" style="animation-delay:.8s"/></g>'),
+ 'stress-visu':()=>sc('#bfe8f5','<rect y="0" width="200" height="110" fill="#bfe8f5"/><circle cx="150" cy="52" r="16" fill="#f4b400" class="a-glow"/><path d="M0 104q25-8 50 0t50 0t50 0t50 0V150H0z" fill="#3aa3c4" class="a-push"/><path d="M0 120q25-8 50 0t50 0t50 0t50 0V160H0z" fill="#2b86a6"/><path d="M0 150q60-14 200 6V200H0z" fill="#f3dfa6"/><path d="M40 60q6-6 12 0q6-6 12 0" stroke="#3d6467" stroke-width="3" fill="none" class="a-up"/><path d="M78 44q5-5 10 0q5-5 10 0" stroke="#3d6467" stroke-width="3" fill="none" class="a-up" style="animation-delay:1s"/>'),
+ /* --- Fatigue --- */
+ 'fatigue-axe':()=>sc('#fff6dc',G('#d9c08a',168)+'<circle cx="150" cy="44" r="16" fill="#f4b400" class="a-glow"/><path d="M100 168C100 140 100 110 100 72" stroke="#2f8f5b" stroke-width="7" fill="none" stroke-linecap="round"/><g class="a-sway" style="transform-origin:100px 168px"><path d="M100 120q-26-6-34-26q24 0 34 20z" fill="#7cc7a0"/><path d="M100 100q26-6 34-26q-24 0-34 20z" fill="#7cc7a0"/><circle cx="100" cy="62" r="14" fill="#f08aa0"/><circle cx="100" cy="62" r="6" fill="#f4b400"/></g>'),
+ 'fatigue-reveil':()=>sc('#fff3c4',G('#f2d98b')+F(H()+T()+L()+A())+'<g fill="#e08a00"><circle cx="78" cy="98" r="5" class="a-blink"/><circle cx="122" cy="96" r="5" class="a-blink" style="animation-delay:.4s"/><circle cx="100" cy="88" r="5" class="a-blink" style="animation-delay:.8s"/><circle cx="92" cy="146" r="5" class="a-blink" style="animation-delay:.2s"/><circle cx="108" cy="146" r="5" class="a-blink" style="animation-delay:.6s"/></g><path d="M80 34l-6-6M120 34l6-6M100 26v-8" stroke="#e08a00" stroke-width="3" stroke-linecap="round" class="a-blink"/>'),
+ 'fatigue-etirer':()=>sc('#ffe9c9',G('#f2c98b')+'<circle cx="100" cy="176" r="40" fill="#ffb84d" opacity=".55" class="a-glow"/>'+F(H(100,56)+'<path d="M100 72V128"/>'+'<path d="M100 128L86 172M100 128L114 172"/><g class="a-up"><path d="M100 86L70 30M100 86L130 30"/></g>')+'<text x="132" y="62" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="#c98a00">Aaah</text>'),
+ 'fatigue-visu':()=>sc('#fff6dc','<rect width="200" height="200" fill="#fff6dc"/><g stroke="#f4b400" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M100 0V30M70 6l10 26M130 6l-10 26" class="a-blink"/></g>'+F(H(100,58)+'<path d="M100 74V134"/><path d="M100 134L86 180M100 134L114 180M100 90L80 124M100 90L120 124"/>','','stroke:#c98a00')+'<rect x="84" y="78" width="32" height="0" fill="#f4b400" opacity=".5"><animate attributeName="height" values="0;100;0" dur="5s" repeatCount="indefinite"/></rect>'),
+ /* --- Tristesse --- */
+ 'triste-axe':()=>sc('#e6ebfa','<rect width="200" height="128" fill="#e6ebfa"/><circle cx="100" cy="128" r="30" fill="#f4b400" class="a-glow"/><rect y="128" width="200" height="80" fill="#9fb0e0"/>'+F(H(100,62)+'<path d="M100 78V136"/><path d="M100 136L86 180M100 136L114 180"/><g class="a-up"><path d="M100 92L60 74M100 92L140 74"/></g>','','stroke:#3c4f94')),
+ 'triste-regard':()=>sc('#eef1fb','<rect x="104" y="24" width="76" height="80" rx="8" fill="#bfe8f5"/><path d="M104 84q20-14 38-4t38-6V104H104z" fill="#7cc7a0"/><circle cx="160" cy="44" r="8" fill="#f4b400" class="a-glow"/><path d="M142 24V104M104 64H180" stroke="#fff" stroke-width="4"/>'+G('#c9d2f0')+F(H(70,56)+T(70).replace('66V126','72V130')+'<path d="M70 130L58 172M70 130L82 172M70 88L54 120M70 88L86 120"/>','','stroke:#3c4f94')+'<path d="M78 50l10-6" stroke="#3c4f94" stroke-width="4" stroke-linecap="round"/><g fill="#f08aa0"><circle cx="122" cy="120" r="5" class="a-blink"/><circle cx="150" cy="128" r="5" class="a-blink" style="animation-delay:.6s"/></g>'),
+ 'triste-bouger':()=>sc('#f1e9fb',G('#d7c6ef')+'<g fill="#7b5bb5" opacity=".7"><path d="M150 40v22a6 6 0 1 1-3-5V40l16-4v18a6 6 0 1 1-3-5V40z" class="a-up"/><path d="M40 60v16a5 5 0 1 1-3-4V60z" class="a-up" style="animation-delay:1s"/></g>'+F(H()+T()+L()+'<path d="M100 82L76 66M100 82L124 66"/>','a-sway','stroke:#5b3d94')+'<path d="M93 54q7 6 14 0" stroke="#5b3d94" stroke-width="3" fill="none"/>'),
+ 'triste-projet':()=>sc('#fdf1e2','<rect width="200" height="200" fill="#fdf1e2"/><circle cx="150" cy="50" r="16" fill="#f4b400" class="a-glow"/><rect x="40" y="132" width="120" height="10" rx="5" fill="#b07a4a"/><path d="M78 92h44l-6 40H84z" fill="#fff" stroke="#5b6fb5" stroke-width="4"/><path d="M122 100q14 0 12 12t-14 10" stroke="#5b6fb5" stroke-width="4" fill="none"/><path d="M90 80q-6-10 0-18M100 80q-6-10 0-18M110 80q-6-10 0-18" stroke="#9dbcbf" stroke-width="3" fill="none" class="a-up"/>'),
+ /* --- Colère --- */
+ 'colere-axe':()=>sc('#fbe9e6',G('#e9b8b0')+'<rect x="70" y="174" width="22" height="8" rx="3" fill="#c2493d"/><rect x="108" y="174" width="22" height="8" rx="3" fill="#c2493d"/><path d="M50 30H150M100 30V20" stroke="#c2493d" stroke-width="3"/><path d="M50 30l-8 16h16zM150 30l-8 16h16z" fill="#f6c7bf" stroke="#c2493d" stroke-width="2"/>'+F(H()+T()+L()+A(),'','stroke:#c2493d')),
+ 'colere-mur':()=>sc('#fbe9e6','<g fill="#e9a99c" stroke="#fbe9e6" stroke-width="3"><rect x="148" y="0" width="30" height="20"/><rect x="163" y="20" width="30" height="20"/><rect x="148" y="40" width="30" height="20"/><rect x="163" y="60" width="30" height="20"/><rect x="148" y="80" width="30" height="20"/><rect x="163" y="100" width="30" height="20"/><rect x="148" y="120" width="30" height="20"/><rect x="163" y="140" width="30" height="20"/><rect x="148" y="160" width="30" height="20"/></g>'+G('#e9b8b0')+'<g class="a-push">'+F('<circle class="head" cx="92" cy="56" r="15"/><path d="M96 72L106 128"/><path d="M106 128L94 172M106 128L122 172"/><path d="M100 86L146 82M101 96L146 98"/>','','stroke:#c2493d')+'</g>'),
+ 'colere-serrer':()=>sc('#fde3d6',G('#f2b99c')+F(H()+T()+L()+'<path d="M100 82L74 104L86 84M100 82L126 104L114 84"/>','','stroke:#c2493d')+'<circle cx="86" cy="84" r="8" fill="#c2493d" class="a-pulse"/><circle cx="114" cy="84" r="8" fill="#c2493d" class="a-pulse"/><path d="M60 70l-10-4M58 86h-12M140 70l10-4M142 86h12" stroke="#f08a5d" stroke-width="4" stroke-linecap="round" class="a-blink"/>'),
+ 'colere-visu':()=>sc('#e8eef2','<rect width="200" height="200" fill="#e8eef2"/><g class="a-push"><g><animate attributeName="opacity" values="1;.25;1" dur="8s" repeatCount="indefinite"/><circle cx="80" cy="96" r="30" fill="#5d6b78"/><circle cx="112" cy="84" r="34" fill="#5d6b78"/><circle cx="140" cy="102" r="24" fill="#5d6b78"/><rect x="60" y="100" width="100" height="26" rx="13" fill="#5d6b78"/></g></g><circle cx="150" cy="50" r="14" fill="#f4b400" opacity=".7" class="a-glow"/><path d="M20 160q40-12 80 0t80 0" stroke="#bfe2de" stroke-width="6" fill="none"/>'),
+ /* --- Courage --- */
+ 'force-axe':()=>sc('#e2f4e8','<rect width="200" height="200" fill="#e2f4e8"/><path d="M10 190L80 60L110 110L130 80L196 190z" fill="#6d8f7a"/><path d="M80 60L64 90L80 84L92 96L98 80z" fill="#fff"/><path d="M130 80L120 98L132 94L140 100z" fill="#fff"/><g stroke="#9dbcbf" stroke-width="3" stroke-linecap="round" fill="none" class="a-push"><path d="M20 50q20-6 40 0"/><path d="M140 40q16-6 32 0"/><path d="M30 76q14-4 28 0"/></g>'),
+ 'force-posture':()=>sc('#e2f4e8','<circle cx="100" cy="64" r="56" fill="#7cc7a0" opacity=".5"/><rect x="94" y="96" width="12" height="80" fill="#8a6a4a" opacity=".35"/>'+G('#a8d8b9')+'<g stroke="#2f8f5b" stroke-width="3" stroke-linecap="round" class="a-roots"><path d="M76 176l-10 14M76 176l4 16M124 176l10 14M124 176l-4 16"/></g>'+F(H()+T()+LW()+'<path d="M100 82L74 102L90 122M100 82L126 102L110 122"/>','','stroke:#1f6b43')),
+ 'force-ancrage':()=>sc('#e2f4e8','<rect y="150" width="200" height="60" fill="#b58a5e"/><rect y="172" width="200" height="40" fill="#8a6a4a"/><g stroke="#2f8f5b" stroke-width="3" stroke-linecap="round" class="a-roots"><path d="M86 152l-14 20M86 152l2 26M114 152l14 20M114 152l-2 26M100 152v34"/></g>'+F(H(100,34)+'<path d="M100 50V108"/><path d="M100 108L86 150M100 108L114 150M100 64L80 96M100 64L120 96"/>','','stroke:#1f6b43')+'<path d="M78 146h14M108 146h14" stroke="#1f6b43" stroke-width="7" stroke-linecap="round" class="a-blink"/>'),
+ 'force-visu':()=>sc('#fff6dc','<rect width="200" height="200" fill="#2f5d4a"/><path d="M124 20h56v170h-56z" fill="#fff3c4"/><path d="M124 20l-30 14v148l30 8z" fill="#7a5a3a"/><path d="M180 190L124 190L60 200H200z" fill="#fff3c4" opacity=".6"/>'+F('<circle class="head" cx="150" cy="80" r="14"/><path d="M150 94V146"/><path d="M150 146L140 186M150 146L162 186M150 106L136 134M150 106L166 130"/>','','stroke:#1f6b43')),
+ /* --- Juste pour moi --- */
+ 'moi-axe':()=>sc('#fbe7ee',G('#f3c5d3')+'<path d="M112 120h40v8h-40zM146 128v44M118 128v44M146 70v50" stroke="#9b3d55" stroke-width="5" fill="none" stroke-linecap="round"/>'+F('<circle class="head" cx="110" cy="56" r="15"/><path d="M112 72L116 120"/><path d="M116 120L80 124L80 170"/><path d="M114 86L94 112"/>','a-grow','stroke:#9b3d55;transform-origin:116px 124px')),
+ 'moi-massage':()=>sc('#fde8ef',G('#f6cbd8')+F(H()+T()+L()+'<path d="M100 82L72 86L90 70M100 82L128 86L110 70"/>','','stroke:#9b3d55')+'<circle cx="90" cy="70" r="7" fill="#f08aa0" class="a-pulse"/><circle cx="110" cy="70" r="7" fill="#f08aa0" class="a-pulse"/><g fill="#f4b400"><path d="M54 52l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" class="a-blink"/><path d="M146 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="a-blink" style="animation-delay:.6s"/></g>'),
+ 'moi-visu':()=>sc('#fbe7ee','<rect width="200" height="200" fill="#fbe7ee"/><g transform="rotate(-6 100 100)"><rect x="48" y="40" width="104" height="120" rx="4" fill="#fff" stroke="#e9a9b8" stroke-width="3"/><rect x="58" y="50" width="84" height="80" fill="#bfe8f5"/><path d="M58 112q20-14 42 0t42-4V130H58z" fill="#7cc7a0"/><circle cx="122" cy="68" r="9" fill="#f4b400"/><circle cx="86" cy="96" r="7" fill="#9b3d55"/><path d="M86 103v14" stroke="#9b3d55" stroke-width="4"/><circle cx="102" cy="98" r="6" fill="#9b3d55"/><path d="M102 104v12" stroke="#9b3d55" stroke-width="4"/></g><path d="M156 150c-4-6-14-3-11 5 2 4 11 9 11 9s9-5 11-9c3-8-7-11-11-5z" fill="#f08aa0" class="a-pulse"/><path d="M40 160c-3-4-10-2-8 3 1 3 8 7 8 7s7-4 8-7c2-5-5-7-8-3z" fill="#f08aa0" class="a-pulse" style="animation-delay:.8s"/>'),
+ /* --- Exercices partagés (variantes) --- */
+ 'scan':()=>sc('#e9f3fb',G('#cfe3f2')+F(H()+T()+L()+A(),'','stroke:#3f7fb5')+'<rect x="60" y="0" width="80" height="16" rx="8" fill="#f4b400" opacity=".45"><animate attributeName="y" values="172;24;172" dur="9s" repeatCount="indefinite"/></rect>'),
+ 'armure':()=>sc('#eef0fb',G('#d3d8f0')+'<ellipse cx="100" cy="104" rx="56" ry="78" fill="#cfe3ff" opacity=".55" stroke="#8ea2e6" stroke-width="5" class="a-glow"/>'+F(H()+T()+L()+A(),'','stroke:#3c4f94')+'<g fill="#f4b400"><path d="M44 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" class="a-blink"/><path d="M156 60l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="a-blink" style="animation-delay:.6s"/></g>'),
+ 'amour':()=>sc('#fde8ef',G('#f6cbd8')+F(H()+T()+L()+'<path d="M100 82L80 104L116 96M100 82L120 104L84 96"/>','','stroke:#9b3d55')+'<g fill="#f08aa0"><path d="M50 60c-3-5-12-3-9 4 1 3 9 8 9 8s8-5 9-8c3-7-6-9-9-4z" class="a-up"/><path d="M152 46c-3-5-12-3-9 4 1 3 9 8 9 8s8-5 9-8c3-7-6-9-9-4z" class="a-up" style="animation-delay:1s"/><path d="M150 130c-3-5-12-3-9 4 1 3 9 8 9 8s8-5 9-8c3-7-6-9-9-4z" class="a-up" style="animation-delay:.5s"/></g><text x="56" y="140" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#9b3d55">Bravo !</text>'),
+ 'danse':()=>sc('#2d2a4a','<circle cx="60" cy="40" r="22" fill="#f08aa0" opacity=".5" class="a-blink"/><circle cx="150" cy="56" r="20" fill="#6fd0d6" opacity=".5" class="a-blink" style="animation-delay:.6s"/><circle cx="110" cy="30" r="14" fill="#f4b400" opacity=".5" class="a-blink" style="animation-delay:.3s"/>'+G('#4a4670')+F(H()+T()+'<path d="M100 126L80 160L74 172M100 126L124 168"/><path d="M100 82L72 60M100 82L130 100"/>','a-sway','stroke:#fff3c4')+'<g fill="#f4b400"><path d="M40 110v18a5 5 0 1 1-3-4V110z" class="a-up"/><path d="M160 120v14a5 5 0 1 1-3-4v-10z" class="a-up" style="animation-delay:.8s"/></g>'),
+ 'chaleur':()=>sc('#fff1e6','<circle cx="100" cy="112" r="62" fill="#ffb84d" opacity=".35" class="a-glow"/><path d="M70 96h60l-6 54q-2 10-12 10h-24q-10 0-12-10z" fill="#fff" stroke="#c2493d" stroke-width="5"/><path d="M130 106q18 0 16 16t-20 14" stroke="#c2493d" stroke-width="5" fill="none"/><ellipse cx="66" cy="128" rx="14" ry="22" fill="#f6c7a8" stroke="#c98a6a" stroke-width="3"/><ellipse cx="134" cy="132" rx="14" ry="22" fill="#f6c7a8" stroke="#c98a6a" stroke-width="3"/><path d="M88 86q-8-12 0-22M100 86q-8-12 0-22M112 86q-8-12 0-22" stroke="#f08a5d" stroke-width="4" fill="none" stroke-linecap="round" class="a-up"/>'),
+ 'bras':()=>sc('#eef7f2',G('#cfe9db')+F(H()+T()+L()+'<path d="M100 82L80 116"/>','','stroke:#2f8f5b')+F('<path d="M100 82L120 116"/>','','stroke:#2f8f5b')+'<path d="M100 82L80 116" stroke="#f4b400" stroke-width="12" stroke-linecap="round" opacity=".7"><animate attributeName="opacity" values=".8;0;0;.8" dur="4s" repeatCount="indefinite"/></path><path d="M100 82L120 116" stroke="#f4b400" stroke-width="12" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;.8;.8;0" dur="4s" repeatCount="indefinite"/></path><text x="40" y="70" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#2f8f5b">G</text><text x="150" y="70" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#2f8f5b">D</text>'),
+ 'fauteuil':()=>sc('#fbefe6','<rect y="160" width="200" height="40" fill="#e8cfb8"/><path d="M40 70q0-20 20-20h80q20 0 20 20v50H40z" fill="#c98a6a"/><rect x="30" y="100" width="140" height="56" rx="18" fill="#d9a07f"/><rect x="40" y="150" width="10" height="20" fill="#8a6a4a"/><rect x="150" y="150" width="10" height="20" fill="#8a6a4a"/><circle cx="100" cy="74" r="15" fill="#fff" stroke="#9b3d55" stroke-width="6"/><path d="M62 92q38-14 76 0v40q-38 10-76 0z" fill="#f6d5dc"/><path d="M62 104h76M62 118h76" stroke="#e9a9b8" stroke-width="3"/><path d="M70 132q30 10 60 0" stroke="#9b3d55" stroke-width="3" fill="none"/>'),
+ 'flotter':()=>sc('#bfe8f5','<circle cx="150" cy="44" r="16" fill="#f4b400" class="a-glow"/><g class="a-up"><path d="M40 112L150 112" stroke="#0e6b74" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="108" r="13" fill="#fff" stroke="#0e6b74" stroke-width="6"/><path d="M70 112L60 128M110 112L150 120" stroke="#0e6b74" stroke-width="6" stroke-linecap="round"/></g><path d="M0 118q25-8 50 0t50 0t50 0t50 0V200H0z" fill="#3aa3c4" opacity=".85"/><path d="M0 140q25-8 50 0t50 0t50 0t50 0V200H0z" fill="#2b86a6"/>'),
+};
+/* Le cœur de fin : un symbole propre à chaque pause */
+const COEUR={stress:'🌊',fatigue:'☀️',triste:'🌈',colere:'🕊️',force:'🌳',moi:'🌸'};
+function artCoeur(pid,col){return sc('#fde8ef',G('#f6cbd8')+F(H()+T()+L()+'<path d="M100 82L80 118M100 82L84 96L98 90"/>','','stroke:'+col)+'<path d="M100 104c-6-8-18-4-14 6 2 5 14 12 14 12s12-7 14-12c4-10-8-14-14-6z" fill="#9b3d55" class="a-pulse"/>',`<text x="150" y="58" font-size="34" text-anchor="middle">${COEUR[pid]||'💗'}</text><text x="52" y="150" font-size="22" text-anchor="middle" class="a-up">${COEUR[pid]||'💗'}</text>`)}
+function art(e,pid,col){if(e.id==='coeur')return artCoeur(pid,col);const f=ART[e.id];return f?f():sc('#fff','')}
+/* Respiration : un motif par pause, qui grandit et rétrécit */
+const MOTIF={
+ stress:'<circle cx="50" cy="50" r="48" fill="#3aa3c4"/><path d="M8 52q10-8 21 0t21 0t21 0t21 0M14 66q9-7 18 0t18 0t18 0t18 0M14 38q9-7 18 0t18 0t18 0t18 0" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>',
+ fatigue:'<g stroke="#f4b400" stroke-width="5" stroke-linecap="round"><path d="M50 0v10M50 90v10M0 50h10M90 50h10M15 15l7 7M78 78l7 7M85 15l-7 7M22 78l-7 7"/></g><circle cx="50" cy="50" r="32" fill="#f4b400"/>',
+ triste:'<path d="M50 6c22 0 36 16 36 36c0 22-20 38-36 44c-16-6-36-22-36-44c0-20 14-36 36-36z" fill="#8ea2e6"/><path d="M50 86l-4 8h8z" fill="#8ea2e6"/><ellipse cx="38" cy="30" rx="8" ry="12" fill="#fff" opacity=".5"/>',
+ colere:'<circle cx="50" cy="50" r="46" fill="#f08a5d"/><circle cx="50" cy="50" r="32" fill="#f6b38f"/><circle cx="50" cy="50" r="18" fill="#fde3d6"/>',
+ force:'<circle cx="34" cy="40" r="22" fill="#2f8f5b"/><circle cx="66" cy="40" r="22" fill="#2f8f5b"/><circle cx="50" cy="24" r="22" fill="#3fa86c"/><circle cx="50" cy="52" r="20" fill="#3fa86c"/><rect x="45" y="60" width="10" height="38" rx="3" fill="#8a6a4a"/>',
+ moi:'<g fill="#f08aa0"><circle cx="50" cy="22" r="20"/><circle cx="50" cy="78" r="20"/><circle cx="22" cy="50" r="20"/><circle cx="78" cy="50" r="20"/><circle cx="30" cy="30" r="18"/><circle cx="70" cy="70" r="18"/><circle cx="70" cy="30" r="18"/><circle cx="30" cy="70" r="18"/></g><circle cx="50" cy="50" r="14" fill="#f4b400"/>'};
+function breathArt(pid){return `<div class="breath"><div class="halo"></div><div class="ring" id="ring"><svg viewBox="0 0 100 100">${MOTIF[pid]||MOTIF.stress}</svg></div><span class="blab" id="rl"></span></div>`}
+
+/* ---------- Lecteur ---------- */
+const audio=new Audio(); audio.preload='auto';
+let run=0, paused=false, idx=0, wake=null;
+async function keepAwake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#player').hidden)keepAwake()});
+function sleep(ms,tok,onTick){return new Promise(res=>{let left=ms,last=performance.now();const t=setInterval(()=>{const n=performance.now();if(!paused)left-=n-last;last=n;if(onTick)onTick(left);if(tok!==run||left<=0){clearInterval(t);res(tok===run)}},100)})}
+function say(key,tok,fallbackSec,waited){
+  return new Promise(res=>{
+    if(soundOn&&!VOIX[key]&&!waited){ // voix pas encore chargée : on l'attend un peu
+      let n=0;const w=setInterval(()=>{if(VOIX[key]||++n>40||tok!==run){clearInterval(w);say(key,tok,fallbackSec,true).then(res)}},100);return}
+    const src=VOIX[key];
+    if(!soundOn||!src){sleep(fallbackSec*1000,tok).then(res);return}
+    let done=false;const fin=()=>{if(done)return;done=true;clearInterval(chk);res(tok===run)};
+    audio.onended=fin;audio.onerror=fin;
+    audio.src=src;audio.play().catch(()=>{});
+    const chk=setInterval(()=>{if(tok!==run)fin()},150);
+  });
+}
+function setProg(p){const n=$('#prog').children[idx];if(n)n.style.setProperty('--p',Math.round(p*100)+'%')}
+function startPlayer(){
+  show('player'); keepAwake();
+  $('#pName').textContent=cur.emoji+' '+cur.nom;
+  $('#prog').innerHTML=cur.etapes.map(()=>'<i></i>').join('');
+  paused=false;$('#pp').textContent='⏸ Pause';
+  playFrom(0);
+}
+async function playFrom(i){
+  const tok=++run; idx=i;
+  for(;idx<cur.etapes.length;idx++){
+    if(tok!==run)return;
+    const e=cur.etapes[idx];
+    [...$('#prog').children].forEach((n,k)=>{n.className=k<idx?'done':(k===idx?'now':'');n.style.removeProperty('--p')});
+    $('#sTitle').textContent=e.titre;$('#sText').textContent=e.texte;$('#count').textContent='';
+    $('#stage').innerHTML=e.type==='souffle'?breathArt(cur.id):art(e,cur.id,cur.couleur);
+    $('#stage').classList.toggle('long',e.texte.length>330);window.scrollTo(0,0);
+    $('#other').hidden=!Array.isArray(cur.slots[idx]);$('#steps').hidden=true;
+    const total=e.duree+(e.temps||0)+(e.type==='souffle'?e.cycles*(e.inspir+e.expir):0);
+    let spent=0;
+    if(!await say(e.id,tok,e.duree))return; spent+=e.duree; setProg(spent/total);
+    if(e.type==='souffle'){
+      const ring=$('#ring'),rl=$('#rl');
+      for(let c=0;c<e.cycles;c++){
+        $('#count').textContent=`Respiration ${c+1} sur ${e.cycles}`;
+        for(const [ph,sec,sc,lab] of [['inspire',e.inspir,1,'Inspirez'],['souffle',e.expir,.5,'Soufflez']]){
+          if(tok!==run)return;
+          rl.textContent=lab;ring.style.transitionDuration=sec+'s';ring.style.transform=`scale(${sc})`;
+          if(soundOn&&c<3&&VOIX['cue-'+ph]){audio.onended=null;audio.src=VOIX['cue-'+ph];audio.play().catch(()=>{})}
+          if(!await sleep(sec*1000,tok,()=>{if(paused){const m=getComputedStyle(ring).transform;ring.style.transitionDuration='0s';ring.style.transform=m}}))return;
+          spent+=sec;setProg(spent/total);
+        }
+      }
+    }else if(e.temps){
+      if(!await sleep(e.temps*1000,tok,l=>{$('#count').textContent=paused?'En pause':`${Math.ceil(l/1000)} s`;setProg((spent+e.temps-l/1000)/total)}))return;
+    }
+    $('#count').textContent='';
+    if(!await sleep(1200,tok))return;
+  }
+  if(tok!==run)return;
+  finish();
+}
+function finish(){
+  run++;audio.pause();try{wake&&wake.release()}catch(e){}
+  stage='apres';
+  $('#rateName').textContent=cur.emoji+' '+cur.nom;
+  $('#rateQ').textContent='Et maintenant, comment vous sentez-vous ?';
+  $('#rateSub').textContent='Observez votre corps : vos épaules, votre souffle, votre regard.';
+  $('#rateGo').textContent='Voir mon résultat';$('#rateSkip').textContent='Passer';$('#rateBack').hidden=true;
+  $('#range').value=before!=null?before:5;setVal(+$('#range').value);show('rate');
+}
+function showEnd(v){
+  const g=(before!=null&&v!=null)?v-before:null;
+  $('#gain').textContent=g==null?'':(g>0?`Votre bien-être : ${before} → ${v} (+${g}) ✨`:`Votre bien-être : ${before} → ${v}. Chaque pause compte, même quand on ne le sent pas tout de suite.`);
+  $('#endSafe').hidden=!(cur.id==='triste'||(v!=null&&v<=3));
+  renderHome();show('end');
+}
+$('#pp').addEventListener('click',()=>{
+  paused=!paused;$('#pp').textContent=paused?'▶ Reprendre':'⏸ Pause';
+  if(paused)audio.pause();else if(audio.src&&!audio.ended&&audio.currentTime>0)audio.play().catch(()=>{});
+  if(!paused){const r=$('#ring');if(r){/* la respiration reprend au prochain temps */}}
+});
+function jouerEtape(k,e){audio.pause();paused=false;$('#pp').textContent='⏸ Pause';if(e)cur.etapes[k]=e;$('#steps').hidden=true;playFrom(k)}
+$('#other').addEventListener('click',()=>{const sl=cur.slots[idx];if(!Array.isArray(sl))return;const j=sl.indexOf(cur.etapes[idx]);jouerEtape(idx,sl[(j+1)%sl.length])});
+$('#menu').addEventListener('click',()=>{
+  paused=true;audio.pause();$('#pp').textContent='▶ Reprendre';
+  $('#slist').innerHTML=cur.slots.map((sl,k)=>{const opts=Array.isArray(sl)?sl:[sl];return `<div class="srow"><b>${k+1}.</b><div class="sopts">${opts.map((o,j)=>`<button type="button" class="chip${cur.etapes[k]===o?' on':''}" data-k="${k}" data-j="${j}">${o.titre}</button>`).join('')}</div></div>`}).join('');
+  $('#steps').hidden=false;$('#steps').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#slist').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=+b.dataset.k,sl=cur.slots[k];jouerEtape(k,Array.isArray(sl)?sl[+b.dataset.j]:null);window.scrollTo(0,0)});
+$('#closeSteps').addEventListener('click',()=>{$('#steps').hidden=true;$('#pp').click();window.scrollTo(0,0)});
+$('#next').addEventListener('click',()=>{audio.pause();paused=false;$('#pp').textContent='⏸ Pause';if(idx+1<cur.etapes.length)playFrom(idx+1);else finish()});
+$('#stop').addEventListener('click',()=>{run++;audio.pause();try{wake&&wake.release()}catch(e){}renderHome();show('home')});
+function setSnd(){$('#snd').textContent=soundOn?'🔊':'🔇';$('#snd').setAttribute('aria-pressed',soundOn)}
+$('#snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('pauseCorps.son',soundOn?'1':'0')}catch(e){}if(!soundOn)audio.pause();setSnd()});
+setSnd();
+$('#again').addEventListener('click',()=>openRate(cur.id));
+$('#home2').addEventListener('click',()=>{renderHome();show('home')});
+renderHome();
+</script>
+<script src="../ouvrir-dans-safari.js" data-type="app"></script>
+</body>
+</html>
