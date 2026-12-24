@@ -366,6 +366,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 @media (max-height:500px){#calmStage{width:min(150px,40vh)}#calmPhase{font-size:20px;min-height:24px}#breathTxt{margin-top:6px!important;font-size:16px!important}#calmCard{padding:10px 14px}}
 @media (prefers-reduced-motion:reduce){#breathCircle.sway{animation:none}#calmFx b{animation-duration:.01s}}
 #breathName{margin-top:0;background:var(--teal);color:#fff;border-radius:99px;padding:4px 16px;font:800 16px var(--display)}
+#calmRec{pointer-events:auto;all:unset;display:block;margin:8px auto 0;padding:6px 12px;border-radius:99px;background:#fff8ec;color:#7a5200;font-size:14px;font-weight:700;cursor:pointer;text-align:center;max-width:92%}#calmRec.on{background:#e3f4ef;color:#1f6b5c}#calmRec:empty{display:none}
 .calmDur{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px;font-size:14px}.calmDur .chip{padding:5px 10px}.calmDur .dlb{opacity:.8}
 .calmDur .dbr{flex-basis:100%;height:0}.calmDur .dfree{display:inline-flex;align-items:center;gap:4px}.calmDur input{width:58px;padding:4px 6px;border-radius:10px;border:1px solid #cfd8d6;font-size:14px}.calmDur input.on{border:2px solid #2a9d8f}
 #breathBtns{pointer-events:auto;margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -375,7 +376,7 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 #autoHelp{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:rgba(20,60,70,.35)}#autoHelp.on{display:grid}#autoHelp>div{background:#fff;border-radius:22px;padding:20px 22px;max-width:min(420px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.25);font:600 15px/1.45 var(--body);color:#24434a}#autoHelp h3{margin:0 0 8px;font:800 19px var(--title,inherit);color:var(--teal)}#autoHelp ol{margin:6px 0 14px;padding-left:20px}#autoHelp .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #bMic.off{background:#fde3df}
 #bMic{position:relative}
-body.simple #bTimer,body.simple #bVoice,body.simple #bBreath,body.simple #bKids,body.simple #goalBox,body.simple #voiceBadge,body.simple #timerBox{display:none!important}.modeC small{opacity:.7;font-weight:500}
+body.simple #bTimer,body.simple #bVoice,body.simple #bBreath,body.simple #bKids,body.simple #bRew,body.locked #bRew,body.simple #goalBox,body.simple #voiceBadge,body.simple #timerBox{display:none!important}.modeC small{opacity:.7;font-weight:500}
 .rewbox{margin:12px 0;padding:10px 12px;border-radius:16px;background:#fff8ec}.rewbox h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}.rewsw{font:600 14px var(--body,inherit);display:inline-flex;align-items:center;gap:6px}.rewsw input{width:22px;height:22px}
 #rewList{display:flex;flex-direction:column;gap:6px;margin:8px 0}#rewList .rw{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 8px;border:2px solid transparent}#rewList .rw.on{border-color:var(--teal)}#rewList .rw .t{all:unset;flex:1;text-align:left;cursor:pointer;font-size:15px}#rewList .rw button.x{all:unset;cursor:pointer;padding:2px 6px}
 body.rewoff #rewList,body.rewoff .rewbox .row,body.rewoff .rewbox .center{opacity:.45}#bMic.dead::after{content:"";position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:#e05a47;border:2px solid #fff}
@@ -462,7 +463,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <div id="bottom">
   <button class="btn soft" id="bPause"><span class="ic">⏸</span> <span class="lb">Pause</span></button>
   <button class="btn soft" id="bTimer"><span class="ic">⏳</span> <span class="lb">Minuteur</span></button>
-  <button class="btn soft" id="bVoice"><span class="ic">🗣️</span> <span class="lb">Voix</span></button>
+  <button class="btn soft" id="bVoice" style="display:none"><span class="ic">🗣️</span> <span class="lb">Voix</span></button>
+  <button class="btn soft" id="bRew"><span class="ic">🎁</span> <span class="lb">Cadeaux</span></button>
   <button class="btn soft" id="bBreath"><span class="ic">🌿</span> <span class="lb">Se calmer</span></button>
   <button class="btn soft" id="bSettings"><span class="ic">⚙️</span> <span class="lb">Réglages</span></button>
 </div>
@@ -473,7 +475,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <div id="calmGlow"></div><div id="breathCircle"><svg id="calmAnimB" aria-hidden="true"></svg><img id="calmImg" alt=""><span id="calmEmo"></span><svg id="calmAnim" aria-hidden="true"></svg></div><div id="calmFx"></div><div id="calmProp"></div><div id="calmCount"></div></div>
  <div id="calmBar"><i></i></div><div id="calmPhase"></div><div id="breathTxt">On respire ensemble…</div><div id="calmStrip"></div>
  <div id="breathBtns"><button class="btn soft small" id="calmPrev" aria-label="Étape précédente">◀</button><button class="btn soft small" id="calmPause" aria-label="Pause">⏸</button><button class="btn soft small" id="calmFwd" aria-label="Étape suivante">▶</button><button class="btn soft small" id="calmVoice" aria-label="Voix">🔊</button><button class="btn soft small" id="calmNext">🔀 Une autre idée</button><button class="btn small" id="calmStop">✓ C'est bon</button></div>
- <div class="calmDur" id="calmDurRow"><span class="dlb">⏱️ Durée</span><button class="chip" data-d="30">30 s</button><button class="chip" data-d="60">1 min</button><button class="chip" data-d="120">2 min</button><label class="dfree">autre <input type="text" inputmode="decimal" placeholder="…" aria-label="Durée libre en minutes"> min</label><span class="dbr"></span><span class="dlb">🔁 ou</span><button class="chip" data-t="1">1 fois</button><button class="chip" data-t="2">2 fois</button><button class="chip" data-t="3">3 fois</button></div>
+ <div class="calmDur" id="calmDurRow"><span class="dlb">⏱️ Durée</span><button class="chip" data-d="30">30 s</button><button class="chip" data-d="60">1 min</button><button class="chip" data-d="120">2 min</button><label class="dfree">autre <input type="text" inputmode="decimal" placeholder="…" aria-label="Durée libre en minutes"> min</label><span class="dbr"></span><span class="dlb">🔁 ou</span><button class="chip" data-t="1">1 fois</button><button class="chip" data-t="2">2 fois</button><button class="chip" data-t="3">3 fois</button></div><button id="calmRec" type="button"></button>
 </div></div>
 <div id="toast"></div>
 <button id="micWake" class="btn">🎤 Touchez ici pour réveiller le micro</button>
@@ -610,7 +612,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <!-- SE CALMER CHOIX -->
 <div class="panel" id="pKids"><div class="card">
   <h2>⭐ La classe</h2>
-  <div class="ktabs"><button class="chip on" id="kTabP">⭐ Points champions</button><button class="chip" id="kTabI">💡 Nos idées pour le calme</button></div>
+  <div class="ktabs"><button class="chip on" id="kTabP">⭐ Points</button><button class="chip" id="kTabR">🎁 Récompenses</button><button class="chip" id="kTabI">💡 Nos idées</button></div>
   <div id="kSecP">
     <div class="ktot" id="kTot"></div><div class="kbar"><i id="kBar"></i></div><div class="hint center" id="kGoalTxt"></div>
     <div class="center" style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn small" id="kAll">⭐ +1 à toute la classe</button><button class="btn small" id="kDay">🎆 Journée réussie !</button><button class="btn soft small" id="kDraw">🎲 Tirer au sort le gardien du calme</button><button class="btn soft small" id="kHide"></button></div>
@@ -619,14 +621,17 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
     <div class="kgrid" id="kGrid"></div>
     <div class="row"><textarea id="kNew" rows="2" placeholder="Un prénom par ligne (jusqu'à 35)" style="flex:1"></textarea><button class="btn small" id="kAdd">Ajouter</button></div>
     <div class="row"><label>Objectif de la classe</label><input type="number" id="kGoal" min="5" max="2000" style="width:90px"> </div>
-    <div class="rewbox"><h3>🎁 Récompenses <label class="rewsw"><input type="checkbox" id="rewOn"> <span id="rewOnTxt">activées</span></label></h3>
-      <p class="hint" style="line-height:1.5">Quand la classe (ou les enfants à la maison) atteint l'objectif ou réussit sa journée, l'appli annonce une récompense.<br><br>Touchez une idée pour la choisir, ou laissez « au hasard ».<br><br>✏️ modifier, ✕ retirer, ＋ ajouter.</p>
-      <div id="rewList"></div>
-      <div class="row"><input type="text" id="rewNew" placeholder="Une autre récompense…" style="flex:1;min-width:0"><button class="btn small" id="rewAdd">＋ Ajouter</button></div>
-      <div class="center" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn soft small" id="rewRand">🎲 Au hasard</button><button class="btn soft small" id="rewHome">🏠 Idées pour la maison</button><button class="btn soft small" id="rewClass">🏫 Idées pour la classe</button></div>
-    </div>
     <div class="center" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn soft small" id="kZero">↺ Remettre les points à zéro</button><button class="btn soft small" id="kWipe">🗑 Effacer tous les prénoms</button></div>
     <p class="hint center">🔒 Les prénoms, les points et les idées restent uniquement sur cet appareil : rien n'est envoyé sur Internet. Utilisez des prénoms ou des surnoms.</p>
+  </div>
+  <div id="kSecR" style="display:none">
+    <div class="rewbox" style="margin-top:4px"><h3>🎁 Récompenses <label class="rewsw"><input type="checkbox" id="rewOn"> <span id="rewOnTxt">activées</span></label></h3>
+      <p class="hint" style="line-height:1.5">Quand la classe (ou les enfants à la maison) atteint l'objectif ou réussit sa journée, l'appli annonce une récompense.<br><br>Touchez une idée pour la choisir, ou laissez « au hasard ».<br><br>✏️ modifier, ✕ retirer, ＋ ajouter.</p>
+      <div class="choices" id="rewTabs" style="margin:10px 0 0;justify-content:center"><button class="chip" data-k="c">🏫 En classe</button><button class="chip" data-k="m">🏠 À la maison</button></div>
+      <div id="rewList"></div>
+      <div class="row"><input type="text" id="rewNew" placeholder="Une autre récompense…" style="flex:1;min-width:0"><button class="btn small" id="rewAdd">＋ Ajouter</button></div>
+      <div class="center" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn soft small" id="rewRand">🎲 Au hasard</button><button class="btn soft small" id="rewReset">↺ Remettre les idées de départ</button></div>
+    </div>
   </div>
   <div id="kSecI" style="display:none">
     <p class="hint center">Chaque enfant propose ce qui pourrait aider tout le monde à être calme. On note, on vote, et les idées choisies rejoignent les moments « se calmer ».</p>
@@ -840,7 +845,7 @@ function allowedTheme(t){return FULL||THEMES[t].free;}
 if(!allowedTheme(G.theme))G.theme="jardin";
 function animalsOf(t){if(!G.animals[t])G.animals[t]=toAnimals(t);return G.animals[t];}
 document.querySelectorAll(".FREEONLY").forEach(e=>e.style.display=FULL?"none":"");
-if(!FULL){$("#bVoice").style.display="none";}
+if(!FULL){$("#bRew").style.display="none";}
 
 /* ================= DESSIN DU DÉCOR ================= */
 let VIEW={s:1,x0:0,y0:0,vw:1600,vh:1000},LAND={x:300,y:600,sc:1},WATER={x:1150,y:800,rx:210,ry:55};
@@ -1317,7 +1322,7 @@ function doCalm(c){
   $("#breath").classList.add("on");$("#breathName").textContent=c.e+" "+c.n;
   const gs=gestOf(c);$("#calmCard").classList.toggle("gest",!!gs);
   const g=calmGuide(),im=$("#calmImg"),em=$("#calmEmo");if(gs){$("#calmProp").innerHTML=g?`<img src="${imgOf(g)}" alt="">`:"";em.textContent="";}else if(g&&G.drawn!==0){im.src=imgOf(g);im.style.display="";em.textContent="";$("#calmProp").textContent=c.e;}else{im.style.display="none";im.removeAttribute("src");em.textContent=c.e;$("#calmProp").textContent="";}
-  $("#calmVoice").textContent=G.calmVoice===0?"🔇":"🔊";calmShowStep();
+  $("#calmVoice").textContent=G.calmVoice===0?"🔇":"🔊";try{paintRec();}catch(e){}calmShowStep();
 }
 function endCalm(){try{cancelAnimationFrame(animRaf);$("#calmAnim").innerHTML="";$("#calmAnimB").innerHTML="";}catch(e){}clearTimeout(calmT);clearInterval(calmFxT);clearInterval(calmCountT);calmHush();calmDone=false;calmPaused=false;document.querySelectorAll("#calmBravo").forEach(e=>e.remove());$("#calmFx").innerHTML="";$("#breath").classList.remove("on");$("#breathCircle").style.transform="scale(1)";breathing=false;calmTime=0;smooth=0;}
 /* ===== La classe : points de calme et idées des enfants (tout reste sur l'appareil) ===== */
@@ -1343,17 +1348,25 @@ function classParty(msg,sub){const d=document.createElement("div");d.id="party";
 function kidTotal(){return (G.kids||[]).reduce((a,k)=>a+(k.p||0),0);}
 const REW_CLASSE=["Je m'assois sur le siège de la maîtresse","5 minutes de récréation en plus","La maîtresse nous lit une histoire","On choisit la chanson du jour","Un moment de dessin libre","Un grand jeu tous ensemble"];
 const REW_MAISON=["Papa ou maman fait un jeu de société avec moi","Je choisis mon dessert","Je choisis l'histoire du soir","On construit une cabane dans le salon","Un câlin-lecture sous la couette","On va au parc ensemble"];
-function rewList(){if(!G.rewards){G.rewards=((G.place||"classe")==="classe"?REW_CLASSE:REW_MAISON).slice();if(G.kidReward){if(!G.rewards.includes(G.kidReward))G.rewards.unshift(G.kidReward);if(G.rewOn==null)G.rewOn=1;}}return G.rewards;}
-function rewPick(){if(!G.rewOn)return "";const L=rewList();if(G.kidReward&&L.includes(G.kidReward))return G.kidReward;return L.length?L[Math.floor(Math.random()*L.length)]:"";}
-function renderRew(){const L=rewList(),box=$("#rewList");$("#rewOn").checked=!!G.rewOn;$("#rewOnTxt").textContent=G.rewOn?"activées":"désactivées";document.body.classList.toggle("rewoff",!G.rewOn);
-  box.innerHTML=L.map((r,i)=>`<div class="rw${G.kidReward===r?" on":""}"><button class="t" data-i="${i}">${G.kidReward===r?"✅ ":"🎁 "}${esc(r)}</button><button class="x" data-e="${i}" title="Modifier" aria-label="Modifier">✏️</button><button class="x" data-x="${i}" title="Retirer" aria-label="Retirer">✕</button></div>`).join("")||'<p class="hint center">Aucune récompense : ajoutez-en une ci-dessous.</p>';
-  $("#rewRand").classList.toggle("on",!G.kidReward);
-  box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const r=L[+b.dataset.i];G.kidReward=G.kidReward===r?"":r;save();renderKids();});
-  box.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const i=+b.dataset.e,o=L[i],n=prompt("Modifier la récompense :",o);if(n&&n.trim()){L[i]=n.trim().slice(0,80);if(G.kidReward===o)G.kidReward=L[i];save();renderKids();}});
-  box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const i=+b.dataset.x;if(G.kidReward===L[i])G.kidReward="";L.splice(i,1);save();renderKids();});}
+function rewKind(){return (G.place||"classe")==="classe"?"c":"m";}
+function rewData(){if(!G.rew){const c=REW_CLASSE.slice(),m=REW_MAISON.slice();
+    if(G.rewards){G.rewards.forEach(r=>{if(REW_MAISON.includes(r)){}else if(!REW_CLASSE.includes(r))(rewKind()==="c"?c:m).push(r);});}
+    else if(G.kidReward){(rewKind()==="c"?c:m).unshift(G.kidReward);if(G.rewOn==null)G.rewOn=1;}
+    const k=rewKind(),kr=G.kidReward||"",kk=REW_MAISON.includes(kr)?"m":REW_CLASSE.includes(kr)?"c":k;if(kr&&!(kk==="c"?c:m).includes(kr))(kk==="c"?c:m).unshift(kr);G.rew={c,m,sel:{c:kk==="c"?kr:"",m:kk==="m"?kr:""}};delete G.rewards;}
+  return G.rew;}
+let rewTab=null;
+function rewList(k){return rewData()[k||rewKind()];}
+function rewPick(){rewData();if(!G.rewOn)return "";const k=rewKind(),L=rewList(k),sel=rewData().sel[k];if(sel&&L.includes(sel))return sel;return L.length?L[Math.floor(Math.random()*L.length)]:"";}
+function renderRew(){const D=rewData(),k=rewTab||rewKind(),L=D[k],sel=D.sel[k]||"",box=$("#rewList");$("#rewOn").checked=!!G.rewOn;$("#rewOnTxt").textContent=G.rewOn?"activées":"désactivées";document.body.classList.toggle("rewoff",!G.rewOn);
+  $("#rewTabs").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  box.innerHTML='<p class="hint center" style="margin:2px 0 0;font-weight:700">'+(k==="c"?"Idées pour la classe":"Idées pour la maison")+'</p>'+L.map((r,i)=>`<div class="rw${sel===r?" on":""}"><button class="t" data-i="${i}">${sel===r?"✅ ":"🎁 "}${esc(r)}</button><button class="x" data-e="${i}" title="Modifier" aria-label="Modifier">✏️</button><button class="x" data-x="${i}" title="Retirer" aria-label="Retirer">✕</button></div>`).join("")||'<p class="hint center">Aucune récompense : ajoutez-en une ci-dessous.</p>';
+  $("#rewRand").classList.toggle("on",!sel);
+  box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const r=L[+b.dataset.i];D.sel[k]=sel===r?"":r;save();renderKids();});
+  box.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const i=+b.dataset.e,o=L[i],n=prompt("Modifier la récompense :",o);if(n&&n.trim()){L[i]=n.trim().slice(0,80);if(D.sel[k]===o)D.sel[k]=L[i];save();renderKids();}});
+  box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const i=+b.dataset.x;if(D.sel[k]===L[i])D.sel[k]="";L.splice(i,1);save();renderKids();});}
 function renderKids(){const K=G.kids||(G.kids=[]),tot=kidTotal(),goal=Math.max(5,+G.kidGoal||50);
   $("#kTot").textContent="⭐ "+tot+" point"+(tot>1?"s":"")+" champion"+(tot>1?"s":"")+" pour la classe";$("#kBar").style.width=Math.min(100,tot/goal*100)+"%";
-  $("#kGoalTxt").textContent=tot>=goal?"🎉 Objectif atteint"+(G.rewOn&&G.kidReward?" : "+G.kidReward:"")+" !":"Encore "+(goal-tot)+" ⭐ pour l'objectif"+(G.rewOn&&G.kidReward?" : "+G.kidReward:"");
+  $("#kGoalTxt").textContent=(sr=>tot>=goal?"🎉 Objectif atteint"+(G.rewOn&&sr?" : "+sr:"")+" !":"Encore "+(goal-tot)+" ⭐ pour l'objectif"+(G.rewOn&&sr?" : "+sr:""))(()=>{const v=rewData().sel[rewKind()]||"";return rewList().includes(v)?v:"";})();
   $("#kGoal").value=goal;try{renderRew();}catch(e){}$("#kHide").textContent=G.kidHide?"👁 Montrer les points de chacun":"🙈 Cacher les points de chacun";
   const gr=$("#kGrid");gr.innerHTML=K.length?"":'<p class="hint center" style="grid-column:1/-1">Ajoutez les prénoms de la classe ci-dessous.</p>';
   K.forEach((k,i)=>{const d=document.createElement("div");d.className="kid";d.innerHTML=`<div class="kn">${esc(k.n)}</div><div class="kp">${G.kidHide?"⭐":"⭐ "+(k.p||0)}${!G.kidHide&&(k.p||0)>=10?`<div class="kc">${"🏆".repeat(Math.min(5,Math.floor(k.p/10)))}${k.p>=60?" ×"+Math.floor(k.p/10):""}</div>`:""}</div><div class="ktools"><button class="m" aria-label="Corriger">−</button><button class="e" aria-label="Modifier">✏️</button><button class="x" aria-label="Retirer">✕</button></div>`;
@@ -1370,9 +1383,9 @@ function renderIdeas(){const L=G.ideas||(G.ideas=[]),box=$("#iList");box.innerHT
     d.querySelector(".e").onclick=()=>{const t=prompt("L'idée :",it.t);if(t===null)return;const a=prompt("Proposée par (facultatif) :",it.a||"");if(t.trim()){it.t=t.trim();it.a=(a||"").trim();save();renderIdeas();}};
     d.querySelector(".x").onclick=()=>confirmInline(d,"Retirer cette idée ?",()=>{L.splice(i,1);save();renderIdeas();});
     box.appendChild(d);});}
-function kidTab(w){$("#kSecP").style.display=w==="p"?"":"none";$("#kSecI").style.display=w==="i"?"":"none";$("#kTabP").classList.toggle("on",w==="p");$("#kTabI").classList.toggle("on",w==="i");}
-$("#bKids").onclick=()=>{kidTab("p");$("#kidPick").textContent="";$("#iPick").textContent="";renderKids();renderIdeas();open("pKids");};
-$("#kTabP").onclick=()=>kidTab("p");$("#kTabI").onclick=()=>kidTab("i");
+function kidTab(w){$("#kSecR").style.display=w==="r"?"":"none";$("#kTabR").classList.toggle("on",w==="r");$("#kSecP").style.display=w==="p"?"":"none";$("#kSecI").style.display=w==="i"?"":"none";$("#kTabP").classList.toggle("on",w==="p");$("#kTabI").classList.toggle("on",w==="i");}
+$("#bKids").onclick=()=>{rewTab=null;kidTab("p");$("#kidPick").textContent="";$("#iPick").textContent="";renderKids();renderIdeas();open("pKids");};
+$("#kTabP").onclick=()=>kidTab("p");$("#kTabI").onclick=()=>kidTab("i");$("#kTabR").onclick=()=>kidTab("r");
 $("#kAdd").onclick=()=>{const K=G.kids;const names=$("#kNew").value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);if(!names.length)return toast("Écrivez d'abord un prénom.");
   let added=0,rest=[];for(const n of names){if(K.length>=35){rest.push(n);continue;}K.push({n:n.slice(0,30),p:0});added++;}$("#kNew").value=rest.join("\n");save();renderKids();toast((added?added+" prénom"+(added>1?"s":"")+" ajouté"+(added>1?"s":"")+". ":"")+(rest.length?"35 élèves au maximum : "+rest.length+" prénom"+(rest.length>1?"s":"")+" non ajouté"+(rest.length>1?"s":"")+" (restés dans la case).":""),5000);};
 $("#kAll").onclick=()=>{if(!G.kids.length)return toast("Ajoutez d'abord les prénoms.");const goal=Math.max(5,+G.kidGoal||50),was=kidTotal()<goal;G.kids.forEach(k=>k.p=(k.p||0)+1);save();chime([784,988,1175],.05);renderKids();if(was&&kidTotal()>=goal){const r=rewPick();classParty((G.place||"classe")==="classe"?"🎉 Bravo la classe !":"🎉 Bravo les enfants !","Vous avez atteint l'objectif de la classe !"+(r?"<br>🎁 Votre récompense : <b>"+esc(r)+"</b>":""));}};
@@ -1381,10 +1394,10 @@ $("#kDay").onclick=()=>{G.classDays=(G.classDays||0)+1;save();classParty((G.plac
 $("#kHide").onclick=()=>{G.kidHide=G.kidHide?0:1;save();renderKids();};
 $("#kGoal").onchange=()=>{G.kidGoal=Math.max(5,Math.min(2000,+$("#kGoal").value||50));save();renderKids();};
 $("#rewOn").onchange=()=>{G.rewOn=$("#rewOn").checked?1:0;save();renderKids();};
-$("#rewAdd").onclick=()=>{const v=$("#rewNew").value.trim().slice(0,80);if(!v)return toast("Écrivez d'abord la récompense.");rewList().push(v);$("#rewNew").value="";save();renderKids();};
-$("#rewRand").onclick=()=>{G.kidReward="";save();renderKids();};
-$("#rewHome").onclick=()=>{const L=rewList();REW_MAISON.forEach(r=>{if(!L.includes(r))L.push(r);});save();renderKids();toast("Idées pour la maison ajoutées.");};
-$("#rewClass").onclick=()=>{const L=rewList();REW_CLASSE.forEach(r=>{if(!L.includes(r))L.push(r);});save();renderKids();toast("Idées pour la classe ajoutées.");};
+$("#rewAdd").onclick=()=>{const v=$("#rewNew").value.trim().slice(0,80);if(!v)return toast("Écrivez d'abord la récompense.");rewList(rewTab||rewKind()).push(v);$("#rewNew").value="";save();renderKids();};
+$("#rewRand").onclick=()=>{rewData().sel[rewTab||rewKind()]="";save();renderKids();};
+$("#rewReset").onclick=function(){const k=rewTab||rewKind();confirmInline(this.parentElement,"Remettre les idées de départ "+(k==="c"?"pour la classe":"pour la maison")+" ?",()=>{const D=rewData();D[k]=(k==="c"?REW_CLASSE:REW_MAISON).slice();D.sel[k]="";save();renderKids();});};
+$("#rewTabs").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{rewTab=b.dataset.k;renderKids();});
 $("#kZero").onclick=function(){confirmInline(this.parentElement,"Remettre tous les points à zéro ?",()=>{G.kids.forEach(k=>k.p=0);save();renderKids();});};
 $("#kWipe").onclick=function(){confirmInline(this.parentElement,"Effacer tous les prénoms et leurs points ?",()=>{G.kids=[];save();renderKids();});};
 $("#iAdd").onclick=()=>{const t=$("#iNew").value.trim();if(!t)return toast("Écrivez d'abord l'idée.");G.ideas.push({t:t.slice(0,120),a:$("#iWho").value.trim().slice(0,30),v:0});$("#iNew").value="";$("#iWho").value="";save();renderIdeas();};
@@ -1472,6 +1485,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     const P=PAINT[k],A=animalsOf(k).filter(a=>imgOf(a)).slice(0,3);b.innerHTML=(P?`<span class="tpic" style="background-image:url(${P.src})">${A.map(a=>`<img src="${imgOf(a)}" alt="">`).join("")}</span>`:`<span class="ti">${T.icon}</span>`)+`<b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
+$("#bRew").onclick=()=>{rewTab=null;kidTab("r");renderKids();renderIdeas();open("pKids");};
 $("#bScene").onclick=()=>{themeCards($("#quickThemes"),()=>close("pScene"));open("pScene");};
 function paintTopMin(){document.body.classList.toggle("topmin",!!G.topMin);const b=$("#bTopMin");b.textContent=G.topMin?"▾":"▴";b.title=G.topMin?"Agrandir le cadre":"Réduire le cadre";}
 $("#bTopMin").onclick=e=>{e.stopPropagation();G.topMin=G.topMin?0:1;save();paintTopMin();try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(_){}try{repositionAnimals();}catch(_){}};
@@ -1484,7 +1498,7 @@ function setTheme(k){try{mistV=0;$("#mist").style.opacity=0;clearPrints();}catch
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
   DB.groups.forEach((g,i)=>{const b=document.createElement("button");b.className="chip"+(i===DB.cur?" on":"");b.textContent="👥 "+g.name;b.onclick=()=>{switchGroup(i);renderHomeGroups();};c.appendChild(b);});}
-function switchGroup(i){DB.cur=i;G=DB.groups[i];save();applyManual&&applyManual();clearAnimals();sessionCalm=0;drawScene();refreshAll();}
+function switchGroup(i){rewTab=null;DB.cur=i;G=DB.groups[i];save();applyManual&&applyManual();clearAnimals();sessionCalm=0;drawScene();refreshAll();}
 function refreshAll(){paintChips();try{paintDur();}catch(e){}setMark();themeCards($("#homeThemes"));themeCards($("#setThemes"));updateVoiceBadge();$("#gName").textContent=FULL?"👥 "+G.name:"";updateGoal();}
 
 function applyManual(){document.body.classList.toggle("manual",!!G.manual);try{$("#bMic").textContent=G.manual?"🔇":"🎤";$("#bMic").classList.toggle("off",!!G.manual);}catch(e){}if(G.manual){try{if(micStream)micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;an=null;running=false;}if(G.manual){$("#state").textContent="✋ Sans micro";$("#micWake").classList.remove("on");}}
@@ -1657,6 +1671,7 @@ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawScene,1
 if(FULL){$("#fullCta").textContent="✅ Vous avez la version complète. Merci pour votre confiance !";}
 else if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a");a.href=FULL_URL;a.className="btn gold";a.textContent="Obtenir la version complète";a.style.textDecoration="none";$("#fullCta").appendChild(a);}
 try{migrateCalmTexts();}catch(e){}
+try{if(FULL&&!localStorage.getItem("chu_novoice")){localStorage.setItem("chu_novoice","1");[G,...(DB.groups||[])].forEach(g=>{if(g)g.voice=-1;});save();updateVoiceBadge();setMark();}}catch(e){}
 try{if(FULL&&!localStorage.getItem("chu_calms26")){localStorage.setItem("chu_calms26","1");[G,...(DB.groups||[])].forEach(g=>{if(!g||!g.calms)return;const have=g.calms.map(c=>c.n);CALMS.filter(c=>c.nw&&!have.includes(c.n)).forEach(c=>g.calms.push({e:c.e,n:c.n,b:c.b?1:0,s:c.s.slice(),on:1}));g.calms.forEach(c=>{if(["La vague","Le mot doux","L'ours qui se repose"].includes(c.n))c.on=0;});});save();}}catch(e){}
 try{if(!localStorage.getItem("chu_thr55")){localStorage.setItem("chu_thr55","1");[G,...(DB.groups||[])].forEach(g=>{if(g&&g.place==="maison"&&g.thr===45)g.thr=55;if(g&&g.place==="cabinet"&&g.thr===40)g.thr=55;});save();}}catch(e){}
 try{let ch=0;[G,...(DB.groups||[])].forEach(g=>{if(g&&g.place==="cabinet"){g.place="maison";g.placeLabel="Au cabinet";g.customPlaces=g.customPlaces||PLACE_DEF.map(c=>({...c}));if(!g.customPlaces.some(c=>c.n==="Au cabinet"))g.customPlaces.push({n:"Au cabinet",like:"maison"});ch=1;}});if(ch){save();try{paintChips();}catch(_){}}}catch(e){}
@@ -1684,7 +1699,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v18";
+const APP_V="chuchotis-v19";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
@@ -1714,7 +1729,12 @@ function pipUpdate(force){if(!pipWin)return;const n=performance.now();if(!force&
   d.body.classList.toggle("loud",/Trop fort/.test($("#state").textContent));
   const key=present.map(p=>p.a.n).join("|");const pa=d.getElementById("pa");if(pa.dataset.k!==key){pa.dataset.k=key;pa.innerHTML=present.map(p=>{const u=imgOf(p.a);return u?`<img src="${new URL(u,location.href).href}" alt="${p.a.n}" title="${p.a.n}">`:`<span title="${p.a.n}">${p.a.e||"🐾"}</span>`;}).join("");}}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-function paintDur(){const T=calmTimes(),d=calmDur(),pre=[30,60,120].includes(d);document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip[data-d]").forEach(b=>b.classList.toggle("on",!T&&+b.dataset.d===d));r.querySelectorAll(".chip[data-t]").forEach(b=>b.classList.toggle("on",+b.dataset.t===T));const i=r.querySelector("input");i.classList.toggle("on",!T&&!pre);if(document.activeElement!==i)i.value=pre?"":String(Math.round(d/6)/10).replace(".",",");});}
+const REC={"Le ballon":[30,"pour redescendre vite"],"La bougie":[30,"pour redescendre vite"],"Les mains qui poussent":[30,"pour évacuer l'énergie"],"La statue":[30,"pour se recentrer"],"Le point magique":[30,"pour se recentrer"],"Ouvre, ferme":[30,"pour se recentrer"],"Le mot doux":[30,"pour se poser"],
+"L'abeille":[60,"pour se poser"],"La tortue":[60,"pour se poser"],"La main qui respire":[60,"pour se poser"],"La vague":[60,"pour se poser"],"Au ralenti":[60,"pour se recentrer"],"L'arbre":[60,"pour se recentrer"],"Le citron pressé":[60,"pour relâcher les tensions"],"Le spaghetti":[60,"pour relâcher les tensions"],"Mou et dur":[60,"pour relâcher les tensions"],"Le chat qui s'étire":[60,"pour se réveiller en douceur"],"Le genou croisé":[60,"pour se réveiller et se concentrer"],"Le câlin papillon":[60,"pour se rassurer"],"Pouce et petit doigt":[60,"pour se concentrer"],"Les orteils":[60,"pour se concentrer"],"Tapote et frotte":[60,"pour se concentrer"],"Un mot gentil pour moi":[60,"pour prendre confiance"],
+"Lourd comme un rocher":[120,"pour relâcher en profondeur"],"L'ours qui se repose":[120,"pour relâcher en profondeur"],"Le massage des mains":[120,"pour se poser longuement"],"Les petits bruits":[120,"pour calmer toute la classe"],"Les jolies choses":[120,"pour apaiser le climat de la classe"],"Un mot gentil pour quelqu'un":[120,"pour apaiser le climat de la classe"]};
+function paintRec(){const b=$("#calmRec");if(!b)return;const r=calmBase&&REC[calmBase.n];if(!r){b.textContent="";return;}const on=!calmTimes()&&calmDur()===r[0];b.classList.toggle("on",on);b.textContent=(on?"✅ ":"💡 ")+"Conseillé : "+(r[0]<60?r[0]+" s":r[0]/60+" min")+", "+r[1];b.title=on?"":"Toucher pour choisir cette durée";}
+function paintDur(){const T=calmTimes(),d=calmDur(),pre=[30,60,120].includes(d);$("#calmRec").onclick=()=>{const r=calmBase&&REC[calmBase.n];if(r)setDur(r[0]);};
+document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip[data-d]").forEach(b=>b.classList.toggle("on",!T&&+b.dataset.d===d));r.querySelectorAll(".chip[data-t]").forEach(b=>b.classList.toggle("on",+b.dataset.t===T));const i=r.querySelector("input");i.classList.toggle("on",!T&&!pre);if(document.activeElement!==i)i.value=pre?"":String(Math.round(d/6)/10).replace(".",",");});paintRec();}
 function setTimes(t){G.calmTimes=t;save();paintDur();if(breathing&&calmBase){doCalm(calmBase);}}
 function setDur(d){G.calmTimes=0;G.calmDur=Math.max(15,Math.min(600,Math.round(d)));save();paintDur();if(breathing&&calmBase){doCalm(calmBase);}}
 document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip[data-d]").forEach(b=>b.onclick=()=>setDur(+b.dataset.d));r.querySelectorAll(".chip[data-t]").forEach(b=>b.onclick=()=>setTimes(+b.dataset.t));
