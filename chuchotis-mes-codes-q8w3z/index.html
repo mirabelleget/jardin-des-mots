@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Mes codes d'essai · Chuchotis</title>
+<style>
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f4a52;background:linear-gradient(#e9f8fb,#f4fbf8);min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:18px 14px 60px}h1{font-size:24px;margin:6px 0 14px}h2{font-size:18px;margin:0 0 10px}
+.card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(0,40,50,.08);padding:16px;margin:0 0 14px}
+input,select{font:inherit;padding:10px 12px;border:2px solid #cfe6e0;border-radius:12px;box-sizing:border-box}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input{flex:1;min-width:160px}
+button{font:700 15px inherit;font-family:inherit;border:0;border-radius:99px;padding:10px 16px;cursor:pointer;background:#1f7a6a;color:#fff}
+button.soft{background:#e3f4ef;color:#1f6b5c}button.warn{background:#fde8e1;color:#a8431f}button:disabled{opacity:.5}
+.hint{color:#5d7c80;font-size:14px;margin:4px 0}.msg{min-height:20px;font-weight:700}
+.code{border:2px solid #e6f1ee;border-radius:16px;padding:12px;margin:10px 0}.code b.c{font-size:18px;letter-spacing:.5px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;margin-left:6px}.t-ok{background:#e3f4ef;color:#1f6b5c}.t-wait{background:#fff3d6;color:#8a5a00}.t-end{background:#f1e6e2;color:#8a4a32}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts button{padding:7px 12px;font-size:14px}
+textarea{width:100%;box-sizing:border-box;font:inherit;border:2px solid #cfe6e0;border-radius:12px;padding:10px;min-height:150px}
+</style></head><body><main>
+<h1>🌿 Mes codes d'essai · Le jardin des chuchotis</h1>
+
+<div class="card" id="cLogin">
+  <h2>Me connecter</h2>
+  <p class="hint">Cette page est réservée à Juliette. Utilisez votre adresse Gmail pro.</p>
+  <div class="row"><input id="em" type="email" placeholder="Votre adresse e-mail" autocomplete="username"></div>
+  <div class="row"><input id="pw" type="password" placeholder="Votre mot de passe" autocomplete="current-password"></div>
+  <div class="row"><button id="bIn">Me connecter</button><button class="soft" id="bUp">Créer mon accès (la 1re fois)</button><button class="soft" id="bForgot">Mot de passe oublié</button></div>
+  <p class="msg" id="mLogin"></p>
+</div>
+
+<div id="cApp" style="display:none">
+  <div class="card">
+    <h2>➕ Nouveau code pour une enseignante ou un enseignant</h2>
+    <div class="row"><input id="nNom" placeholder="Prénom et nom (ex. Claire Martin, école Jean Moulin)"></div>
+    <div class="row"><label>Durée</label><select id="nDays"><option value="14">2 semaines</option><option value="21" selected>3 semaines</option><option value="28">4 semaines</option></select>
+      <label>Appareils</label><select id="nMax"><option>1</option><option selected>2</option><option>3</option></select>
+      <button id="bNew">Créer le code</button></div>
+    <p class="hint">Les 3 semaines commencent le jour où la personne tape son code, pas aujourd'hui.</p>
+    <p class="msg" id="mNew"></p>
+  </div>
+  <div class="card" id="cMail" style="display:none">
+    <h2>✉️ Message prêt à envoyer</h2>
+    <p class="hint">Copiez-le dans un e-mail à la personne. Rien n'est envoyé automatiquement.</p>
+    <textarea id="mailTxt"></textarea>
+    <div class="row"><button id="bCopy">📋 Copier le message</button></div>
+  </div>
+  <div class="card">
+    <h2>📋 Mes codes</h2>
+    <div class="row"><button class="soft" id="bRefresh">↻ Actualiser</button><button class="soft" id="bOut">Me déconnecter</button></div>
+    <div id="list"><p class="hint">Chargement…</p></div>
+  </div>
+</div>
+</main>
+<script>
+const KEY="AIzaSyAjoKze49iDclwBKQyiyBln_SSQGcvXBIA",IT="https://identitytoolkit.googleapis.com/v1/accounts:",FS="https://firestore.googleapis.com/v1/projects/avenir-psychomot/databases/(default)/documents/essais",APP="https://mirabelleget.github.io/jardin-des-mots/chuchotis-essai-k4p9/",DAY=864e5;
+const $=s=>document.querySelector(s);let tok=null,tokT=0;
+const ERR={EMAIL_EXISTS:"Cet accès existe déjà : touchez « Me connecter ».",INVALID_LOGIN_CREDENTIALS:"Adresse ou mot de passe incorrect.",INVALID_PASSWORD:"Mot de passe incorrect.",EMAIL_NOT_FOUND:"Aucun accès avec cette adresse : touchez « Créer mon accès ».",OPERATION_NOT_ALLOWED:"La connexion par e-mail n'est pas encore activée dans Firebase (étape 1 du mode d'emploi).",WEAK_PASSWORD:"Mot de passe trop court : 6 caractères au moins.",TOO_MANY_ATTEMPTS_TRY_LATER:"Trop d'essais : attendez quelques minutes."};
+async function it(path,body){const r=await fetch(IT+path+"?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok){const c=(j.error&&j.error.message||"").split(" ")[0];throw new Error(ERR[c]||("Erreur : "+c));}return j;}
+async function refresh(){const rt=localStorage.getItem("cod_rt");if(!rt)return false;const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(rt)});if(!r.ok){localStorage.removeItem("cod_rt");return false;}const j=await r.json();tok=j.id_token;tokT=Date.now();localStorage.setItem("cod_rt",j.refresh_token);return true;}
+async function T(){if(!tok||Date.now()-tokT>50*60e3)await refresh();return tok;}
+async function fs(method,path,body){const r=await fetch(FS+path,{method,headers:{"Authorization":"Bearer "+await T(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(!r.ok){const j=await r.json().catch(()=>({}));const m=(j.error&&j.error.status)||r.status;throw new Error(m==="PERMISSION_DENIED"?"Accès refusé : vérifiez que votre adresse est confirmée (lien reçu par e-mail) et que les règles Firebase sont publiées.":"Erreur Firebase : "+m);}return r.status===200?r.json():{};}
+function sess(j){tok=j.idToken;tokT=Date.now();localStorage.setItem("cod_rt",j.refreshToken);}
+$("#bUp").onclick=async()=>{const m=$("#mLogin");try{const j=await it("signUp",{email:$("#em").value.trim(),password:$("#pw").value,returnSecureToken:true});sess(j);await it("sendOobCode",{requestType:"VERIFY_EMAIL",idToken:j.idToken});m.textContent="✅ Accès créé. Ouvrez l'e-mail de confirmation reçu (regardez aussi les spams), touchez le lien, puis revenez ici et touchez « Me connecter ».";}catch(e){m.textContent=e.message;}};
+$("#bIn").onclick=async()=>{const m=$("#mLogin");try{const j=await it("signInWithPassword",{email:$("#em").value.trim(),password:$("#pw").value,returnSecureToken:true});sess(j);m.textContent="";start();}catch(e){m.textContent=e.message;}};
+$("#bForgot").onclick=async()=>{const m=$("#mLogin");try{await it("sendOobCode",{requestType:"PASSWORD_RESET",email:$("#em").value.trim()});m.textContent="✅ E-mail envoyé pour choisir un nouveau mot de passe.";}catch(e){m.textContent=e.message;}};
+$("#bOut").onclick=()=>{localStorage.removeItem("cod_rt");tok=null;$("#cApp").style.display="none";$("#cLogin").style.display="";};
+function start(){$("#cLogin").style.display="none";$("#cApp").style.display="";load();}
+const num=f=>f?+(f.integerValue??f.doubleValue??0):0,str=f=>f&&f.stringValue||"";
+const fmt=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+function genCode(nom){const base=(nom.split(/[\s,]+/)[0]||"PROF").normalize("NFD").replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,10)||"PROF";const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";return "ESSAI-"+base+"-"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>A[b%A.length]).join("");}
+function mail(code,nom,days,max){const prenom=nom.split(/[\s,]+/)[0]||"";return `Bonjour ${prenom},
+
+Merci beaucoup d'accepter d'essayer « Le jardin des chuchotis » dans votre classe.
+
+C'est une appli qui écoute le niveau sonore de la classe (rien n'est enregistré) : quand c'est calme, de petits animaux dessinés arrivent un par un ; quand c'est trop bruyant, ils repartent. Il y a aussi des exercices « Se calmer » guidés par ma voix, des points champions et des récompenses.
+
+Pour commencer :
+1. Ouvrez ce lien sur l'ordinateur de la classe (Chrome ou Edge) : ${APP}?code=${code}
+2. Votre code est : ${code}
+3. Autorisez le micro quand le navigateur le demande.
+
+Votre essai dure ${days===21?"3 semaines":days===14?"2 semaines":"4 semaines"} à partir de la première ouverture, sur ${max} appareil${max>1?"s":""} au maximum.
+
+Ce qui m'aiderait beaucoup à la fin : est-ce que le micro a bien marché dans votre classe ? L'affichage au tableau était-il assez grand ? Les enfants ont-ils aimé ? Le réseau de l'école a-t-il bloqué quelque chose ?
+
+Un grand merci, et très bon essai !
+
+Juliette Rigaut
+Psychomotricienne
+51 avenue du Général de Gaulle, 78290 Croissy-sur-Seine
+06 62 16 69 25`;}
+$("#bNew").onclick=async()=>{const nom=$("#nNom").value.trim(),days=+$("#nDays").value,max=+$("#nMax").value,m=$("#mNew");if(!nom){m.textContent="Écrivez d'abord le nom de la personne.";return;}
+  const code=genCode(nom);try{await fs("POST","?documentId="+code,{fields:{nom:{stringValue:nom.slice(0,80)},days:{integerValue:String(days)},max:{integerValue:String(max)},devs:{mapValue:{fields:{}}},off:{booleanValue:false},cree:{integerValue:String(Date.now())}}});
+    m.textContent="✅ Code créé : "+code;$("#nNom").value="";$("#mailTxt").value=mail(code,nom,days,max);$("#cMail").style.display="";load();}catch(e){m.textContent=e.message;}};
+$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#mailTxt").value);$("#bCopy").textContent="✅ Copié";setTimeout(()=>$("#bCopy").textContent="📋 Copier le message",2000);}catch(e){$("#mailTxt").select();document.execCommand("copy");}};
+$("#bRefresh").onclick=()=>load();
+async function load(){const L=$("#list");try{const j=await fs("GET","?pageSize=300");const docs=(j.documents||[]).sort((a,b)=>num(b.fields.cree)-num(a.fields.cree));
+  if(!docs.length){L.innerHTML='<p class="hint">Aucun code pour l\'instant.</p>';return;}
+  L.innerHTML="";const now=Date.now();
+  docs.forEach(d=>{const f=d.fields,code=d.name.split("/").pop(),act=num(f.act),days=num(f.days)||21,max=num(f.max)||2,devs=Object.keys((f.devs&&f.devs.mapValue&&f.devs.mapValue.fields)||{}),off=!!(f.off&&f.off.booleanValue),end=act+days*DAY;
+    const st=off?'<span class="tag t-end">arrêté</span>':!act?'<span class="tag t-wait">pas encore ouvert</span>':now>end?'<span class="tag t-end">terminé</span>':'<span class="tag t-ok">en cours, encore '+Math.ceil((end-now)/DAY)+' j</span>';
+    const el=document.createElement("div");el.className="code";
+    el.innerHTML=`<div><b class="c">${code}</b>${st}</div><div>${str(f.nom).replace(/</g,"&lt;")}</div><div class="hint">${days} jours · ${devs.length}/${max} appareil${max>1?"s":""} utilisé${devs.length>1?"s":""}${act?" · ouvert le "+fmt(act)+" · fin le "+fmt(end):""}</div>
+    <div class="acts"><button class="soft" data-a="mail">✉️ Message</button><button class="soft" data-a="ren">✏️ Modifier le nom</button><button class="soft" data-a="free">↺ Libérer les appareils</button><button class="soft" data-a="plus">＋7 jours</button><button class="soft" data-a="dev">＋1 appareil</button><button class="${off?"soft":"warn"}" data-a="off">${off?"▶ Réactiver":"⏸ Arrêter"}</button><button class="warn" data-a="del">✕ Supprimer</button></div>`;
+    el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;try{
+      if(a==="mail"){$("#mailTxt").value=mail(code,str(f.nom),days,max);$("#cMail").style.display="";$("#cMail").scrollIntoView({behavior:"smooth"});return;}
+      if(a==="ren"){const n=prompt("Nom de la personne :",str(f.nom));if(!n||!n.trim())return;await fs("PATCH","/"+code+"?updateMask.fieldPaths=nom",{fields:{nom:{stringValue:n.trim().slice(0,80)}}});}
+      if(a==="free")await fs("PATCH","/"+code+"?updateMask.fieldPaths=devs",{fields:{devs:{mapValue:{fields:{}}}}});
+      if(a==="plus")await fs("PATCH","/"+code+"?updateMask.fieldPaths=days",{fields:{days:{integerValue:String(days+7)}}});
+      if(a==="dev")await fs("PATCH","/"+code+"?updateMask.fieldPaths=max",{fields:{max:{integerValue:String(max+1)}}});
+      if(a==="off")await fs("PATCH","/"+code+"?updateMask.fieldPaths=off",{fields:{off:{booleanValue:!off}}});
+      if(a==="del"){if(!confirm("Supprimer le code "+code+" ? La personne ne pourra plus ouvrir l'appli."))return;await fs("DELETE","/"+code);}
+      load();}catch(e){alert(e.message);}});
+    L.appendChild(el);});}catch(e){L.innerHTML='<p class="msg">'+e.message+'</p>';}}
+refresh().then(ok=>{if(ok)start();});
+</script></body></html>
