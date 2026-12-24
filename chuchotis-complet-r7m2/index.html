@@ -611,7 +611,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 
 <!-- SE CALMER CHOIX -->
 <div class="panel" id="pKids"><div class="card">
-  <h2>⭐ La classe</h2>
+  <h2 id="kTitle">⭐ La classe</h2>
   <div class="ktabs"><button class="chip on" id="kTabP">⭐ Points</button><button class="chip" id="kTabR">🎁 Récompenses</button><button class="chip" id="kTabI">💡 Nos idées</button></div>
   <div id="kSecP">
     <div class="ktot" id="kTot"></div><div class="kbar"><i id="kBar"></i></div><div class="hint center" id="kGoalTxt"></div>
@@ -620,7 +620,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
     <p class="hint center" style="line-height:1.5">Touchez un prénom pour lui donner un point champion, quand il a su se maîtriser et rester calme.<br><br>Tous les 10 points : une Coupe du calme 🏆.<br><br>Les points se gagnent, ils ne se perdent pas.<br>(− sert seulement à corriger une erreur.)</p>
     <div class="kgrid" id="kGrid"></div>
     <div class="row"><textarea id="kNew" rows="2" placeholder="Un prénom par ligne (jusqu'à 35)" style="flex:1"></textarea><button class="btn small" id="kAdd">Ajouter</button></div>
-    <div class="row"><label>Objectif de la classe</label><input type="number" id="kGoal" min="5" max="2000" style="width:90px"> </div>
+    <div class="row"><label id="kGoalLb">Objectif de la classe</label><input type="number" id="kGoal" min="5" max="2000" style="width:90px"> </div>
     <div class="center" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="btn soft small" id="kZero">↺ Remettre les points à zéro</button><button class="btn soft small" id="kWipe">🗑 Effacer tous les prénoms</button></div>
     <p class="hint center">🔒 Les prénoms, les points et les idées restent uniquement sur cet appareil : rien n'est envoyé sur Internet. Utilisez des prénoms ou des surnoms.</p>
   </div>
@@ -1366,7 +1366,7 @@ function renderRew(){const D=rewData(),k=rewTab||rewKind(),L=D[k],sel=D.sel[k]||
   box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const i=+b.dataset.x;if(D.sel[k]===L[i])D.sel[k]="";L.splice(i,1);save();renderKids();});}
 function renderKids(){const K=G.kids||(G.kids=[]),tot=kidTotal(),goal=Math.max(5,+G.kidGoal||50);
   $("#kTot").textContent="⭐ "+tot+" point"+(tot>1?"s":"")+" champion"+(tot>1?"s":"")+" pour la classe";$("#kBar").style.width=Math.min(100,tot/goal*100)+"%";
-  $("#kGoalTxt").textContent=(sr=>tot>=goal?"🎉 Objectif atteint"+(G.rewOn&&sr?" : "+sr:"")+" !":"Encore "+(goal-tot)+" ⭐ pour l'objectif"+(G.rewOn&&sr?" : "+sr:""))(()=>{const v=rewData().sel[rewKind()]||"";return rewList().includes(v)?v:"";})();
+  $("#kGoalTxt").textContent=(sr=>tot>=goal?"🎉 Objectif atteint"+(G.rewOn&&sr?" : "+sr:"")+" !":"Encore "+(goal-tot)+" ⭐ pour l'objectif"+(G.rewOn&&sr?" : "+sr:""))((()=>{const v=rewData().sel[rewKind()]||"";return rewList().includes(v)?v:"";})());
   $("#kGoal").value=goal;try{renderRew();}catch(e){}$("#kHide").textContent=G.kidHide?"👁 Montrer les points de chacun":"🙈 Cacher les points de chacun";
   const gr=$("#kGrid");gr.innerHTML=K.length?"":'<p class="hint center" style="grid-column:1/-1">Ajoutez les prénoms de la classe ci-dessous.</p>';
   K.forEach((k,i)=>{const d=document.createElement("div");d.className="kid";d.innerHTML=`<div class="kn">${esc(k.n)}</div><div class="kp">${G.kidHide?"⭐":"⭐ "+(k.p||0)}${!G.kidHide&&(k.p||0)>=10?`<div class="kc">${"🏆".repeat(Math.min(5,Math.floor(k.p/10)))}${k.p>=60?" ×"+Math.floor(k.p/10):""}</div>`:""}</div><div class="ktools"><button class="m" aria-label="Corriger">−</button><button class="e" aria-label="Modifier">✏️</button><button class="x" aria-label="Retirer">✕</button></div>`;
@@ -1468,7 +1468,8 @@ chipGroup("#sizeMode","size",0,repositionAnimals);chipGroup("#goalMode","goalOn"
 $("#lockMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!FULL)return needFull();G.lock=+b.dataset.v;save();paintChips();});
 /* Lieux : classe, maison, et des lieux ajoutés par l'adulte (ex. cabinet libéral), chacun réglé comme une classe ou comme une maison */
 const PLACE_DEF=[{n:"Au cabinet",like:"maison"},{n:"En salle d'attente",like:"maison"},{n:"Dans une file d'attente",like:"maison"},{n:"Au restaurant",like:"maison"},{n:"En voiture",like:"maison"}];
-function pickPlace(base,label){G.place=base;G.placeLabel=label||"";G.cal=0;G.thr=PLACES[base].thr;G.delay=PLACES[base].delay;save();paintChips();setMark();}
+function paintKidsLabel(){const m=(G.place||"classe")!=="classe",t=m?"⭐ Les enfants":"⭐ La classe";const b=$("#bKids");if(b){b.textContent=t;b.title=m?"Points de calme et idées des enfants":"Points de calme et idées de la classe";}if($("#kTitle"))$("#kTitle").textContent=t;if($("#kAll"))$("#kAll").textContent=m?"⭐ +1 à tous les enfants":"⭐ +1 à toute la classe";if($("#kGoalLb"))$("#kGoalLb").textContent=m?"Objectif des enfants":"Objectif de la classe";}
+function pickPlace(base,label){G.place=base;G.placeLabel=label||"";G.cal=0;G.thr=PLACES[base].thr;G.delay=PLACES[base].delay;save();paintChips();setMark();paintKidsLabel();}
 function renderPlaces(){const box=$("#places");if(!box)return;if(!G.customPlaces){G.customPlaces=PLACE_DEF.map(c=>({...c}));save();}const lab=G.placeLabel||"";
   let h=`<button class="chip${G.place==="classe"&&!lab?" on":""}" data-p="classe">🏫 En classe</button><button class="chip${G.place!=="classe"&&!lab?" on":""}" data-p="maison">🏠 À la maison</button>`;
   G.customPlaces.forEach((c,i)=>{h+=`<span class="chip${lab===c.n?" on":""}" style="display:inline-flex;align-items:center;gap:4px;padding-right:4px"><button data-c="${i}" style="all:unset;cursor:pointer">📍 ${c.n.replace(/[<>&"]/g,"")}</button><button data-e="${i}" title="Modifier" aria-label="Modifier" style="all:unset;cursor:pointer;padding:0 4px">✏️</button><button data-x="${i}" title="Retirer" aria-label="Retirer" style="all:unset;cursor:pointer;padding:0 4px">✕</button></span>`;});
@@ -1499,7 +1500,7 @@ function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.lengt
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
   DB.groups.forEach((g,i)=>{const b=document.createElement("button");b.className="chip"+(i===DB.cur?" on":"");b.textContent="👥 "+g.name;b.onclick=()=>{switchGroup(i);renderHomeGroups();};c.appendChild(b);});}
 function switchGroup(i){rewTab=null;DB.cur=i;G=DB.groups[i];save();applyManual&&applyManual();clearAnimals();sessionCalm=0;drawScene();refreshAll();}
-function refreshAll(){paintChips();try{paintDur();}catch(e){}setMark();themeCards($("#homeThemes"));themeCards($("#setThemes"));updateVoiceBadge();$("#gName").textContent=FULL?"👥 "+G.name:"";updateGoal();}
+function refreshAll(){paintChips();try{paintKidsLabel();}catch(e){}try{paintDur();}catch(e){}setMark();themeCards($("#homeThemes"));themeCards($("#setThemes"));updateVoiceBadge();$("#gName").textContent=FULL?"👥 "+G.name:"";updateGoal();}
 
 function applyManual(){document.body.classList.toggle("manual",!!G.manual);try{$("#bMic").textContent=G.manual?"🔇":"🎤";$("#bMic").classList.toggle("off",!!G.manual);}catch(e){}if(G.manual){try{if(micStream)micStream.getTracks().forEach(t=>t.stop());}catch(e){}micStream=null;an=null;running=false;}if(G.manual){$("#state").textContent="✋ Sans micro";$("#micWake").classList.remove("on");}}
 $("#bStartManual").onclick=()=>{G.manual=1;save();session=true;close("pHome");applyManual();repositionAnimals();paintChips();toast("Touchez « Un ami arrive » (sur ordinateur : flèche →)",3500);requestWake();};
@@ -1699,7 +1700,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v19";
+const APP_V="chuchotis-v20";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
