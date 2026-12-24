@@ -333,6 +333,22 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 #calmCard.gest #breathCircle{inset:0;background:radial-gradient(circle at 50% 45%,#fffdf6 0,#fff4e0 70%,#fde9d0 100%);border-radius:28px;box-shadow:inset 0 0 0 3px #f6e2c4}
 #calmCard.gest #calmImg{position:absolute;left:3%;top:3%;width:94%;height:94%;filter:drop-shadow(0 6px 10px rgba(80,50,20,.16))}
 #calmCard.gest #breathCircle.sway{animation:none}
+#calmAnim,#calmAnimB{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}#calmAnimB{z-index:0}#calmCard.gest #calmImg{z-index:1}#calmAnim{z-index:2}
+.tapw{opacity:0;animation:tapw 1.2s ease-in-out infinite}.tapw.r{animation-delay:.6s}@keyframes tapw{0%,100%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1.08)}55%{opacity:0;transform:scale(1.25)}}
+.tapw{transform-box:fill-box;transform-origin:center}
+.wings{animation:flap 2.6s ease-in-out infinite;transform-box:view-box}@keyframes flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.45)}}
+#mist{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .6s linear;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#mist .m1,#mist .m2{position:absolute;inset:-20% -30%;background:radial-gradient(ellipse 38% 22% at 25% 55%,var(--mc) 0,transparent 70%),radial-gradient(ellipse 42% 26% at 70% 40%,var(--mc) 0,transparent 72%),radial-gradient(ellipse 50% 30% at 50% 75%,var(--mc) 0,transparent 70%),radial-gradient(ellipse 34% 20% at 85% 70%,var(--mc) 0,transparent 70%),linear-gradient(var(--mc2),var(--mc2));animation:mdrift 26s ease-in-out infinite alternate}
+#mist .m2{opacity:.8;animation-duration:34s;animation-direction:alternate-reverse;transform:scaleX(-1)}
+@keyframes mdrift{0%{translate:-6% 0}100%{translate:6% -2%}}
+#mist{--mc:rgba(255,255,255,.95);--mc2:rgba(240,246,248,.62)}
+#mist.t-nuit{--mc:rgba(175,190,220,.85);--mc2:rgba(70,84,125,.55)}#mist.t-sousmer{--mc:rgba(205,238,242,.85);--mc2:rgba(120,190,205,.5)}#mist.t-savane,#mist.t-ferme{--mc:rgba(252,232,188,.92);--mc2:rgba(240,218,170,.55)}#mist.t-mer{--mc:rgba(238,246,250,.92);--mc2:rgba(215,232,240,.58)}
+#mist .fx{position:absolute;inset:0;overflow:hidden}#mist .fx i{position:absolute;top:-4%;border-radius:50%;background:#fff;opacity:.9;animation:snow linear infinite}
+#mist.t-sousmer .fx i{top:auto;bottom:-4%;background:transparent;border:1.5px solid rgba(255,255,255,.85);animation-name:bub}
+#mist.t-savane .fx i,#mist.t-ferme .fx i{background:rgba(255,236,170,.9);animation-name:dust}
+@keyframes snow{to{transform:translate(30px,108vh)}}@keyframes bub{to{transform:translate(-20px,-108vh)}}@keyframes dust{0%{transform:translate(0,30vh);opacity:0}30%{opacity:.9}100%{transform:translate(60vw,10vh);opacity:0}}
+#prints{position:fixed;inset:0;z-index:4;pointer-events:none}#prints span{position:absolute;width:16px;height:16px;opacity:.55;transform:translate(-50%,-50%) rotate(var(--r));transition:opacity 1.2s,filter 1.2s;filter:drop-shadow(0 1px 1px rgba(255,255,255,.7))}#prints span svg{display:block;width:100%;height:100%}#prints span.lit{opacity:1;filter:drop-shadow(0 0 6px #fff3b0)}
+@media (prefers-reduced-motion:reduce){#mist .m1,#mist .m2,#mist .fx i{animation:none}}
 #calmCard.gest #calmProp{left:-4%;bottom:-4%;width:76px;height:76px;padding:6px}
 #calmProp img{width:100%;height:100%;object-fit:contain}
 #calmBar{display:none;width:min(380px,84vw,44vh);height:10px;border-radius:6px;background:#e8f4f2;overflow:hidden;margin:6px 0 2px}#calmCard.gest #calmBar{display:block}
@@ -405,6 +421,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <div id="autoHelp" role="dialog" aria-modal="true"><div><h3>🎧 Écouter la pièce</h3>L'appli s'adapte au bruit de fond de votre pièce, pour que vous n'ayez pas à chercher le bon réglage avec − et ＋.<ol><li>Tout le monde se tait.</li><li>L'appli écoute pendant 5 secondes (« Chut… 5 s, 4 s… »).</li><li>Elle règle seule la sensibilité et le trait noir, la limite à ne pas dépasser.</li></ol>À refaire quand vous changez de pièce ou d'appareil. Ensuite, si les animaux partent trop vite, touchez − ; s'ils ne partent pas assez, touchez ＋.<div class="r" style="margin-top:14px"><button class="btn soft small" id="autoNo">Plus tard</button><button class="btn small" id="autoGo">🤫 C'est parti</button></div></div></div>
 <div id="scene"><svg id="bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"></svg><div id="animals"></div></div>
 
+<div id="mist" aria-hidden="true"><div class="m1"></div><div class="m2"></div><div class="fx"></div></div><div id="prints" aria-hidden="true"></div>
 <div id="top">
   <div id="meterBox">
     <div id="meterLabel"><span id="state">🤫 Micro en attente</span><span id="count">0 ami</span></div>
@@ -444,7 +461,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <div id="breath"><div id="calmCard">
  <div id="calmHead"><span id="breathName"></span><span id="calmDots"></span></div>
  <div id="calmStage"><svg id="calmRing" viewBox="0 0 220 220"><defs><linearGradient id="calmGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd6cc"/><stop offset="1" stop-color="#f4a6c0"/></linearGradient></defs><circle class="trk" cx="110" cy="110" r="100"/><circle id="calmArc" cx="110" cy="110" r="100"/></svg>
-  <div id="calmGlow"></div><div id="breathCircle"><img id="calmImg" alt=""><span id="calmEmo"></span></div><div id="calmFx"></div><div id="calmProp"></div><div id="calmCount"></div></div>
+  <div id="calmGlow"></div><div id="breathCircle"><svg id="calmAnimB" aria-hidden="true"></svg><img id="calmImg" alt=""><span id="calmEmo"></span><svg id="calmAnim" aria-hidden="true"></svg></div><div id="calmFx"></div><div id="calmProp"></div><div id="calmCount"></div></div>
  <div id="calmBar"><i></i></div><div id="calmPhase"></div><div id="breathTxt">On respire ensemble…</div><div id="calmStrip"></div>
  <div id="breathBtns"><button class="btn soft small" id="calmPrev" aria-label="Étape précédente">◀</button><button class="btn soft small" id="calmPause" aria-label="Pause">⏸</button><button class="btn soft small" id="calmFwd" aria-label="Étape suivante">▶</button><button class="btn soft small" id="calmVoice" aria-label="Voix">🔊</button><button class="btn soft small" id="calmNext">🔀 Une autre idée</button><button class="btn small" id="calmStop">✓ C'est bon</button></div>
 </div></div>
@@ -520,6 +537,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 
   <div class="sec" id="tCalm">
     <p class="hint">Les idées pour retrouver le calme par le corps. Touchez ▶ pour essayer, ✏️ pour changer les étapes, ✕ pour retirer. Décochez une idée pour la mettre de côté sans l'effacer.</p>
+    <div class="row"><label>Brume quand c'est trop fort <span class="hint">(une brume douce cache le paysage ; elle se lève quand le calme revient)</span></label><div class="choices" style="margin:0" id="mistMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
+    <div class="row"><label>Durée des exercices « Se calmer » <span class="hint">(plus long = on refait les gestes plus de fois ; le rythme reste lent)</span></label><div class="choices" style="margin:0" id="calmLenMode"><button class="chip" data-v="c">courte</button><button class="chip" data-v="m">moyenne</button><button class="chip" data-v="l">longue</button></div></div>
     <div class="row"><label>« Se calmer » s'ouvre tout seul quand les amis partent <span class="hint">(non conseillé en classe ou devant des invités : l'adulte ouvre 🌿 Se calmer quand il le souhaite)</span></label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label>Quelle idée proposer</label><div class="choices" style="margin:0" id="calmModeC"><button class="chip" data-v="hasard">au hasard</button><button class="chip" data-v="ordre">chacune son tour</button></div></div>
     <div class="row"><label for="sCalmStep">Temps de chaque étape</label><input type="number" id="sCalmStep" min="3" max="20" style="width:80px"> <span>secondes</span></div>
@@ -768,7 +787,7 @@ const defCalms=()=>CALMS.slice(0,FULL?CALMS.length:5).map(c=>({e:c.e,n:c.n,b:c.b
 const STICKERS=["🌈","🍓","🌻","🍄","🌟","🎈","🍀","🌸","🐚","🍭","🦄","🎵","🪁","🍉","🌙","☀️","🌷","🧁","🎨","🍒","🪶","💎","🌊","🍯","🦋","🐞","🌰","🍎","🥕","🪺","🏵️","🎀","🧸","🪐","🌼","🔔","🍩","🐳","🦜","🌺"];
 
 function defGroup(name){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,place:"classe",thr:55,delay:20,grace:0.8,flee:"one",
-  names:1,breath:0,sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[],sens:5,drawn:1,removed:{},calms:defCalms(),calmMode:"hasard",calmStep:6,calmIdx:0,kids:[],kidGoal:50,kidReward:"",kidHide:0,ideas:[],manual:0,classDays:0};}
+  names:1,breath:0,mist:1,calmLen:"c",sound:1,size:"m",lock:0,theme:"jardin",voice:-1,voiceThr:VOICES.map(v=>v.thr),animals:{},presets:[1,3,5,10,15],goalOn:1,goal:6,hist:[],album:[],sens:5,drawn:1,removed:{},calms:defCalms(),calmMode:"hasard",calmStep:6,calmIdx:0,kids:[],kidGoal:50,kidReward:"",kidHide:0,ideas:[],manual:0,classDays:0};}
 let DB=JSON.parse(localStorage.getItem("chuchotis2")||"null");
 if(!DB){DB={groups:[defGroup("Mon groupe")],cur:0};}
 DB.groups.forEach(g=>{const d=defGroup("");for(const k in d)if(g[k]===undefined)g[k]=d[k];});
@@ -1093,7 +1112,7 @@ function arrive(pref,quiet){
 function fxBurst(p,em){const B=p.box;if(!B)return;const cx=(B.l+B.r)/2,cy=(B.t+B.b)/2,f=$("#animals");em.forEach((e,i)=>{const d=document.createElement("span");d.className="burst";d.textContent=e;const a=i/em.length*Math.PI*2,r=40+Math.max(B.r-B.l,40)*.5;d.style.left=cx+"px";d.style.top=cy+"px";d.style.setProperty("--dx",(Math.cos(a)*r).toFixed(0)+"px");d.style.setProperty("--dy",(Math.sin(a)*r).toFixed(0)+"px");f.appendChild(d);setTimeout(()=>d.remove(),1400);});}
 function flee(all){fullShown=false;
   const list=all?present.splice(0):[present.pop()].filter(Boolean);
-  list.forEach(p=>{fxBurst(p,["💨","💨","💨","💨"]);const el=p.el;el.classList.remove("shy");el.classList.add("flee");const x=parseFloat(el.style.left);
+  list.forEach(p=>{try{addPrints(p);}catch(e){}fxBurst(p,["💨","💨","💨","💨"]);const el=p.el;el.classList.remove("shy");el.classList.add("flee");const x=parseFloat(el.style.left);
     el.classList.toggle("flip",x>=innerWidth/2);el.style.left=(x<innerWidth/2?-120:innerWidth+120)+"px";if(p.z==="air")el.style.top="-120px";setTimeout(()=>el.remove(),1000);});
   if(list.length){updateCount();chime([440,330],.05);
     if(G.breath&&!G.manual&&Date.now()-breathShown>45000){breathShown=Date.now();setTimeout(()=>doCalm(),900);}}
@@ -1119,6 +1138,7 @@ function step(t){lastStep=performance.now();
     if(st==="loud"){loudTime+=dt;calmTime=Math.max(0,calmTime-dt*2);
       if(loudTime>G.grace&&t-lastFlee>1500){flee(G.flee==="all");lastFlee=t;loudTime=0;}}
     else{loudTime=Math.max(0,loudTime-dt);sessionCalm+=dt;if(st==="calm"){calmTime+=dt;if(calmTime>=G.delay){calmTime=0;arrive();}}}
+    mistTick(st,dt);
     if(timer.run){if(st!=="loud")timer.calm+=dt;}
     $("#calmClock").textContent="calme : "+fmt(sessionCalm);
   }else if(recre){$("#state").textContent="📣 Voix de récré : pause";$("#meterFill").style.width="0";}
@@ -1162,9 +1182,9 @@ window.GEST_P=[1,2,3,4,5];/* planches de gestes présentes dans img/calm/ */
 const GEST={"Le ballon":"1-1 1-2 1-3 1-2 1-3","La statue":"1-4 1-4 1-5 1-6","La tortue":"1-7 1-7 1-8 1-9","Le citron pressé":"1-10 1-10 1-11 1-12",
 "Le spaghetti":"2-1 2-1 2-2 2-3","L'arbre":"2-4 2-4 2-5 2-6","Le câlin papillon":"2-7 2-7 2-7 2-8","La vague":"2-9 2-10 2-9 2-10","L'ours qui se repose":"2-11 2-11 2-11 2-12",
 "Les petits bruits":"3-1 3-2 3-2 3-3","Au ralenti":"3-4 3-5 3-6 3-7","Les mains qui poussent":"3-8 3-9 3-10 3-10","Le point magique":"3-11 3-11 3-11 3-12",
-"Lourd comme un rocher":"4-1 4-1 4-2 4-3","La bougie":"4-4 4-5 4-6 4-5 4-6","L'abeille":"4-7 4-7 4-8 4-9","La main qui respire":"4-10 4-11 4-12 4-11 4-12",
+"Lourd comme un rocher":"4-1 4-1 4-2 4-3","La bougie":"4-4 4-5 4-6 4-5 4-6","L'abeille":"4-7 4-7 4-8 4-9","La main qui respire":"4-13 4-13 4-13 4-13 4-13",
 "Le chat qui s'étire":"5-1 5-2 5-3 5-4","Le massage des mains":"5-5 5-6 5-7 5-8","Le mot doux":"5-9 5-10 5-11 5-12"};
-function gestOf(c){if(!c||G.drawn===0)return null;const g=GEST[c.n];if(!g||g.split(" ").some(x=>!window.GEST_P.includes(+x.split("-")[0])))return null;const a=g.split(" ").map(x=>{const[p,k]=x.split("-");return"img/calm/g"+p+String(k).padStart(2,"0")+".webp";});return a.length===c.s.length?a:null;}
+function gestOf(c){if(!c||G.drawn===0)return null;const g=GEST[c.n];if(!g||g.split(" ").some(x=>!window.GEST_P.includes(+x.split("-")[0])))return null;const a=g.split(" ").map(x=>{const[p,k]=x.split("-");return"img/calm/g"+p+String(k).padStart(2,"0")+".webp";});return a.length===(c._n0||c.s.length)?(c._idx?c._idx.map(i=>a[i]):a):null;}
 let calmDone=false,calmI=0,calmPaused=false,calmFxT=null,calmCountT=null,calmLeft=0,calmStepStart=0;
 function calmSay(t){try{if(!t||G.calmVoice===0||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.88;u.pitch=1.05;
   const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang)&&/Amélie|Audrey|Marie|Denise|Google/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
@@ -1182,21 +1202,59 @@ function calmShowStep(){calmPaused=false;$("#calmPause").textContent="⏸️";co
   ci.classList.toggle("sway",ph==="hold");ci.style.transition=gl.style.transition="transform "+(st-.6)+"s ease-in-out";
   ci.style.transform=gs?(ph==="in"?"scale(1.06)":ph==="out"?"scale(.96)":"scale(1)"):ph==="in"?"scale(1.22)":ph==="out"?"scale(.9)":"scale(1)";const pr=$("#calmProp");pr.style.transition="transform "+(st-.6)+"s ease-in-out";pr.style.transform=ph==="in"?"scale(1.35)":ph==="out"?"scale(.8)":"scale(1)";gl.style.transform=ph==="in"?"scale(1.35)":ph==="out"?"scale(.85)":"scale(1)";
   arc.style.transition="none";arc.style.strokeDashoffset="628.3";arc.getBoundingClientRect();arc.style.transition="stroke-dashoffset "+st+"s linear";arc.style.strokeDashoffset="0";
+  try{calmAnim(c,c._idx?c._idx[calmI]:calmI,ph,st);}catch(e){}
   calmSay(t);if(ph==="out")chime([392],.03);
   clearInterval(calmFxT);calmFxT=setInterval(()=>{if(calmPaused)return;if(ph==="in")calmBubble("up");else if(ph==="out"){calmBubble();let l=0;try{l=readLevel();}catch(e){}if(l>38){calmBubble();calmBubble();}}},ph==="hold"?99999:350);
   let n=0;const cnt=$("#calmCount");clearInterval(calmCountT);cnt.textContent=ph==="hold"?"":"1";if(ph!=="hold")calmCountT=setInterval(()=>{if(calmPaused)return;n++;if(n<st)cnt.textContent=String(n+1);},1000);
   calmStepStart=Date.now();calmLeft=st*1000;clearTimeout(calmT);calmT=setTimeout(calmNextStep,calmLeft);}
+const HANDP={"p":[[0.4798,0.7441],[0.4754,0.7363],[0.4717,0.7285],[0.468,0.7206],[0.4638,0.7128],[0.4601,0.705],[0.4575,0.6971],[0.4552,0.6893],[0.4522,0.6815],[0.449,0.6736],[0.4459,0.6658],[0.4426,0.658],[0.4385,0.6501],[0.4338,0.6423],[0.4286,0.6345],[0.423,0.6266],[0.4169,0.6188],[0.4105,0.611],[0.4043,0.6031],[0.3981,0.5953],[0.3918,0.5875],[0.3865,0.5796],[0.3826,0.5718],[0.3812,0.564],[0.3836,0.5561],[0.3892,0.5488],[0.3964,0.5432],[0.4043,0.5401],[0.4124,0.5388],[0.4205,0.539],[0.4286,0.5408],[0.4367,0.5442],[0.4447,0.5493],[0.4527,0.5555],[0.4601,0.5622],[0.467,0.5694],[0.4736,0.577],[0.4798,0.5849],[0.4862,0.5927],[0.4934,0.6002],[0.5013,0.6057],[0.5093,0.6067],[0.5165,0.6025],[0.5226,0.5953],[0.5273,0.5875],[0.5307,0.5796],[0.5329,0.5718],[0.5345,0.564],[0.5364,0.5561],[0.5382,0.5483],[0.5396,0.5405],[0.5401,0.5326],[0.5398,0.5248],[0.5394,0.517],[0.5403,0.5091],[0.5423,0.5013],[0.5433,0.4935],[0.5414,0.4856],[0.5386,0.4778],[0.5374,0.47],[0.5374,0.4621],[0.5376,0.4543],[0.5393,0.4465],[0.5428,0.4386],[0.5453,0.4308],[0.5445,0.423],[0.5416,0.4151],[0.5396,0.4073],[0.5391,0.3995],[0.5393,0.3916],[0.5399,0.3838],[0.5411,0.376],[0.5428,0.3681],[0.5457,0.3603],[0.5502,0.3525],[0.5561,0.3451],[0.5623,0.3398],[0.5679,0.3375],[0.5733,0.3376],[0.5799,0.3391],[0.5873,0.3422],[0.5937,0.3477],[0.5977,0.3551],[0.5996,0.3629],[0.6007,0.3708],[0.6018,0.3786],[0.6014,0.3864],[0.6007,0.3943],[0.6019,0.4021],[0.6041,0.4099],[0.6056,0.4178],[0.6065,0.4256],[0.607,0.4334],[0.607,0.4413],[0.6071,0.4491],[0.6085,0.4569],[0.6098,0.4648],[0.6102,0.4726],[0.611,0.4804],[0.6134,0.4883],[0.6171,0.4956],[0.622,0.5008],[0.6269,0.5021],[0.6306,0.4992],[0.6336,0.4931],[0.6368,0.4856],[0.6397,0.4778],[0.6413,0.47],[0.6425,0.4621],[0.6444,0.4543],[0.6469,0.4465],[0.6496,0.4386],[0.6523,0.4308],[0.655,0.423],[0.6577,0.4151],[0.6602,0.4073],[0.6624,0.3995],[0.6646,0.3916],[0.6669,0.3838],[0.6693,0.376],[0.6722,0.3681],[0.6757,0.3603],[0.6791,0.3525],[0.6821,0.3446],[0.6858,0.3368],[0.6912,0.3291],[0.6983,0.3223],[0.7062,0.3172],[0.7143,0.3146],[0.7224,0.3146],[0.7303,0.3172],[0.7374,0.3223],[0.7426,0.3291],[0.7451,0.3368],[0.7449,0.3446],[0.7436,0.3525],[0.7426,0.3603],[0.7416,0.3681],[0.7397,0.376],[0.7372,0.3838],[0.7347,0.3916],[0.7328,0.3995],[0.7316,0.4073],[0.7303,0.4151],[0.7286,0.423],[0.7271,0.4308],[0.7256,0.4386],[0.7236,0.4465],[0.7212,0.4543],[0.7192,0.4621],[0.7178,0.47],[0.7168,0.4778],[0.7153,0.4856],[0.7133,0.4935],[0.7114,0.5013],[0.7096,0.5091],[0.7091,0.5163],[0.7123,0.5206],[0.718,0.5196],[0.7239,0.514],[0.7298,0.5065],[0.7357,0.4987],[0.7411,0.4909],[0.7458,0.483],[0.7502,0.4752],[0.7549,0.4674],[0.7601,0.4595],[0.7655,0.4517],[0.7709,0.4439],[0.7763,0.436],[0.7817,0.4282],[0.7871,0.4204],[0.7925,0.4125],[0.7978,0.4047],[0.8034,0.3969],[0.8096,0.3894],[0.8169,0.3832],[0.8248,0.3791],[0.8325,0.3771],[0.8391,0.3771],[0.8443,0.3791],[0.8492,0.3832],[0.8541,0.3894],[0.8576,0.3969],[0.8585,0.4047],[0.8568,0.4125],[0.8536,0.4204],[0.8499,0.4282],[0.8464,0.436],[0.8427,0.4439],[0.8381,0.4517],[0.8331,0.4595],[0.8285,0.4674],[0.8248,0.4752],[0.8213,0.483],[0.8176,0.4909],[0.814,0.4987],[0.8105,0.5065],[0.8066,0.5144],[0.8026,0.5222],[0.7985,0.53],[0.7943,0.5379],[0.7898,0.5457],[0.7854,0.5535],[0.782,0.5614],[0.7802,0.5689],[0.7803,0.5752],[0.783,0.5796],[0.7882,0.5813],[0.7953,0.5798],[0.8032,0.5762],[0.8113,0.5716],[0.8194,0.5666],[0.8275,0.5614],[0.8356,0.5561],[0.8437,0.5509],[0.8518,0.5455],[0.8598,0.5397],[0.8679,0.5335],[0.876,0.5276],[0.8841,0.5222],[0.8922,0.5171],[0.9003,0.5127],[0.9084,0.5095],[0.9164,0.508],[0.9244,0.5096],[0.9313,0.5148],[0.9356,0.5222],[0.9367,0.53],[0.935,0.5379],[0.9314,0.5457],[0.926,0.5535],[0.919,0.5614],[0.9111,0.5692],[0.903,0.577],[0.8949,0.5847],[0.8868,0.5919],[0.8787,0.5987],[0.8706,0.6059],[0.8625,0.6136],[0.8544,0.6212],[0.8464,0.6284],[0.8383,0.6353],[0.8305,0.6421],[0.8241,0.6482],[0.8194,0.6527]],"m":[0,25,43,77,102,129,157,180,207,226,245]};
+let animRaf=0;
+function imgBox(){const im=$("#calmImg"),bc=$("#breathCircle");const W=bc.offsetWidth,H=bc.offsetHeight,bw=im.offsetWidth,bh=im.offsetHeight,nw=im.naturalWidth||1,nh=im.naturalHeight||1,k=Math.min(bw/nw,bh/nh);return {W,H,x:im.offsetLeft+(bw-nw*k)/2,y:im.offsetTop+(bh-nh*k)/2,w:nw*k,h:nh*k};}
+function calmAnim(c,oi,ph,st){cancelAnimationFrame(animRaf);const F=$("#calmAnim"),B=$("#calmAnimB");F.innerHTML="";B.innerHTML="";if(!c||!$("#calmCard").classList.contains("gest"))return;
+  const im=$("#calmImg"),want=im.src;
+  const go=()=>{if(im.src!==want)return;const b=imgBox();if(!b.w)return;[F,B].forEach(e=>e.setAttribute("viewBox","0 0 "+b.W+" "+b.H));const P=(fx,fy)=>[b.x+fx*b.w,b.y+fy*b.h];const NS="http://www.w3.org/2000/svg";
+    if(c.n==="Le câlin papillon"&&oi===1){let h="";[[.2,.3,-1,""],[.8,.3,1," r"]].forEach(([fx,fy,sg,cl])=>{const [x,y]=P(fx,fy),r=b.w*.22;h+=`<circle class="tapw${cl}" cx="${x}" cy="${y}" r="${r*.75}" fill="#ffd15c" fill-opacity=".45" stroke="#f0a92c" stroke-width="2.5"/>`;
+        h+=`<g class="tapw${cl}" fill="none" stroke="#f0a92c" stroke-width="4" stroke-linecap="round">`+[0,1,2].map(j=>{const a=(-.9+j*.9)*.5,x1=x+sg*Math.cos(a)*r,y1=y+Math.sin(a)*r,x2=x+sg*Math.cos(a)*r*1.6,y2=y+Math.sin(a)*r*1.6;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}).join("")+`</g>`;});F.innerHTML=h;}
+    if(c.n==="Le câlin papillon"&&oi===2){const [cx,cy]=P(.5,.36),s=b.h*.27;
+      const wing=sg=>`<path d="M${cx} ${cy} C ${cx+sg*s*.5} ${cy-s*.8}, ${cx+sg*s*1.75} ${cy-s*.85}, ${cx+sg*s*1.5} ${cy-s*.1} C ${cx+sg*s*1.35} ${cy+s*.12}, ${cx+sg*s*.7} ${cy+s*.08}, ${cx} ${cy} Z M${cx} ${cy} C ${cx+sg*s*.7} ${cy+s*.12}, ${cx+sg*s*1.25} ${cy+s*.4}, ${cx+sg*s*.95} ${cy+s*.8} C ${cx+sg*s*.6} ${cy+s*1.05}, ${cx+sg*s*.15} ${cy+s*.55}, ${cx} ${cy} Z"/>`;
+      B.innerHTML=`<defs><linearGradient id="wgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ee"/><stop offset=".6" stop-color="#bfe8f3"/><stop offset="1" stop-color="#ffe7a3"/></linearGradient></defs><g class="wings" style="transform-origin:${cx}px ${cy}px" fill="url(#wgr)" fill-opacity=".8" stroke="#fff" stroke-width="3">${wing(-1)}${wing(1)}<circle cx="${cx-s*1.05}" cy="${cy-s*.42}" r="${s*.13}" fill="#fff" fill-opacity=".7" stroke="none"/><circle cx="${cx+s*1.05}" cy="${cy-s*.42}" r="${s*.13}" fill="#fff" fill-opacity=".7" stroke="none"/></g>`;}
+    if(c.n==="La main qui respire"){const pts=HANDP.p.map(q=>P(q[0],q[1])),M=HANDP.m;const d="M"+pts.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" L");
+      F.innerHTML=`<path d="${d}" fill="none" stroke="#1aa39a" stroke-opacity=".22" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path id="hTr" d="" fill="none" stroke="#12877f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle id="hHalo" r="${Math.max(16,b.w*.06)}" fill="#7fe0d6" fill-opacity=".35"/><circle id="hDot" r="${Math.max(8,b.w*.028)}" fill="#ffffff" stroke="#12877f" stroke-width="4"/>`;
+      const seg=oi===0?-1:((calmI-1)%10+10)%10,from=seg<0?0:M[seg],to=seg<0?0:M[seg+1],t0=performance.now(),dur=st*1000*.92;let paused0=0,pz=0;
+      const tr=$("#hTr"),dot=$("#hDot"),halo=$("#hHalo");
+      const fr=now=>{if(calmPaused){if(!pz)pz=now;animRaf=requestAnimationFrame(fr);return;}if(pz){paused0+=now-pz;pz=0;}
+        let u=Math.min(1,(now-t0-paused0)/dur);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const f=from+(to-from)*u,i=Math.floor(f),fr2=f-i,a=pts[i],bq=pts[Math.min(pts.length-1,i+1)];
+        const x=a[0]+(bq[0]-a[0])*fr2,y=a[1]+(bq[1]-a[1])*fr2;dot.setAttribute("cx",x);dot.setAttribute("cy",y);halo.setAttribute("cx",x);halo.setAttribute("cy",y);halo.setAttribute("fill-opacity",(.25+.2*Math.sin(now/300)).toFixed(2));
+        const start=seg<0?0:M[Math.floor(seg/2)*2];tr.setAttribute("d",seg<0?"":"M"+pts.slice(start,i+1).map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" L")+" L"+x.toFixed(1)+" "+y.toFixed(1));
+        if(u<1||seg<0)animRaf=requestAnimationFrame(fr);};animRaf=requestAnimationFrame(fr);}
+  };
+  if(im.complete&&im.naturalWidth)requestAnimationFrame(go);else im.addEventListener("load",go,{once:true});}
+/* Brume : monte quand c'est trop fort, se lève doucement au calme */
+let mistV=0,mistTheme="";const prints=[];
+function mistTick(st,dt){if(!G.mist){if(mistV){mistV=0;$("#mist").style.opacity=0;clearPrints();}return;}
+  if(st==="loud")mistV=Math.min(1,mistV+dt*.45);else if(st==="calm")mistV=Math.max(0,mistV-dt*.12);
+  const m=$("#mist");if(mistTheme!==G.theme){mistTheme=G.theme;m.className="t-"+G.theme;const fx=m.querySelector(".fx");const n=/banquise|montagne|sousmer|savane|ferme/.test(G.theme)?(G.theme==="sousmer"?22:34):0;
+    fx.innerHTML=Array.from({length:n},()=>{const z=(G.theme==="sousmer"?6+Math.random()*12:3+Math.random()*5).toFixed(1);return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*15).toFixed(1)}s"></i>`;}).join("");}
+  m.style.opacity=(mistV*.88).toFixed(3);
+  document.querySelectorAll("#prints span").forEach(e=>{e.style.opacity=mistV>.08?"":"0";e.classList.toggle("lit",st==="calm"&&mistV>.08);});
+  if(mistV===0&&prints.length)clearPrints();}
+function clearPrints(){prints.length=0;$("#prints").innerHTML="";}
+function addPrints(p){if(!G.mist||!p.box||p.z==="air"||p.z==="eau")return;const B=p.box,x=(B.l+B.r)/2,y=B.b-(G.names?24:6),dir=parseFloat(p.el.style.left)<innerWidth/2?-1:1;
+  for(let k=0;k<3;k++){const e=document.createElement("span");e.innerHTML='<svg viewBox="0 0 20 20"><g fill="#7a5a3c"><ellipse cx="10" cy="13" rx="4.6" ry="3.8"/><circle cx="4.6" cy="8" r="1.9"/><circle cx="8.2" cy="5.2" r="1.9"/><circle cx="11.8" cy="5.2" r="1.9"/><circle cx="15.4" cy="8" r="1.9"/></g></svg>';e.style.left=(x+dir*k*26)+"px";e.style.top=(y-(k%2)*8)+"px";e.style.setProperty("--r",(dir>0?90:-90)+"deg");$("#prints").appendChild(e);prints.push(e);}}
 function calmNextStep(){calmI++;if(calmI>=calmCur.s.length){calmBravo();return;}calmShowStep();}
 function calmBravo(){calmDone=true;calmPaused=false;$("#calmPause").textContent="⏸️";document.querySelectorAll("#calmBravo").forEach(e=>e.remove());clearInterval(calmFxT);clearInterval(calmCountT);const card=$("#calmCard"),d=document.createElement("div");d.id="calmBravo";d.textContent="Bravo ! 🌟";card.appendChild(d);
   calmSay("Bravo !");chime([784,988,1175],.05);for(let k=0;k<14;k++)setTimeout(()=>calmBubble("up"),k*80);calmT=setTimeout(endCalm,2600);}
+function calmExpand(c){const n=c.s.length,L=G.calmLen||"c",k=L==="l"?3:L==="m"?2:1;let idx=[...Array(n).keys()];
+  if(k>1&&n>=3){const core=idx.slice(1,n-1);idx=[0];for(let r=0;r<k;r++)idx.push(...core);idx.push(n-1);}
+  return Object.assign({},c,{s:idx.map(i=>c.s[i]),_idx:idx,_n0:n});}
 function doCalm(c){
-  c=c||nextCalm();clearTimeout(calmT);breathing=true;calmCur=c;calmI=0;calmDone=false;calmPaused=false;$("#calmPause").textContent="⏸️";document.querySelectorAll("#calmBravo").forEach(e=>e.remove());
+  c=calmExpand(c||nextCalm());clearTimeout(calmT);breathing=true;calmCur=c;calmI=0;calmDone=false;calmPaused=false;$("#calmPause").textContent="⏸️";document.querySelectorAll("#calmBravo").forEach(e=>e.remove());
   $("#breath").classList.add("on");$("#breathName").textContent=c.e+" "+c.n;
   const gs=gestOf(c);$("#calmCard").classList.toggle("gest",!!gs);
   const g=calmGuide(),im=$("#calmImg"),em=$("#calmEmo");if(gs){$("#calmProp").innerHTML=g?`<img src="${imgOf(g)}" alt="">`:"";em.textContent="";}else if(g&&G.drawn!==0){im.src=imgOf(g);im.style.display="";em.textContent="";$("#calmProp").textContent=c.e;}else{im.style.display="none";im.removeAttribute("src");em.textContent=c.e;$("#calmProp").textContent="";}
   $("#calmVoice").textContent=G.calmVoice===0?"🔇":"🔊";calmShowStep();
 }
-function endCalm(){clearTimeout(calmT);clearInterval(calmFxT);clearInterval(calmCountT);try{speechSynthesis.cancel();}catch(e){}calmDone=false;calmPaused=false;document.querySelectorAll("#calmBravo").forEach(e=>e.remove());$("#calmFx").innerHTML="";$("#breath").classList.remove("on");$("#breathCircle").style.transform="scale(1)";breathing=false;calmTime=0;smooth=0;}
+function endCalm(){try{cancelAnimationFrame(animRaf);$("#calmAnim").innerHTML="";$("#calmAnimB").innerHTML="";}catch(e){}clearTimeout(calmT);clearInterval(calmFxT);clearInterval(calmCountT);try{speechSynthesis.cancel();}catch(e){}calmDone=false;calmPaused=false;document.querySelectorAll("#calmBravo").forEach(e=>e.remove());$("#calmFx").innerHTML="";$("#breath").classList.remove("on");$("#breathCircle").style.transform="scale(1)";breathing=false;calmTime=0;smooth=0;}
 /* ===== La classe : points de calme et idées des enfants (tout reste sur l'appareil) ===== */
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function kidCup(k){const n=Math.floor(k.p/10),d=document.createElement("div");d.id="cupShow";
@@ -1295,11 +1353,11 @@ function needFull(){open("pFull");}
 
 function chipGroup(sel,key,num,after){const g=$(sel);
   g.querySelectorAll("button").forEach(b=>b.onclick=()=>{G[key]=num?+b.dataset.v:b.dataset.v;save();paintChips();after&&after();});}
-function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode","breath"],["#calmModeC","calmMode"],["#drawnMode","drawn"],["#soundMode","sound"],["#sizeMode","size"],["#lockMode","lock"],["#goalMode","goalOn"],["#manualMode","manual"]]
+function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode","breath"],["#mistMode","mist"],["#calmLenMode","calmLen"],["#calmModeC","calmMode"],["#drawnMode","drawn"],["#soundMode","sound"],["#sizeMode","size"],["#lockMode","lock"],["#goalMode","goalOn"],["#manualMode","manual"]]
   .forEach(([s,k])=>$(s).querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(G[k])===b.dataset.v)));
   $("#places").querySelectorAll("button").forEach(b=>b.classList.toggle("on",G.place===b.dataset.p));
   document.body.classList.toggle("names",!!G.names);document.body.classList.toggle("locked",!!(FULL&&G.lock));}
-chipGroup("#fleeMode","flee");chipGroup("#manualMode","manual",1,()=>{if(G.manual)localStorage.setItem("chu_micOff","1");else localStorage.removeItem("chu_micOff");applyManual();if(G.manual)session=true;else if(session)startMic(true,true);});chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#calmModeC","calmMode");chipGroup("#drawnMode","drawn",1,()=>{refreshTags();repositionAnimals();renderSettings();});chipGroup("#soundMode","sound",1);
+chipGroup("#fleeMode","flee");chipGroup("#manualMode","manual",1,()=>{if(G.manual)localStorage.setItem("chu_micOff","1");else localStorage.removeItem("chu_micOff");applyManual();if(G.manual)session=true;else if(session)startMic(true,true);});chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#mistMode","mist",1);chipGroup("#calmLenMode","calmLen");chipGroup("#calmModeC","calmMode");chipGroup("#drawnMode","drawn",1,()=>{refreshTags();repositionAnimals();renderSettings();});chipGroup("#soundMode","sound",1);
 chipGroup("#sizeMode","size",0,repositionAnimals);chipGroup("#goalMode","goalOn",1,updateGoal);
 $("#lockMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!FULL)return needFull();G.lock=+b.dataset.v;save();paintChips();});
 $("#places").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.place=b.dataset.p;G.thr=PLACES[G.place].thr;G.delay=PLACES[G.place].delay;save();paintChips();setMark();});
@@ -1308,7 +1366,7 @@ function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
     const P=PAINT[k],A=animalsOf(k).filter(a=>imgOf(a)).slice(0,3);b.innerHTML=(P?`<span class="tpic" style="background-image:url(${P.src})">${A.map(a=>`<img src="${imgOf(a)}" alt="">`).join("")}</span>`:`<span class="ti">${T.icon}</span>`)+`<b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
-function setTheme(k){if(session&&!micAlive())wakeMic(false);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
+function setTheme(k){try{mistV=0;$("#mist").style.opacity=0;clearPrints();}catch(e){}if(session&&!micAlive())wakeMic(false);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
   box.innerHTML=`<h3 class="center">Pour qui&nbsp;?</h3><div class="choices"></div>`;const c=box.querySelector(".choices");
