@@ -490,8 +490,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <div class="choices" id="places">
     <button class="chip" data-p="classe">🏫 En classe</button>
     <button class="chip" data-p="maison">🏠 À la maison</button>
-    <button class="chip" data-p="cabinet">🧸 Au cabinet</button>
   </div>
+  <div class="choices" id="placeAdd" style="margin-top:6px"><input id="placeName" type="text" placeholder="Autre lieu, ex. chez mamie, à la bibliothèque" aria-label="Nom du lieu" style="flex:1 1 180px;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid #cfd8d6;font-size:15px"><select id="placeLike" aria-label="Ce lieu ressemble à" style="padding:8px;border-radius:12px;border:1px solid #cfd8d6;font-size:14px"><option value="maison">petite pièce, peu d'enfants</option><option value="classe">grande pièce, un groupe</option></select><button class="chip" id="placeAddBtn">＋ Ajouter</button></div>
   <h3 class="center">Quel décor&nbsp;?</h3>
   <div class="themes" id="homeThemes"></div>
   <div class="center" id="startBar"><button class="btn" id="bStart" style="font-size:20px;padding:14px 34px">C'est parti&nbsp;!</button><br><button class="btn soft small" id="bStartManual" style="margin-top:8px">✋ Sans micro : je fais venir les amis moi-même</button></div>
@@ -696,7 +696,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <p><b>Bien régler.</b> Dans ⚙️ Réglages › Bruit, touchez « 🎧 Écouter la pièce » en silence : la sensibilité et la limite se règlent toutes seules. Ajustez ensuite avec − et ＋.</p>
   <p><b>Le minuteur-sablier</b> donne un temps de calme à tenir. À la fin, des étoiles récompensent le groupe.</p>
   <p><b>Micro sur iPhone et iPad.</b> Quand l'appli est installée sur l'écran d'accueil, l'iPhone redemande l'autorisation du micro à chaque retour dans l'appli. C'est une règle d'Apple que l'appli ne peut pas changer. Pour ne plus avoir la question, ouvrez l'appli dans Safari, touchez « aA » à gauche de l'adresse, puis Réglages du site web › Micro › Autoriser. Pour que l'appli n'écoute plus du tout, touchez 🎤 en haut : il devient 🔇.</p>
-  <p><b>Sensibilité.</b> Si les animaux ne partent pas assez vite (ou trop vite), touchez − ou ＋ sous la barre de bruit, ou « 🎧 Écouter la pièce » : quelques secondes de silence (à la maison et au cabinet, puis 5 secondes de voix normale), et l'appli s'adapte seule à la pièce et au téléphone. Choisissez aussi le lieu (classe, maison, cabinet) dans ⚙️ Réglages : à la maison et au cabinet, le téléphone est près des voix, le micro est donc moins sensible.</p>
+  <p><b>Sensibilité.</b> Si les animaux ne partent pas assez vite (ou trop vite), touchez − ou ＋ sous la barre de bruit, ou « 🎧 Écouter la pièce » : quelques secondes de silence (à la maison et au cabinet, puis 5 secondes de voix normale), et l'appli s'adapte seule à la pièce et au téléphone. Choisissez aussi le lieu (classe, maison, ou un lieu que vous ajoutez) dans ⚙️ Réglages : à la maison et au cabinet, le téléphone est près des voix, le micro est donc moins sensible.</p>
   <p><b>Se calmer par le corps.</b> Touchez 🌿 Se calmer quand vous le souhaitez pour une idée qui aide à retrouver le calme. Si vous le voulez, elle peut aussi s'ouvrir toute seule quand les animaux partent (⚙️ Réglages) : le ballon, la statue, la tortue, le citron pressé, le spaghetti, l'arbre, le câlin papillon… Le corps se calme d'abord, la voix suit. « 🔀 Une autre idée » passe à la suivante. Le bouton 🌿 Se calmer permet d'en choisir une à tout moment, et la liste se modifie dans ⚙️ Réglages › Se calmer (ajouter, modifier, retirer).</p>
   <p><b>Pourquoi ça marche.</b> Le retour visuel immédiat aide l'enfant à percevoir son propre bruit et à se réguler, sans gronder : c'est le groupe qui « fait venir » les animaux. On travaille l'écoute, l'attention partagée et le contrôle du tonus et de la voix.</p>
   <div class="center"><button class="btn" data-close="pGuide">Fermer</button></div>
@@ -1421,12 +1421,25 @@ function chipGroup(sel,key,num,after){const g=$(sel);
   g.querySelectorAll("button").forEach(b=>b.onclick=()=>{G[key]=num?+b.dataset.v:b.dataset.v;save();paintChips();after&&after();});}
 function paintChips(){[["#fleeMode","flee"],["#namesMode","names"],["#breathMode","breath"],["#mistMode","mist"],["#calmModeC","calmMode"],["#drawnMode","drawn"],["#soundMode","sound"],["#sizeMode","size"],["#lockMode","lock"],["#goalMode","goalOn"],["#manualMode","manual"]]
   .forEach(([s,k])=>$(s).querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(G[k])===b.dataset.v)));
-  $("#places").querySelectorAll("button").forEach(b=>b.classList.toggle("on",G.place===b.dataset.p));
+  renderPlaces();
   document.body.classList.toggle("names",!!G.names);document.body.classList.toggle("locked",!!(FULL&&G.lock));}
 chipGroup("#fleeMode","flee");chipGroup("#manualMode","manual",1,()=>{if(G.manual)localStorage.setItem("chu_micOff","1");else localStorage.removeItem("chu_micOff");applyManual();if(G.manual)session=true;else if(session)startMic(true,true);});chipGroup("#namesMode","names",1);chipGroup("#breathMode","breath",1);chipGroup("#mistMode","mist",1);chipGroup("#calmModeC","calmMode");chipGroup("#drawnMode","drawn",1,()=>{refreshTags();repositionAnimals();renderSettings();});chipGroup("#soundMode","sound",1);
 chipGroup("#sizeMode","size",0,repositionAnimals);chipGroup("#goalMode","goalOn",1,updateGoal);
 $("#lockMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!FULL)return needFull();G.lock=+b.dataset.v;save();paintChips();});
-$("#places").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.place=b.dataset.p;G.cal=0;G.thr=PLACES[G.place].thr;G.delay=PLACES[G.place].delay;save();paintChips();setMark();});
+/* Lieux : classe, maison, et des lieux ajoutés par l'adulte (ex. cabinet libéral), chacun réglé comme une classe ou comme une maison */
+const PLACE_DEF=[{n:"Au cabinet",like:"maison"},{n:"En salle d'attente",like:"maison"},{n:"Dans une file d'attente",like:"maison"},{n:"Au restaurant",like:"maison"},{n:"En voiture",like:"maison"}];
+function pickPlace(base,label){G.place=base;G.placeLabel=label||"";G.cal=0;G.thr=PLACES[base].thr;G.delay=PLACES[base].delay;save();paintChips();setMark();}
+function renderPlaces(){const box=$("#places");if(!box)return;if(!G.customPlaces){G.customPlaces=PLACE_DEF.map(c=>({...c}));save();}const lab=G.placeLabel||"";
+  let h=`<button class="chip${G.place==="classe"&&!lab?" on":""}" data-p="classe">🏫 En classe</button><button class="chip${G.place!=="classe"&&!lab?" on":""}" data-p="maison">🏠 À la maison</button>`;
+  G.customPlaces.forEach((c,i)=>{h+=`<span class="chip${lab===c.n?" on":""}" style="display:inline-flex;align-items:center;gap:4px;padding-right:4px"><button data-c="${i}" style="all:unset;cursor:pointer">📍 ${c.n.replace(/[<>&"]/g,"")}</button><button data-e="${i}" title="Modifier" aria-label="Modifier" style="all:unset;cursor:pointer;padding:0 4px">✏️</button><button data-x="${i}" title="Retirer" aria-label="Retirer" style="all:unset;cursor:pointer;padding:0 4px">✕</button></span>`;});
+  box.innerHTML=h;
+  box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>pickPlace(b.dataset.p,""));
+  box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=G.customPlaces[+b.dataset.c];pickPlace(c.like,c.n);});
+  box.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const c=G.customPlaces[+b.dataset.e];$("#placeName").value=c.n;$("#placeLike").value=c.like;G._editPlace=+b.dataset.e;$("#placeAddBtn").textContent="✔ Enregistrer";$("#placeName").focus();});
+  box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const i=+b.dataset.x,c=G.customPlaces[i];G.customPlaces.splice(i,1);if(G.placeLabel===c.n)G.placeLabel="";save();renderPlaces();});}
+$("#placeAddBtn").onclick=()=>{const n=$("#placeName").value.trim().slice(0,30),like=$("#placeLike").value;if(!n)return toast("Écrivez d'abord le nom du lieu.");G.customPlaces=G.customPlaces||[];
+  const e=G._editPlace;delete G._editPlace;if(e!=null&&G.customPlaces[e]){const old=G.customPlaces[e].n;G.customPlaces[e]={n,like};if(G.placeLabel===old)pickPlace(like,n);}else{G.customPlaces.push({n,like});pickPlace(like,n);}
+  $("#placeName").value="";$("#placeAddBtn").textContent="＋ Ajouter";save();renderPlaces();};
 
 function themeCards(box,onPick){box.innerHTML="";
   Object.entries(THEMES).forEach(([k,T])=>{const b=document.createElement("button");b.className="theme"+(G.theme===k?" on":"");
@@ -1616,6 +1629,7 @@ else if(FULL_URL){$("#fullCta").innerHTML="";const a=document.createElement("a")
 try{migrateCalmTexts();}catch(e){}
 try{if(FULL&&!localStorage.getItem("chu_calms26")){localStorage.setItem("chu_calms26","1");[G,...(DB.groups||[])].forEach(g=>{if(!g||!g.calms)return;const have=g.calms.map(c=>c.n);CALMS.filter(c=>c.nw&&!have.includes(c.n)).forEach(c=>g.calms.push({e:c.e,n:c.n,b:c.b?1:0,s:c.s.slice(),on:1}));g.calms.forEach(c=>{if(["La vague","Le mot doux","L'ours qui se repose"].includes(c.n))c.on=0;});});save();}}catch(e){}
 try{if(!localStorage.getItem("chu_thr55")){localStorage.setItem("chu_thr55","1");[G,...(DB.groups||[])].forEach(g=>{if(g&&g.place==="maison"&&g.thr===45)g.thr=55;if(g&&g.place==="cabinet"&&g.thr===40)g.thr=55;});save();}}catch(e){}
+try{let ch=0;[G,...(DB.groups||[])].forEach(g=>{if(g&&g.place==="cabinet"){g.place="maison";g.placeLabel="Au cabinet";g.customPlaces=g.customPlaces||PLACE_DEF.map(c=>({...c}));if(!g.customPlaces.some(c=>c.n==="Au cabinet"))g.customPlaces.push({n:"Au cabinet",like:"maison"});ch=1;}});if(ch){save();try{paintChips();}catch(_){}}}catch(e){}
 try{if(!localStorage.getItem("chu_breath0")){localStorage.setItem("chu_breath0","1");(DB.groups||[]).forEach(g=>g.breath=0);G.breath=0;save();}}catch(e){}
 drawScene();refreshAll();renderHomeGroups();updateCount();setSens(G.sens||5);paintChips();applyManual();requestAnimationFrame(loop);
 /* L'appli continue quand la fenêtre est cachée ou réduite : un minuteur dans un « worker » relance le calcul (requestAnimationFrame s'arrête). */
@@ -1640,7 +1654,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v15";
+const APP_V="chuchotis-v16";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
