@@ -636,7 +636,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <div id="kSecI" style="display:none">
     <p class="hint center">Chaque enfant propose ce qui pourrait aider tout le monde à être calme. On note, on vote, et les idées choisies rejoignent les moments « se calmer ».</p>
     <div class="row"><input type="text" id="iNew" placeholder="Une idée pour le calme" style="flex:2 1 100%"><input type="text" id="iWho" placeholder="Prénom (facultatif)" style="flex:1"><button class="btn small" id="iAdd">Ajouter</button></div>
-    <div class="center" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0"><button class="btn soft small" id="iSort">🏆 Classer par votes</button><button class="btn soft small" id="iDraw">🎲 Une idée au hasard</button><button class="btn soft small" id="iZero">↺ Remettre les votes à zéro</button></div>
+    <div class="center" id="iBtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0"><button class="btn soft small" id="iSort">🏆 Classer par votes</button><button class="btn soft small" id="iDraw">🎲 Une idée au hasard</button><button class="btn soft small" id="iZero">↺ Remettre les votes à zéro</button></div>
     <div id="iPick" class="ktot"></div>
     <div id="iList"></div>
   </div>
@@ -1375,7 +1375,7 @@ function renderKids(){const K=G.kids||(G.kids=[]),tot=kidTotal(),goal=Math.max(5
     d.querySelector(".e").onclick=()=>{const n=prompt("Prénom ou surnom :",k.n);if(n&&n.trim()){k.n=n.trim().slice(0,30);save();renderKids();}};
     d.querySelector(".x").onclick=()=>confirmInline(d,"Retirer « "+k.n+" » ?",()=>{K.splice(i,1);save();renderKids();});
     gr.appendChild(d);});}
-function renderIdeas(){const L=G.ideas||(G.ideas=[]),box=$("#iList");box.innerHTML=L.length?"":'<p class="hint center">Aucune idée pour l\'instant : demandez à chaque enfant ce qui l\'aide à être calme.</p>';
+function renderIdeas(){const L=G.ideas||(G.ideas=[]),box=$("#iList");$("#iBtns").style.display=L.length?"flex":"none";box.innerHTML=L.length?"":'<p class="hint center">Aucune idée pour l\'instant : demandez à chaque enfant ce qui l\'aide à être calme.</p>';
   L.forEach((it,i)=>{const d=document.createElement("div");d.className="idea";const inC=(G.calms||[]).some(c=>c.idea===it.t);
     d.innerHTML=`<div class="it">${esc(it.t)}${it.a?`<div class="ia">💡 idée de ${esc(it.a)}</div>`:""}</div><button class="vm" aria-label="Retirer un vote">−</button><div class="iv">👍 ${it.v||0}</div><button class="vp" aria-label="Ajouter un vote">＋</button><button class="ad" title="Ajouter aux moments se calmer">${inC?"✅":"🌿"}</button><button class="e" aria-label="Modifier">✏️</button><button class="x" aria-label="Retirer">✕</button>`;
     d.querySelector(".vp").onclick=()=>{it.v=(it.v||0)+1;save();renderIdeas();};d.querySelector(".vm").onclick=()=>{it.v=Math.max(0,(it.v||0)-1);save();renderIdeas();};
@@ -1700,7 +1700,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v21";
+const APP_V="chuchotis-v22";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
