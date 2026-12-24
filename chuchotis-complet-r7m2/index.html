@@ -364,7 +364,8 @@ select{font:700 14px var(--body);border-radius:10px;border:2px solid #cfe3e1;pad
 @media (max-height:500px){#calmStage{width:min(150px,40vh)}#calmPhase{font-size:20px;min-height:24px}#breathTxt{margin-top:6px!important;font-size:16px!important}#calmCard{padding:10px 14px}}
 @media (prefers-reduced-motion:reduce){#breathCircle.sway{animation:none}#calmFx b{animation-duration:.01s}}
 #breathName{margin-top:0;background:var(--teal);color:#fff;border-radius:99px;padding:4px 16px;font:800 16px var(--display)}
-.calmDur{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px;font-size:14px}.calmDur .chip{padding:5px 10px}.calmDur .dlb{opacity:.8}.calmDur .dfree{display:inline-flex;align-items:center;gap:4px}.calmDur input{width:58px;padding:4px 6px;border-radius:10px;border:1px solid #cfd8d6;font-size:14px}.calmDur input.on{border:2px solid #2a9d8f}
+.calmDur{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:10px;font-size:14px}.calmDur .chip{padding:5px 10px}.calmDur .dlb{opacity:.8}
+.calmDur .dbr{flex-basis:100%;height:0}.calmDur .dfree{display:inline-flex;align-items:center;gap:4px}.calmDur input{width:58px;padding:4px 6px;border-radius:10px;border:1px solid #cfd8d6;font-size:14px}.calmDur input.on{border:2px solid #2a9d8f}
 #breathBtns{pointer-events:auto;margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #sensRow{display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:6px;margin-top:6px;font:700 13px var(--body);color:var(--muted)}
 #sensRow button{width:34px;height:34px;padding:0;border-radius:50%;background:#e7f3f1;color:var(--teal);font-size:20px;flex:none}
@@ -465,7 +466,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <div id="calmGlow"></div><div id="breathCircle"><svg id="calmAnimB" aria-hidden="true"></svg><img id="calmImg" alt=""><span id="calmEmo"></span><svg id="calmAnim" aria-hidden="true"></svg></div><div id="calmFx"></div><div id="calmProp"></div><div id="calmCount"></div></div>
  <div id="calmBar"><i></i></div><div id="calmPhase"></div><div id="breathTxt">On respire ensemble…</div><div id="calmStrip"></div>
  <div id="breathBtns"><button class="btn soft small" id="calmPrev" aria-label="Étape précédente">◀</button><button class="btn soft small" id="calmPause" aria-label="Pause">⏸</button><button class="btn soft small" id="calmFwd" aria-label="Étape suivante">▶</button><button class="btn soft small" id="calmVoice" aria-label="Voix">🔊</button><button class="btn soft small" id="calmNext">🔀 Une autre idée</button><button class="btn small" id="calmStop">✓ C'est bon</button></div>
- <div class="calmDur" id="calmDurRow"><span class="dlb">⏱️ Durée</span><button class="chip" data-d="30">30 s</button><button class="chip" data-d="60">1 min</button><button class="chip" data-d="120">2 min</button><label class="dfree">autre <input type="text" inputmode="decimal" placeholder="…" aria-label="Durée libre en minutes"> min</label></div>
+ <div class="calmDur" id="calmDurRow"><span class="dlb">⏱️ Durée</span><button class="chip" data-d="30">30 s</button><button class="chip" data-d="60">1 min</button><button class="chip" data-d="120">2 min</button><label class="dfree">autre <input type="text" inputmode="decimal" placeholder="…" aria-label="Durée libre en minutes"> min</label><span class="dbr"></span><span class="dlb">🔁 ou</span><button class="chip" data-t="1">1 fois</button><button class="chip" data-t="2">2 fois</button><button class="chip" data-t="3">3 fois</button></div>
 </div></div>
 <div id="toast"></div>
 <button id="micWake" class="btn">🎤 Touchez ici pour réveiller le micro</button>
@@ -541,7 +542,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   <div class="sec" id="tCalm">
     <p class="hint">Les idées pour retrouver le calme par le corps. Touchez ▶ pour essayer, ✏️ pour changer les étapes, ✕ pour retirer. Décochez une idée pour la mettre de côté sans l'effacer.</p>
     <div class="row"><label>Brume quand c'est trop fort <span class="hint">(une brume douce cache le paysage ; elle se lève quand le calme revient)</span></label><div class="choices" style="margin:0" id="mistMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
-    <div class="row"><label>Durée des exercices « Se calmer » <span class="hint">(on refait les gestes plus de fois, le rythme reste lent, et l'exercice finit toujours sur sa dernière étape)</span></label><div class="calmDur" id="calmDurSet"><span class="dlb">⏱️ Durée</span><button class="chip" data-d="30">30 s</button><button class="chip" data-d="60">1 min</button><button class="chip" data-d="120">2 min</button><label class="dfree">autre <input type="text" inputmode="decimal" placeholder="…" aria-label="Durée libre en minutes"> min</label></div></div>
+    <div class="row"><label>Durée des exercices « Se calmer » <span class="hint">(la voix donne chaque consigne une fois, puis on laisse le temps de faire le geste ; ou bien choisissez de faire l'exercice en entier 1, 2 ou 3 fois)</span></label><div class="calmDur" id="calmDurSet"><span class="dlb">⏱️ Durée</span><button class="chip" data-d="30">30 s</button><button class="chip" data-d="60">1 min</button><button class="chip" data-d="120">2 min</button><label class="dfree">autre <input type="text" inputmode="decimal" placeholder="…" aria-label="Durée libre en minutes"> min</label><span class="dbr"></span><span class="dlb">🔁 ou</span><button class="chip" data-t="1">1 fois</button><button class="chip" data-t="2">2 fois</button><button class="chip" data-t="3">3 fois</button></div></div>
     <div class="row"><label>« Se calmer » s'ouvre tout seul quand les amis partent <span class="hint">(non conseillé en classe ou devant des invités : l'adulte ouvre 🌿 Se calmer quand il le souhaite)</span></label><div class="choices" style="margin:0" id="breathMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label>Quelle idée proposer</label><div class="choices" style="margin:0" id="calmModeC"><button class="chip" data-v="hasard">au hasard</button><button class="chip" data-v="ordre">chacune son tour</button></div></div>
     <div class="row"><label for="sCalmStep">Temps de chaque étape</label><input type="number" id="sCalmStep" min="3" max="20" style="width:80px"> <span>secondes</span></div>
@@ -1164,6 +1165,7 @@ function step(t){lastStep=performance.now();
     if(timer.run){if(st!=="loud")timer.calm+=dt;}
     $("#calmClock").textContent="calme : "+fmt(sessionCalm);
   }else if(recre){$("#state").textContent="📣 Voix de récré : pause";$("#meterFill").style.width="0";}
+  else if(!G.manual&&!breathing){/* micro coupé ou en pause : la brume s'efface, les animaux ne restent pas « inquiets » */loudTime=0;if(mistV>0)mistTick("calm",dt*4);present.forEach(p=>p.el.classList.remove("shy"));}
   tickTimer(dt);pipUpdate();
 }
 function setMark(){$("#meterMark").style.left="calc("+Math.min(99,curThr())+"% - 2px)";}
@@ -1200,16 +1202,16 @@ function activeCalms(){const l=(G.calms||[]).filter(c=>c.on!==0&&c.s&&c.s.length
 function nextCalm(){const l=activeCalms();if(G.calmMode==="ordre"){G.calmIdx=((G.calmIdx||0)+1)%l.length;save();return l[G.calmIdx];}
   let c=l[Math.floor(Math.random()*l.length)];if(l.length>1)while(c===calmCur)c=l[Math.floor(Math.random()*l.length)];return c;}
 const phaseOf=t=>/inspir/i.test(t)?"in":/souffl|expir|dégonfl|vide l'air|relâch|on lâche|redescend/i.test(t)?"out":/gonfle|par le nez|on grandit|monte/i.test(t)?"in":"hold";
-window.GEST_P=[1,2,3,4,5];/* planches de gestes présentes dans img/calm/ */
+window.GEST_P=[1,2,3,4,5,6,7];/* planches de gestes présentes dans img/calm/ */
 const GEST={"Le ballon":"1-1 1-2 1-3 1-2 1-3","La statue":"1-4 1-4 1-5 1-6","La tortue":"1-7 1-7 1-8 1-9","Le citron pressé":"1-10 1-10 1-11 1-12",
 "Le spaghetti":"2-1 2-1 2-2 2-3","L'arbre":"2-4 2-4 2-5 2-6","Le câlin papillon":"2-7 2-7 2-7 2-8","La vague":"2-9 2-10 2-9 2-10","L'ours qui se repose":"2-11 2-11 2-11 2-12",
 "Les petits bruits":"3-1 3-2 3-2 3-3","Au ralenti":"3-4 3-5 3-6 3-7","Les mains qui poussent":"3-8 3-9 3-10 3-10","Le point magique":"3-11 3-11 3-11 3-12",
-"Lourd comme un rocher":"4-1 4-1 4-2 4-3","La bougie":"4-4 4-5 4-6 4-5 4-6","L'abeille":"4-7 4-7 4-8 4-9","La main qui respire":"4-13 4-13 4-13 4-13 4-13",
+"Lourd comme un rocher":"4-1 4-1 4-2 4-3","La bougie":"4-4 4-5 4-6 4-5 4-6","L'abeille":"4-7 4-7 4-8 4-9","La main qui respire":"4-13 4-13 4-13 4-13 4-13","Pouce et petit doigt":"6-1 6-2 6-3 6-2","Les orteils":"6-4 6-5 6-6 6-4","Tapote et frotte":"6-7 6-8 6-8 6-9","Ouvre, ferme":"6-10 6-11 6-12 6-11","Mou et dur":"6-13 6-14 6-13 6-15","Le genou croisé":"6-16 6-16 6-17 6-18","Un mot gentil pour moi":"7-1 7-2 7-3 7-3","Les jolies choses":"7-4 7-5 7-6 7-6","Un mot gentil pour quelqu'un":"7-7 7-8 7-8 7-9",
 "Le chat qui s'étire":"5-1 5-2 5-3 5-4","Le massage des mains":"5-5 5-6 5-7 5-8","Le mot doux":"5-9 5-10 5-11 5-12"};
 function gestOf(c){if(!c||G.drawn===0)return null;const g=GEST[c.n];if(!g||g.split(" ").some(x=>!window.GEST_P.includes(+x.split("-")[0])))return null;const a=g.split(" ").map(x=>{const[p,k]=x.split("-");return"img/calm/g"+p+String(k).padStart(2,"0")+".webp";});return a.length===(c._n0||c.s.length)?(c._idx?c._idx.map(i=>a[i]):a):null;}
 let calmDone=false,calmI=0,calmPaused=false,calmFxT=null,calmCountT=null,calmLeft=0,calmStepStart=0;
 const calmAu=new Audio();calmAu.preload="auto";
-function voixOf(c,i){if(!c||G.calmVoice===0)return null;const v=VOIX[c.n];if(!v)return null;const o=c._idx?c._idx[i]:i;if(o==null||!v[2][o]||c.s[i]!==v[2][o])return null;return{u:"img/voix/"+v[0]+"-"+o+".m4a",d:v[1][o]};}
+function voixOf(c,i){if(!c||G.calmVoice===0||(c._rep&&c._rep[i]))return null;const v=VOIX[c.n];if(!v)return null;const o=c._idx?c._idx[i]:i;if(o==null||!v[2][o]||c.s[i]!==v[2][o])return null;return{u:"img/voix/"+v[0]+"-"+o+".m4a",d:v[1][o]};}
 let calmAuOk=false;function calmUnlock(){if(calmAuOk)return;try{calmAu.src="img/voix/le-ballon-0.m4a";calmAu.muted=true;const p=calmAu.play();if(p)p.then(()=>{calmAuOk=true;if(calmAu.muted){calmAu.pause();calmAu.muted=false;}}).catch(()=>{calmAu.muted=false;});}catch(e){}}
 document.addEventListener("pointerdown",calmUnlock,{capture:true});
 function calmPlay(u,t){try{speechSynthesis.cancel();}catch(e){}try{calmAu.pause();calmAu.muted=false;calmAu.src=u;calmAu.currentTime=0;const p=calmAu.play();if(p)p.then(()=>{calmAuOk=true;}).catch(()=>{if(t)calmSay(t);});}catch(e){if(t)calmSay(t);}
@@ -1221,10 +1223,10 @@ function calmGuide(){const P=present.map(p=>p.a).filter(a=>imgOf(a));const L=P.l
 function calmBubble(cls){const f=$("#calmFx"),b=document.createElement("b");const ang=Math.random()*Math.PI*2,r=90+Math.random()*70;
   b.style.setProperty("--dx",(cls?(Math.random()*120-60):Math.cos(ang)*r).toFixed(0)+"px");b.style.setProperty("--dy",(Math.sin(ang)*r).toFixed(0)+"px");
   const z=8+Math.random()*16;b.style.width=b.style.height=z+"px";if(cls)b.className=cls;f.appendChild(b);setTimeout(()=>b.remove(),2700);}
-function calmShowStep(){calmPaused=false;$("#calmPause").textContent="⏸️";const c=calmCur,vx=voixOf(c,calmI),st=Math.max(Math.max(3,Math.min(20,+G.calmStep||6)),vx?vx.d+1.2:0),t=c.s[calmI],ph=c.b?phaseOf(t):"hold";
+function calmShowStep(){calmPaused=false;$("#calmPause").textContent="⏸️";const c=calmCur,vx=voixOf(c,calmI),st=Math.max((c._len&&c._len[calmI])||Math.max(3,Math.min(20,+G.calmStep||6)),vx?vx.d+1.2:0),t=c.s[calmI],ph=c.b?phaseOf(t):"hold";
   const ci=$("#breathCircle"),gl=$("#calmGlow"),arc=$("#calmArc");
   const gs=gestOf(c);if(gs){const im=$("#calmImg");im.src=gs[calmI];im.style.display="";$("#calmEmo").textContent="";
-    {const ix=c._idx||gs.map((_,k)=>k),cur=ix[calmI],seen=new Set(ix.slice(0,calmI)),uq=[];ix.forEach((o,k)=>{if(!uq.some(q=>q.o===o))uq.push({o,k,u:gs[k]});});
+    {const ix=c._idx||gs.map((_,k)=>k),cur=ix[calmI],r0=(c._idx&&!c._rep&&c._n0)?Math.floor(calmI/c._n0)*c._n0:0,seen=new Set(ix.slice(r0,calmI)),uq=[];ix.forEach((o,k)=>{if(!uq.some(q=>q.o===o))uq.push({o,k,u:gs[k]});});
     $("#calmStrip").innerHTML=uq.map(q=>`<button data-k="${q.k}" class="${q.o===cur?"on":seen.has(q.o)?"done":""}" aria-label="Étape ${q.o+1}"><img src="${q.u}" alt=""></button>`).join("");}
     const bi=$("#calmBar i");bi.style.transition="none";bi.style.width="0";bi.getBoundingClientRect();bi.style.transition="width "+st+"s linear";bi.style.width="100%";}
   $("#breathTxt").textContent=t;$("#calmDots").innerHTML=c.s.map((_,k)=>`<i class="${k<calmI?"done":k===calmI?"on":""}"></i>`).join("");
@@ -1233,7 +1235,7 @@ function calmShowStep(){calmPaused=false;$("#calmPause").textContent="⏸️";co
   ci.style.transform=gs?(ph==="in"?"scale(1.06)":ph==="out"?"scale(.96)":"scale(1)"):ph==="in"?"scale(1.22)":ph==="out"?"scale(.9)":"scale(1)";const pr=$("#calmProp");pr.style.transition="transform "+(st-.6)+"s ease-in-out";pr.style.transform=ph==="in"?"scale(1.35)":ph==="out"?"scale(.8)":"scale(1)";gl.style.transform=ph==="in"?"scale(1.35)":ph==="out"?"scale(.85)":"scale(1)";
   arc.style.transition="none";arc.style.strokeDashoffset="628.3";arc.getBoundingClientRect();arc.style.transition="stroke-dashoffset "+st+"s linear";arc.style.strokeDashoffset="0";
   try{calmAnim(c,c._idx?c._idx[calmI]:calmI,ph,st);}catch(e){}
-  if(vx)calmPlay(vx.u,t);else calmSay(t);if(ph==="out")chime([392],.03);
+  if(vx)calmPlay(vx.u,t);else if(!(c._rep&&c._rep[calmI]))calmSay(t);if(ph==="out")chime([392],.03);
   clearInterval(calmFxT);calmFxT=setInterval(()=>{if(calmPaused)return;if(ph==="in")calmBubble("up");else if(ph==="out"){calmBubble();let l=0;try{l=readLevel();}catch(e){}if(l>38){calmBubble();calmBubble();}}},ph==="hold"?99999:350);
   let n=0;const cnt=$("#calmCount");clearInterval(calmCountT);cnt.textContent=ph==="hold"?"":"1";if(ph!=="hold")calmCountT=setInterval(()=>{if(calmPaused)return;n++;if(n<st)cnt.textContent=String(n+1);},1000);
   calmStepStart=Date.now();calmLeft=st*1000;clearTimeout(calmT);calmT=setTimeout(calmNextStep,calmLeft);}
@@ -1275,10 +1277,18 @@ function calmNextStep(){calmI++;if(calmI>=calmCur.s.length){calmBravo();return;}
 function calmBravo(){calmDone=true;calmPaused=false;$("#calmPause").textContent="⏸️";document.querySelectorAll("#calmBravo").forEach(e=>e.remove());clearInterval(calmFxT);clearInterval(calmCountT);const card=$("#calmCard"),d=document.createElement("div");d.id="calmBravo";d.textContent="Bravo ! 🌟";card.appendChild(d);
   calmSay("Bravo !");chime([784,988,1175],.05);for(let k=0;k<14;k++)setTimeout(()=>calmBubble("up"),k*80);calmT=setTimeout(endCalm,2600);}
 /* Durée visée (30 s, 1 min, 2 min ou libre) : on répète les gestes du milieu, on finit toujours sur la dernière étape */
+function calmTimes(){const t=+G.calmTimes||0;return t>=1&&t<=3?t:0;}
 function calmDur(){let d=+G.calmDur;if(!d){d=G.calmLen==="l"?120:G.calmLen==="m"?60:30;}return Math.max(15,Math.min(600,d));}
-function calmExpand(c){const n=c.s.length,b0=Math.max(3,Math.min(20,+G.calmStep||6)),len=i=>{const v=voixOf(c,i);return Math.max(b0,v?v.d+1.2:0);},tot=c.s.reduce((a,_,i)=>a+len(i),0),core=n>=3?tot-len(0)-len(n-1):0,k=n>=3?Math.max(1,Math.round((calmDur()-len(0)-len(n-1))/core)):1;let idx=[...Array(n).keys()];
-  if(k>1&&n>=3){const core=idx.slice(1,n-1);idx=[0];for(let r=0;r<k;r++)idx.push(...core);idx.push(n-1);}
-  return Object.assign({},c,{s:idx.map(i=>c.s[i]),_idx:idx,_n0:n});}
+/* Durée : la voix dit chaque consigne UNE fois ; ensuite on laisse le temps de faire le geste.
+   Respirations (ballon, bougie…) : on refait les cycles inspirer/souffler en silence, sans répéter la voix. */
+function calmExpand(c){const n=c.s.length,b0=Math.max(3,Math.min(20,+G.calmStep||6)),len=i=>{const v=voixOf(c,i);return Math.max(b0,v?v.d+1.2:0);},L=c.s.map((_,i)=>len(i)),tot=L.reduce((a,b)=>a+b,0),D=calmDur();
+  const T=calmTimes();if(T){let idx=[];for(let r=0;r<T;r++)for(let q=0;q<n;q++)idx.push(q);
+    return Object.assign({},c,{s:idx.map(i=>c.s[i]),_idx:idx,_n0:n,_len:idx.map(i=>L[i])});}
+  if(c.b&&n>=3){/* on répète un cycle complet inspirer/souffler (nombre pair d'étapes) pour garder l'alternance */
+    const blk=[];for(let q=1;q<n-1;q++)blk.push(q);const unit=blk.length%2===0?blk:blk.slice(0,2),uL=unit.reduce((a,q)=>a+L[q],0),k=Math.max(0,Math.round((D-tot)/uL));
+    let idx=[0];if(blk.length%2===0){for(let r=0;r<=k;r++)idx.push(...blk);}else{idx.push(...unit);for(let r=0;r<k;r++)idx.push(...unit);idx.push(...blk.slice(2));}idx.push(n-1);
+    return Object.assign({},c,{s:idx.map(i=>c.s[i]),_idx:idx,_n0:n,_len:idx.map(i=>L[i]),_rep:idx.map((x,q)=>idx.indexOf(x)<q)});}
+  const extra=Math.max(0,D-tot)/n;return Object.assign({},c,{_n0:n,_len:L.map(x=>Math.round((x+extra)*10)/10)});}
 let calmBase=null;
 function doCalm(c){
   calmBase=c||nextCalm();c=calmExpand(calmBase);clearTimeout(calmT);breathing=true;calmCur=c;calmI=0;calmDone=false;calmPaused=false;$("#calmPause").textContent="⏸️";document.querySelectorAll("#calmBravo").forEach(e=>e.remove());
@@ -1345,7 +1355,7 @@ $("#iAdd").onclick=()=>{const t=$("#iNew").value.trim();if(!t)return toast("Écr
 $("#iSort").onclick=()=>{G.ideas.sort((a,b)=>(b.v||0)-(a.v||0));save();renderIdeas();};
 $("#iDraw").onclick=()=>{if(!G.ideas.length)return toast("Ajoutez d'abord des idées.");const it=G.ideas[Math.floor(Math.random()*G.ideas.length)];$("#iPick").textContent="💡 "+it.t;};
 $("#iZero").onclick=function(){confirmInline(this.parentElement,"Remettre tous les votes à zéro ?",()=>{G.ideas.forEach(i=>i.v=0);save();renderIdeas();});};
-$("#calmStrip").onclick=e=>{const b=e.target.closest("button");if(!b||!calmCur||calmDone)return;{const ix=calmCur._idx,k=+b.dataset.k;if(ix){const o=ix[k];let j=ix.findIndex((x,i)=>i>=calmI&&x===o);if(j<0)j=ix.indexOf(o);calmI=j;}else calmI=k;}calmShowStep();};
+$("#calmStrip").onclick=e=>{const b=e.target.closest("button");if(!b||!calmCur||calmDone)return;{const c=calmCur,ix=c._idx,k=+b.dataset.k;if(ix){const o=ix[k];calmI=(!c._rep&&c._n0)?Math.floor(calmI/c._n0)*c._n0+o:ix.indexOf(o);}else calmI=k;}calmShowStep();};
 $("#calmFwd").onclick=()=>{if(calmCur&&!calmDone)calmNextStep();};
 $("#calmPrev").onclick=()=>{if(calmCur&&!calmDone){calmI=Math.max(0,calmI-1);calmShowStep();}};
 $("#calmPause").onclick=()=>{if(!calmCur||calmDone)return;const arc=$("#calmArc"),ci=$("#breathCircle"),pr=$("#calmProp"),gl=$("#calmGlow");
@@ -1617,7 +1627,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v12";
+const APP_V="chuchotis-v13";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
@@ -1647,9 +1657,10 @@ function pipUpdate(force){if(!pipWin)return;const n=performance.now();if(!force&
   d.body.classList.toggle("loud",/Trop fort/.test($("#state").textContent));
   const key=present.map(p=>p.a.n).join("|");const pa=d.getElementById("pa");if(pa.dataset.k!==key){pa.dataset.k=key;pa.innerHTML=present.map(p=>{const u=imgOf(p.a);return u?`<img src="${new URL(u,location.href).href}" alt="${p.a.n}" title="${p.a.n}">`:`<span title="${p.a.n}">${p.a.e||"🐾"}</span>`;}).join("");}}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-function paintDur(){const d=calmDur(),pre=[30,60,120].includes(d);document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",+b.dataset.d===d));const i=r.querySelector("input");i.classList.toggle("on",!pre);if(document.activeElement!==i)i.value=pre?"":String(Math.round(d/6)/10).replace(".",",");});}
-function setDur(d){G.calmDur=Math.max(15,Math.min(600,Math.round(d)));save();paintDur();if(breathing&&calmBase){doCalm(calmBase);}}
-document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip").forEach(b=>b.onclick=()=>setDur(+b.dataset.d));
+function paintDur(){const T=calmTimes(),d=calmDur(),pre=[30,60,120].includes(d);document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip[data-d]").forEach(b=>b.classList.toggle("on",!T&&+b.dataset.d===d));r.querySelectorAll(".chip[data-t]").forEach(b=>b.classList.toggle("on",+b.dataset.t===T));const i=r.querySelector("input");i.classList.toggle("on",!T&&!pre);if(document.activeElement!==i)i.value=pre?"":String(Math.round(d/6)/10).replace(".",",");});}
+function setTimes(t){G.calmTimes=t;save();paintDur();if(breathing&&calmBase){doCalm(calmBase);}}
+function setDur(d){G.calmTimes=0;G.calmDur=Math.max(15,Math.min(600,Math.round(d)));save();paintDur();if(breathing&&calmBase){doCalm(calmBase);}}
+document.querySelectorAll(".calmDur").forEach(r=>{r.querySelectorAll(".chip[data-d]").forEach(b=>b.onclick=()=>setDur(+b.dataset.d));r.querySelectorAll(".chip[data-t]").forEach(b=>b.onclick=()=>setTimes(+b.dataset.t));
   const i=r.querySelector("input");i.onchange=()=>{const v=parseFloat(String(i.value).replace(",","."));if(v>0)setDur(v*60);else paintDur();};});
 paintDur();
 </script>
