@@ -187,6 +187,8 @@ body.names .animal .tag{opacity:1}
 #meterBox{background:rgba(255,255,255,.94);border-radius:18px;padding:8px 14px;min-width:0;max-width:440px;flex:1;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 #meterLabel{font:800 15px var(--display);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #meterLabel #state{overflow:hidden;text-overflow:ellipsis}
+#meterLabel .cnt{display:inline-flex;align-items:center;gap:6px}#bTopMin{min-height:0;width:30px;height:26px;padding:0;border-radius:9px;border:0;background:#e7efef;font:800 15px var(--display);color:var(--teal,#1f6f6a);cursor:pointer;line-height:1}
+body.topmin #groupName,body.topmin #sensRow{display:none}body.topmin #meterBox{padding:6px 12px}
 #meter{position:relative;height:16px;border-radius:99px;background:#e7efef;margin-top:6px;overflow:hidden}
 #meterFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:var(--ok);transition:width .12s,background .3s}
 #meterMark{position:absolute;top:-3px;bottom:-3px;width:4px;background:var(--ink);border-radius:2px}
@@ -427,7 +429,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 <div id="mist" aria-hidden="true"><div class="m1"></div><div class="m2"></div><div class="fx"></div></div><div id="prints" aria-hidden="true"></div>
 <div id="top">
   <div id="meterBox">
-    <div id="meterLabel"><span id="state">🤫 Micro en attente</span><span id="count">0 ami</span></div>
+    <div id="meterLabel"><span id="state">🤫 Micro en attente</span><span class="cnt"><span id="count">0 ami</span><button id="bTopMin" title="Réduire ou agrandir ce cadre" aria-label="Réduire ou agrandir ce cadre">▴</button></span></div>
     <div id="meter"><div id="meterFill"></div><div id="meterMark"></div></div>
     <div id="groupName"><span id="gName"></span><span id="calmClock"></span><button id="bKids" title="Points de calme et idées de la classe">⭐ La classe</button></div>
     <div id="sensRow"><span class="sgrp"><button id="sMinus" aria-label="Moins sensible">−</button><span>👂 Sensibilité <b id="sensVal">5</b>/10</span><button id="sPlus" aria-label="Plus sensible">＋</button></span><button id="sAuto" title="Écouter la pièce : le micro se règle seul">🎧 Écouter la pièce<small>quelques secondes</small></button></div>
@@ -1431,6 +1433,9 @@ function themeCards(box,onPick){box.innerHTML="";
     const P=PAINT[k],A=animalsOf(k).filter(a=>imgOf(a)).slice(0,3);b.innerHTML=(P?`<span class="tpic" style="background-image:url(${P.src})">${A.map(a=>`<img src="${imgOf(a)}" alt="">`).join("")}</span>`:`<span class="ti">${T.icon}</span>`)+`<b>${T.name}</b><small>${T.sub}</small>`+(allowedTheme(k)?"":`<span class="lock">🔒</span>`);
     b.onclick=()=>{if(!allowedTheme(k))return needFull();setTheme(k);onPick&&onPick();};box.appendChild(b);});}
 $("#bScene").onclick=()=>{themeCards($("#quickThemes"),()=>close("pScene"));open("pScene");};
+function paintTopMin(){document.body.classList.toggle("topmin",!!G.topMin);const b=$("#bTopMin");b.textContent=G.topMin?"▾":"▴";b.title=G.topMin?"Agrandir le cadre":"Réduire le cadre";}
+$("#bTopMin").onclick=e=>{e.stopPropagation();G.topMin=G.topMin?0:1;save();paintTopMin();try{document.documentElement.style.setProperty("--topH",Math.round($("#top").getBoundingClientRect().bottom)+"px");}catch(_){}try{repositionAnimals();}catch(_){}};
+paintTopMin();
 function setTheme(k){try{mistV=0;$("#mist").style.opacity=0;clearPrints();}catch(e){}if(session&&!micAlive())wakeMic(false);if(G.theme!==k){G.theme=k;save();clearAnimals();drawScene();}themeCards($("#homeThemes"));themeCards($("#setThemes"));}
 
 function renderHomeGroups(){const box=$("#homeGroups");if(!FULL||DB.groups.length<2){box.innerHTML="";return;}
@@ -1635,7 +1640,7 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
 /* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
    au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
-const APP_V="chuchotis-v14";
+const APP_V="chuchotis-v15";
 function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
 let updPending=false;
 async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
