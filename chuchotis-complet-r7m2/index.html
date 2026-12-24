@@ -503,6 +503,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
   </div>
 
   <div class="sec on" id="tBruit">
+    <div class="row"><label>Version de l'appli : <b id="appV"></b> <span class="hint" id="updHint">(elle se met à jour toute seule)</span></label><button class="btn soft small" id="bUpd">🔄 Mettre à jour</button></div>
     <div class="row"><label>Micro coupé <span class="hint">(aussi avec le bouton 🎤 en haut : l'appli n'écoute plus et ne demande plus le micro ; l'adulte fait venir ou partir les amis, aussi avec les flèches du clavier)</span></label><div class="choices" style="margin:0" id="manualMode"><button class="chip" data-v="1">oui</button><button class="chip" data-v="0">non</button></div></div>
     <div class="row"><label for="sSens">Sensibilité du micro <span class="hint">(plus à droite = il entend mieux les petits bruits ; aussi réglable sur l'écran du jardin avec − et ＋)</span></label><input type="range" id="sSens" min="1" max="10"> <b id="sSensVal"></b></div>
     <div class="row"><label for="sThr">Jusqu'où c'est calme <span class="hint">(plus à droite = plus tolérant)</span></label><input type="range" id="sThr" min="15" max="92"></div>
@@ -1565,6 +1566,20 @@ addEventListener("resize",layoutTop);setInterval(layoutTop,1500);
   t.addEventListener("pointermove",e=>{if(!d)return;const w=t.offsetWidth,h=t.offsetHeight;t.style.right="auto";t.style.left=Math.max(4,Math.min(innerWidth-w-4,e.clientX-d.dx))+"px";t.style.top=Math.max(4,Math.min(innerHeight-h-4,e.clientY-d.dy))+"px";});
   const up=()=>{if(!d)return;d=null;t.classList.remove("drag");localStorage.setItem("chu_tpos",JSON.stringify({x:parseFloat(t.style.left)/innerWidth,y:parseFloat(t.style.top)/innerHeight}));};
   t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);})();
+/* MISE À JOUR AUTOMATIQUE : l'iPhone reprend l'appli sans la recharger ; on vérifie donc la version en ligne
+   au démarrage, à chaque retour dans l'appli et toutes les 30 min, et on recharge au bon moment (animaux et réglages gardés). */
+const APP_V="chuchotis-v10";
+function updReload(){try{savePresent();if(session&&!G.manual)sessionStorage.setItem("chu_resume","1");}catch(e){}location.reload();}
+let updPending=false;
+async function checkUpdate(manual){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const v=(await r.json()).v;
+    if(v&&v!==APP_V){updPending=true;if(manual){toast("🔄 Nouvelle version : mise à jour…",2000);setTimeout(updReload,900);}else tryUpdate();}
+    else if(manual)toast("✅ L'appli est à jour ("+APP_V.replace("chuchotis-","")+").",3000);}catch(e){if(manual)toast("Pas de connexion : réessayez plus tard.",3000);}}
+function tryUpdate(){if(!updPending)return;const busy=breathing||document.querySelector("#calibrating")||$("#sAuto").disabled||$("#bCalib").disabled||document.querySelector(".panel.on:not(#pHome)");
+  if(busy){setTimeout(tryUpdate,4000);return;}toast("🔄 Nouvelle version de l'appli : un instant…",1800);setTimeout(updReload,1200);}
+$("#appV").textContent=APP_V.replace("chuchotis-","");$("#bUpd").onclick=()=>checkUpdate(true);
+setTimeout(()=>checkUpdate(false),3000);setInterval(()=>checkUpdate(false),30*60e3);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>checkUpdate(false),600);});
+addEventListener("pageshow",e=>{if(e.persisted)checkUpdate(false);});
 /* Petite fenêtre toujours au premier plan (ordinateur, Chrome et Edge) */
 let pipWin=null,pipT=0;
 if("documentPictureInPicture" in window&&!matchMedia("(pointer:coarse)").matches)document.body.classList.add("canpip");
